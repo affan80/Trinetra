@@ -466,3 +466,7 @@ The active backend image installs only backend/requirements.txt. The root requir
 ## Project state
 
 PROJECT_STATE.md is the compact source of truth for implementation milestones, schema status, thresholds, tests, and known issues. Update it whenever a meaningful layer milestone changes.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers branch naming, Conventional Commits, the required test and lint checks, the security checklist, and repository hygiene rules. Pull requests use the template in `.github/pull_request_template.md`.
