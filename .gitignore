@@ -57,6 +57,8 @@ downloads/
 eggs/
 .eggs/
 lib/
+# frontend/lib holds app source (API client), not Python build output
+!frontend/lib/
 lib64/
 parts/
 sdist/
