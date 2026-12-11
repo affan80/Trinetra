@@ -118,7 +118,7 @@ The import evidence comes from the commands in [§10](#10-reproduce-this-invento
 
 | Path | Purpose | Evidence of use | Status | Classification | Owner | Notes |
 |---|---|---|---|---|---|---|
-| `lib/api.ts` | API client; token in `sessionStorage` | imported by 8 pages and components | **active but untracked** | **reuse (track it)** | #42 | Ignored by `.gitignore:59 lib/`. A clean clone fails `next build` (R-01). |
+| `lib/api.ts` | API client; token in `sessionStorage` | imported by 8 pages and components | **active but untracked** | **reuse (track it)** | #75 | Ignored by `.gitignore:59 lib/`. A clean clone fails `next build` (R-01). |
 | `pages/index.tsx` → `components/overview/OverviewWorkspace.tsx` | Command overview | route `/` | active | refactor | #44 | Uses every component below. |
 | `components/shell/AppShell.tsx`, `data/overview.ts`, `types/overview.ts` | Navigation shell, labels, types | OverviewWorkspace | active | reuse | #44 | `data/overview.ts` holds navigation config, not mock data. Half the nav items are unlinked. |
 | `components/map/LeafletMap.tsx`, `OperationalMap.tsx` | Leaflet map | overview, `incidents/[id]` | active | refactor | #53 | Scraped URLs go into `href` without a scheme check (R-29). |
@@ -288,7 +288,7 @@ Tests collected per file: `backend/tests/test_layer1.py` 1, `test_overview.py` 2
 
 | ID | Problem | Evidence |
 |---|---|---|
-| K-1 | A clean clone cannot build the frontend. | R-01; reproduced with `git clone` + `next build`. |
+| K-1 | A clean clone cannot build the frontend. Fixed by PR #79 (#75). | R-01; reproduced with `git clone` + `next build`. |
 | K-2 | `GET /api/v1/records/{id}/similarities` always returns 500 (`NameError: or_`). No test covers it. | R-02; reproduced with a seeded SQLite DB and FastAPI `TestClient`. |
 | K-3 | `tests/smoke/test_imports.py` and `tests/integration/test_redis.py` collect **0 tests**. The smoke file calls `sys.exit(1)` at import time if an import fails. | `pytest --collect-only` |
 | K-4 | `tests/scraper/test_scrapers.py` skips only when `scrapy` is missing. If `kafka` is missing it errors instead. It passes here only because `kafka-python 2.2.3` is installed in `.venv`. | `test_scrapers.py:7`, `pipelines.py:5` |
@@ -308,7 +308,7 @@ Severity reflects impact if the risk is triggered. Likelihood is for the current
 
 | ID | Risk | Evidence | Verified | Severity | Likelihood | Tracking |
 |---|---|---|---|---|---|---|
-| R-01 | Frontend API client is not in git, so clean clones and Docker builds of the frontend fail. | `.gitignore:59 lib/` matches `frontend/lib/api.ts`; clean-clone build error | Reproduced | **Critical** | Certain | **UNTRACKED** |
+| R-01 | Frontend API client is not in git, so clean clones and Docker builds of the frontend fail. | `.gitignore:59 lib/` matches `frontend/lib/api.ts`; clean-clone build error | Reproduced | **Critical** | Certain | #75 (fix: PR #79) |
 | R-02 | `/records/{id}/similarities` always returns 500 because `or_` is never imported. | `backend/app/main.py:320`; imports at `:9` | Reproduced | High | Certain | #47 |
 | R-03 | `/records/{id}/deduplicate` has no ownership check (IDOR), and dedup matching crosses tenants. | `main.py:302-305` (no `ensure_record_access`); `dedup/services/dedup_pipeline.py` | Verified | **High** | Likely | #58, #47 |
 | R-04 | Every password hash uses the same salt, derived from the JWT secret. Identical passwords give identical hashes, and rotating the secret breaks every login. | `backend/app/core/security.py:14` | Verified | **High** | Certain | #58 |
@@ -335,9 +335,9 @@ Severity reflects impact if the risk is triggered. Likelihood is for the current
 | R-25 | The V1 investigation workflow marks every claim "supported", and the default collector produces made-up records (labelled `demo_data`). | `services/investigations/workflow.py:65,76`; `collectors.py:24-49` | Verified | Medium | Certain | #51 |
 | R-26 | The YouTube API key can leak to stdout and logs when a request fails: it sits in the request params, the params are copied into error metadata, and the summary is printed. | `discovery/connectors/youtube.py:30-41`; `base.py:41,143,155,181`; `run_discovery.py:203,255` | Verified | High | Possible | #67 |
 | R-27 | robots.txt is not checked by `scripts/discover_rss.py` (`allowed_url` is omitted) or by any discovery connector (sitemap, RSS, Reddit). | `scripts/discover_rss.py:14`; `services/rss_discovery.py:14,29` | Verified | Medium | Likely | #67 |
-| R-28 | The Telegram spider uses synchronous Telethon and `time.sleep` inside a Scrapy callback, which blocks the reactor. `*.session` files are not gitignored. | `surfaceweb/telegram_scraper.py:4,42`; `telegram_spider.py:53-64` | Verified | Medium | Possible | **UNTRACKED** (or #68) |
-| R-29 | Possible XSS: scraped URLs are assigned to `href` through the DOM with no scheme check, bypassing React's protections. `graph.tsx` and `collection.tsx` do check the scheme. | `frontend/components/map/LeafletMap.tsx:106-107` | Verified | Medium | Possible | **UNTRACKED** |
-| R-30 | `DLQPipeline` returns `None` instead of raising `DropItem`, so items are not dropped and later stages receive `None`. | `services/processing/parser/pipelines.py:217` | Verified | Low | Certain | **UNTRACKED** (or #42) |
+| R-28 | The Telegram spider uses synchronous Telethon and `time.sleep` inside a Scrapy callback, which blocks the reactor. `*.session` files are not gitignored. | `surfaceweb/telegram_scraper.py:4,42`; `telegram_spider.py:53-64` | Verified | Medium | Possible | #76 |
+| R-29 | Possible XSS: scraped URLs are assigned to `href` through the DOM with no scheme check, bypassing React's protections. `graph.tsx` and `collection.tsx` do check the scheme. | `frontend/components/map/LeafletMap.tsx:106-107` | Verified | Medium | Possible | #77 |
+| R-30 | `DLQPipeline` returns `None` instead of raising `DropItem`, so items are not dropped and later stages receive `None`. | `services/processing/parser/pipelines.py:217` | Verified | Low | Certain | #78 |
 | R-31 | API proxy: `..` segments pass the allowlist regex and normalise to `/api/v1/`. The impact is low because the base URL is fixed. The body is forwarded without content validation. | `frontend/pages/api/backend/[...path].ts:11-26` | Verified | Low | Possible | #41 |
 | R-32 | The tile proxy is open to anyone and sends `Cache-Control: public`, so it could be abused as a free tile relay (OSM usage policy). | `frontend/pages/api/map-tile/[...tile].ts:19` | Verified | Low | Possible | #53 |
 | R-33 | The k8s manifest is broken: the Service selector doesn't match the pods, the image is `api:latest`, and it points to `osint-kafka`/`osint-redis`, which aren't defined. | `k8s/base/api-deployment.yaml:9-32` | Verified | Low (unused) | Certain | #43 |
@@ -348,7 +348,7 @@ Severity reflects impact if the risk is triggered. Likelihood is for the current
 | R-38 | No CI. Tests, lint and build are not enforced on PRs. | no `.github/workflows/` | Verified | High | Certain | #63 |
 
 **Severity summary:** 1 critical (R-01); 12 high (R-02, R-03, R-04, R-05, R-10, R-12, R-16, R-17, R-22, R-24, R-26, R-38);
-the rest medium or low. **Untracked:** R-01, R-28, R-29, R-30.
+the rest medium or low. The four risks with no prior issue are now tracked: R-01 → #75, R-28 → #76, R-29 → #77, R-30 → #78.
 
 ---
 
@@ -370,8 +370,8 @@ the rest medium or low. **Untracked:** R-01, R-28, R-29, R-30.
 
 ## 9. Recommended next steps
 
-1. **Fix R-01 immediately.** Un-ignore and commit `frontend/lib/api.ts`. Until this is done, nobody can build the frontend
-   from a clone. It is a one-file change, separate from this documentation PR.
+1. **Merge PR #79 (R-01 / #75) first.** It un-ignores and commits `frontend/lib/api.ts`. Until then, nobody can build the frontend
+   from a clone.
 2. **#63 CI first.** A minimal workflow that runs the §6 commands on PRs, so the baseline cannot regress silently.
 3. **#41 → #42.** Use §3 and §5 as the input. Split `main.py` into routers, delete the items classified
    **remove**, and deprecate the V1 stack. Start with the zero-reference removals listed in §3.
@@ -379,7 +379,7 @@ the rest medium or low. **Untracked:** R-01, R-28, R-29, R-30.
 5. **Collection correctness (#68, #69):** R-14, R-15, R-16, R-17 before any adapter expansion.
 6. **#44:** remove demo seeding from runtime paths (R-10) before building more command-center read models.
 7. **#47:** replace the `create_all` migration with a real, reversible Alembic baseline (R-22).
-8. **File issues for the UNTRACKED risks** R-01, R-28, R-29, R-30, if the maintainers agree.
+8. Fix the newly filed issues #76, #77 and #78 (R-28, R-29, R-30).
 
 ---
 
