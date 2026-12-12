@@ -297,3 +297,12 @@ def test_closing_parse_early_disconnects_immediately(monkeypatch):
         return client.disconnected  # checked before any garbage collection or extra loop ticks
 
     assert asyncio.run(scenario()) == 1
+
+
+def test_failures_are_reported_even_when_another_error_escapes(monkeypatch):
+    spider = make_spider(monkeypatch, {"a": {"error": ChannelPrivateError(None)},
+                                       "b": {"error": ConnectionError("network down")}})
+    spider.crawler = SimpleNamespace(stats=FakeStats())
+    with pytest.raises(ConnectionError):
+        asyncio.run(drain(spider))
+    assert spider.crawler.stats.values == {"telegram/failures/unavailable": 1}

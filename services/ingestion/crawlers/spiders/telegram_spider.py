@@ -66,15 +66,17 @@ class TelegramSpider(scrapy.Spider):
 
         # aclosing: if Scrapy closes this callback early, the scraper's finally (client disconnect) runs now,
         # not whenever garbage collection gets to it.
-        async with aclosing(scraper.scrape_channels(
-            channels=self.channels,
-            limit=self.limit,
-            days_back=self.days_back,
-        )) as stream:
-            async for data in stream:
-                yield self.build_item(data)
-
-        self.record_failures(scraper.failures)
+        try:
+            async with aclosing(scraper.scrape_channels(
+                channels=self.channels,
+                limit=self.limit,
+                days_back=self.days_back,
+            )) as stream:
+                async for data in stream:
+                    yield self.build_item(data)
+        finally:
+            # Report what was recorded even if another error (for example a network failure) ends the run.
+            self.record_failures(scraper.failures)
 
     def record_failures(self, failures):
         stats = getattr(getattr(self, "crawler", None), "stats", None)
