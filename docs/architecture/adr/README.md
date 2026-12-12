@@ -24,6 +24,22 @@ ADR-0001 defines the process.
 | Disk encryption | **Mandatory** on every desktop that holds TRINETRA data: LUKS2 on TRINETRA OS, FileVault on macOS, full-disk encryption on other Linux. |
 | Rust | The team accepts long-term Rust maintenance, so Tauri stays the proposed default. |
 
+## Changes that always need an accepted ADR
+
+Epic #9 forbids these without an explicit, approved ADR. A PR that adds any of them is blocked until an ADR covering it is
+**Accepted**:
+
+- **Writing or forking a kernel.** TRINETRA OS is built on an upstream distribution (ADR-0003).
+- **Adding a message broker or streaming platform** (Kafka or similar). Existing Kafka code is legacy, marked for removal
+  in the [repository baseline](../inventory/2026-12-12-repository-baseline.md).
+- **Adopting Kubernetes or another orchestrator** for deployment. The supported profiles are Compose (server) and Podman
+  Quadlet (standalone, ADR-0005). The existing `k8s/` manifests are broken and marked for replacement.
+- **Splitting the backend into separately deployed microservices.** The approved approach is incremental modularisation
+  inside the existing services.
+- **Adding a new datastore that holds authoritative data.** PostgreSQL is the single authority (ADR-0006).
+
+Reviewers check for these, and a PR that adds one must link its ADR.
+
 ## Decision log
 
 | ADR | Title | Status | Proposed default | Decided by | Date |
@@ -44,6 +60,7 @@ ADR-0001 defines the process.
 - [`../desktop-os/threat-boundaries.md`](../desktop-os/threat-boundaries.md): trust boundaries and controls
 - [`../desktop-os/support-matrix.md`](../desktop-os/support-matrix.md): draft support matrix
 - [`../inventory/2026-12-12-repository-baseline.md`](../inventory/2026-12-12-repository-baseline.md): repository baseline (#25)
+- [`../compatibility-and-versioning.md`](../compatibility-and-versioning.md): versioning, compatibility and deprecation policy
 
 ## Spike protocol (#32, #35)
 
