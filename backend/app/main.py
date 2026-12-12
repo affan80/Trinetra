@@ -21,7 +21,8 @@ from backend.app.services.requirement_parser import parse_watchlist
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(engine)
+    if settings.auto_create_schema:
+        Base.metadata.create_all(engine)
     if os.getenv("TESTING", "false").lower() != "true":
         with SessionLocal() as db:
             seed_database_if_empty(db)

@@ -23,6 +23,8 @@ services:
   backend:
     image: trinetra-backend
     build: {context: ., dockerfile: backend/Dockerfile}
+    # Schema is managed by Alembic (not created at startup on PostgreSQL): migrate, then serve.
+    command: ["sh", "-c", "alembic -c backend/alembic.ini upgrade head && exec uvicorn backend.app.main:app --host 0.0.0.0 --port 8000"]
     environment:
       DATABASE_URL: postgresql+psycopg://trinetra:trinetra@postgres:5432/trinetra
       REDIS_URL: redis://redis:6379/0
