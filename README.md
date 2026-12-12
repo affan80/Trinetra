@@ -469,4 +469,4 @@ PROJECT_STATE.md is the compact source of truth for implementation milestones, s
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers branch naming, Conventional Commits, the required test and lint checks, the security checklist, and repository hygiene rules. Pull requests use the template in `.github/pull_request_template.md`.
+All pull requests target the **`dev`** branch; `main` only receives release and hotfix PRs. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, branch naming, Conventional Commits, the required test and lint checks, the security checklist, and repository hygiene rules. Pull requests use the template in `.github/pull_request_template.md`.

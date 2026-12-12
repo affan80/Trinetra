@@ -1,3 +1,5 @@
+<!-- Base branch must be `dev`. Only release and hotfix PRs target `main`. See CONTRIBUTING.md §4. -->
+
 ## Summary
 
 <!-- What does this change do, and why? Link the issue: Closes #123 -->
@@ -32,6 +34,7 @@
 
 ## Checklist ([CONTRIBUTING.md](../CONTRIBUTING.md))
 
+- [ ] This PR targets `dev` (or is a release/hotfix PR to `main`)
 - [ ] Branch name and commits follow Conventional Commits
 - [ ] No secrets, `.env` files, databases, crawl output, or large binaries are committed
 - [ ] Ownership and role checks are in place for any data access

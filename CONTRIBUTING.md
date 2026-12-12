@@ -2,11 +2,13 @@
 
 Thanks for helping build TRINETRA. This project collects and preserves public-source evidence, so
 correctness, provenance, and security matter more than speed. These rules keep the pipeline auditable
-and the `main` branch always runnable.
+and both long-lived branches, `dev` and `main`, always runnable.
 
 ## 1. Ground rules
 
-- **`main` must always work.** Never push directly to `main`; every change lands through a pull request.
+- **Every pull request targets `dev`.** `dev` is the integration branch; `main` holds released, stable code.
+  Never push directly to `dev` or `main`. Every change lands through a pull request (see §4).
+- **`dev` and `main` must always work.** A PR that breaks the checks in §5 is not merged.
 - **One concern per pull request.** A bug fix, a feature, or a cleanup — not all three together.
 - **Stay inside the layer model.** Layers 1–5 (watchlists → collection planning → raw evidence →
   canonical records → quality/dedup) are the active scope. Do not add NER, LLM analysis, knowledge
@@ -54,8 +56,33 @@ Or run the full stack with `docker compose up --build`. See the README for detai
 
 ## 4. Branches and commits
 
-- Branch from the latest `main`:
-  `git switch main && git pull && git switch -c <type>/<short-description>`
+### Branching model
+
+| Branch | Purpose | Who merges into it |
+|---|---|---|
+| `main` | Released, stable code. Default branch. | Maintainers only, via a release PR from `dev` (or a hotfix PR) |
+| `dev` | Integration branch. **All feature, fix and docs PRs target `dev`.** | Reviewed PRs from work branches |
+| `<type>/<short-description>` | One piece of work | The author |
+
+```text
+feat/… fix/… docs/…  ──PR──▶  dev  ──release PR──▶  main
+                                ▲                      │
+                                └──── merge back ◀─────┘ (after a hotfix)
+```
+
+- **Start every branch from the latest `dev`:**
+  `git switch dev && git pull && git switch -c <type>/<short-description>`
+- **Open every PR with base `dev`:** `gh pr create --base dev` (or choose `dev` as the base on GitHub).
+  A PR opened against `main` by mistake must be retargeted to `dev` before review.
+- **Releases:** a maintainer opens a PR from `dev` to `main` titled `release: <version or date>`. It is merged with a
+  **merge commit, not a squash**, so `dev` and `main` share history.
+- **Hotfixes** (urgent production fixes only): branch `hotfix/<short-description>` from `main`, open the PR against
+  `main`, then immediately merge `main` back into `dev` so the fix is not lost.
+- **Issue closing:** `Closes #123` only closes the issue automatically when the change reaches `main`, the default branch.
+  Issues fixed on `dev` stay open until the release PR merges. Do not close them by hand earlier.
+
+### Branch names and commits
+
 - Branch types: `feat/`, `fix/`, `security/`, `docs/`, `refactor/`, `test/`, `chore/`.
   Example: `fix/rss-304-handling`.
 - Use [Conventional Commits](https://www.conventionalcommits.org/) in the imperative mood:
@@ -68,7 +95,7 @@ Or run the full stack with `docker compose up --build`. See the README for detai
   ```
 
 - Keep commits focused and spelled correctly. Describe *what* changed and *why* — not "fix bugs".
-- Rebase on `main` before opening or updating a PR if your branch is behind.
+- Rebase on `dev` before opening or updating a PR if your branch is behind.
 
 ## 5. Tests and checks (required before every PR)
 
@@ -133,14 +160,16 @@ If you add a new kind of generated file, add it to `.gitignore` in the same PR.
 
 ## 9. Pull requests
 
-1. Push your branch and open a PR against `main`. The PR template lists what to fill in.
+1. Push your branch and open a PR against **`dev`** (`gh pr create --base dev`). The PR template lists what to fill in.
+   Only release and hotfix PRs target `main` (see §4).
 2. Link the related issue (`Closes #123`) if there is one.
 3. Describe what changed, why, how you tested it, and any risk or migration step.
 4. Include screenshots for UI changes.
 5. Keep the PR small enough to review in about 30 minutes. Split large work into stacked PRs.
 6. Get **at least one approving review** before merging. Authors do not merge their own unreviewed PRs.
 7. Address every review comment, either with a change or with a reply that explains why not.
-8. Use **squash and merge**, with a Conventional Commit title. Delete the branch after merging.
+8. Use **squash and merge** into `dev`, with a Conventional Commit title. Delete the branch after merging.
+   Release PRs from `dev` to `main` use a merge commit instead (see §4).
 
 ## 10. Code style
 
