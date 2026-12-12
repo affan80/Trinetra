@@ -121,3 +121,7 @@ out/
 !docs/superpowers/**/*.md
 !docs/product/**/*.md
 
+
+# Telethon sessions hold a logged-in account authorization key (#76)
+*.session
+*.session-journal
