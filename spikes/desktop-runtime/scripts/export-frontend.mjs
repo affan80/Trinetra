@@ -28,6 +28,8 @@ export const getStaticProps = async () => ({ props: {} });
   if (!existsSync(path.join(work, "out/index.html"))) throw new Error("export produced no out/index.html");
   rmSync(dist, { recursive: true, force: true });
   cpSync(path.join(work, "out"), dist, { recursive: true });
+  // Probe build: the same export plus the probe page, nothing else (spike #32, Task 6).
+  if (process.env.PROBE === "1") cpSync(path.join(root, "spikes/desktop-runtime/probe"), path.join(dist, "probe"), { recursive: true });
   console.log(`exported to ${dist}`);
 } finally {
   rmSync(work, { recursive: true, force: true });

@@ -1,0 +1,61 @@
+{
+  "at": "2026-12-12T07:58:32.220Z",
+  "pass": true,
+  "checks": [
+    {
+      "name": "no capability grants remote URLs",
+      "pass": true,
+      "detail": "main.json"
+    },
+    {
+      "name": "only one capability file",
+      "pass": true,
+      "detail": "main.json"
+    },
+    {
+      "name": "capability is local and for the main window only",
+      "pass": true,
+      "detail": "{\"local\":true,\"windows\":[\"main\"]}"
+    },
+    {
+      "name": "capability grants exactly the five bridge permissions",
+      "pass": true,
+      "detail": "[\"allow-token-get\",\"allow-token-set\",\"allow-token-clear\",\"allow-open-evidence-file\",\"allow-app-info\"]"
+    },
+    {
+      "name": "no shell/fs/http/process plugin crate",
+      "pass": true,
+      "detail": "tauri-plugin-dialog, tauri-plugin-deep-link"
+    },
+    {
+      "name": "isolation pattern on",
+      "pass": true,
+      "detail": "{\"use\":\"isolation\",\"options\":{\"dir\":\"../isolation\"}}"
+    },
+    {
+      "name": "CSP has frame-src 'none'",
+      "pass": true,
+      "detail": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8000; img-src 'self' data: https://a.tile.openstreetmap.fr https://server.arcgisonline.com; style-src 'self' 'unsafe-inline'; frame-src 'none'; object-src 'none'"
+    },
+    {
+      "name": "CSP has object-src 'none'",
+      "pass": true,
+      "detail": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost http://127.0.0.1:8000; img-src 'self' data: https://a.tile.openstreetmap.fr https://server.arcgisonline.com; style-src 'self' 'unsafe-inline'; frame-src 'none'; object-src 'none'"
+    },
+    {
+      "name": "CSP allows no remote script",
+      "pass": true,
+      "detail": "script-src falls back to default-src 'self'"
+    },
+    {
+      "name": "isolation hook forwards exactly the five bridge commands",
+      "pass": true,
+      "detail": "token_get, token_clear, open_evidence_file, app_info, token_set"
+    },
+    {
+      "name": "no windows declared in config (created in Rust with navigation guards)",
+      "pass": true,
+      "detail": "[]"
+    }
+  ]
+}
