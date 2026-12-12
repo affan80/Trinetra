@@ -1,4 +1,5 @@
 import os
+from contextlib import aclosing
 import scrapy
 from dotenv import load_dotenv
 
@@ -43,26 +44,49 @@ class TelegramSpider(scrapy.Spider):
             if denied_channels:
                 raise ValueError(f"Telegram channels are not allowlisted: {', '.join(denied_channels)}")
 
-    def start_requests(self):
+    async def start(self):
+        # Scrapy >= 2.13 calls start(); 2.16 (pinned) no longer calls start_requests().
         yield scrapy.Request(
             url="data:text/plain,telegram-start",
             callback=self.parse,
             dont_filter=True,
         )
 
-    def parse(self, response):
-        scraper = TelegramScraper(
+    def _make_scraper(self):
+        # Built inside the async callback: Telethon needs the running asyncio loop (Scrapy's default reactor).
+        return TelegramScraper(
             api_id=self.api_id,
             api_hash=self.api_hash,
             session_name=self.session_name,
         )
 
-        for data in scraper.scrape_channels(
-            channels=self.channels,
-            limit=self.limit,
-            days_back=self.days_back,
-        ):
-            yield self.build_item(data)
+    async def parse(self, response):
+        # Async callback: Telegram I/O awaits on the reactor's asyncio loop instead of blocking it (issue #76).
+        scraper = self._make_scraper()
+
+        # aclosing: if Scrapy closes this callback early, the scraper's finally (client disconnect) runs now,
+        # not whenever garbage collection gets to it.
+        try:
+            async with aclosing(scraper.scrape_channels(
+                channels=self.channels,
+                limit=self.limit,
+                days_back=self.days_back,
+            )) as stream:
+                async for data in stream:
+                    yield self.build_item(data)
+        finally:
+            # Report what was recorded even if another error (for example a network failure) ends the run.
+            self.record_failures(scraper.failures)
+
+    def record_failures(self, failures):
+        stats = getattr(getattr(self, "crawler", None), "stats", None)
+        for failure in failures:
+            self.logger.warning(
+                "Telegram channel %s not collected: %s (retry after %s s)",
+                failure["channel"], failure["reason"], failure["retry_after_seconds"],
+            )
+            if stats is not None:
+                stats.inc_value(f"telegram/failures/{failure['reason']}")
 
     def build_item(self, data):
         item = NewsItem()
