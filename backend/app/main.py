@@ -21,7 +21,8 @@ from backend.app.services.requirement_parser import parse_watchlist
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    Base.metadata.create_all(engine)
+    if settings.auto_create_schema:
+        Base.metadata.create_all(engine)
     if os.getenv("TESTING", "false").lower() != "true":
         with SessionLocal() as db:
             seed_database_if_empty(db)
@@ -310,8 +311,42 @@ from backend.app.services.source_health_service import record as record_source_h
 from backend.app.services.adapter_registry import ADAPTERS
 from backend.app.collectors.adapters.rss import collect as collect_rss
 from backend.app.services.checkpoint_service import get as get_checkpoint, save as save_checkpoint
-from backend.app.services.evidence_service import preserve
-from backend.app.services.object_store import ObjectStore
+from backend.app.services.evidence_service import evidence_lineage, integrity_status, preserve
+from backend.app.services.object_store import EvidenceIntegrityError, ObjectStore
+
+
+def get_object_store():
+    return ObjectStore()
+
+
+def _visible_evidence(raw, db, user):
+    """Evidence follows its watchlist's visibility; evidence with no watchlist is ADMIN-only (as for records)."""
+    if raw.watchlist_id:
+        try: find_watchlist(raw.watchlist_id, db, user); return True
+        except HTTPException: return False
+    return user.role == Role.ADMIN
+
+
+def _find_evidence(evidence_id, db, user):
+    raw = db.scalar(select(RawObject).where(RawObject.evidence_id == evidence_id))
+    if not raw or not _visible_evidence(raw, db, user): raise HTTPException(404, "Evidence not found")
+    return raw
+
+
+@app.get(settings.api_v1_prefix + "/evidence/{evidence_id}")
+def evidence_detail(evidence_id: str, db: Session = Depends(get_db), user=Depends(current_user)):
+    """Original evidence, provenance of every collection of the same bytes the caller may see, and derivatives."""
+    raw = _find_evidence(evidence_id, db, user)
+    return evidence_lineage(db, raw, can_see=lambda other: _visible_evidence(other, db, user))
+
+
+@app.get(settings.api_v1_prefix + "/evidence/{evidence_id}/integrity")
+def evidence_integrity(evidence_id: str, db: Session = Depends(get_db), user=Depends(current_user), store: ObjectStore = Depends(get_object_store)):
+    """Re-hash the stored original and its derivatives against their recorded SHA-256."""
+    raw = _find_evidence(evidence_id, db, user)
+    derivatives = db.scalars(select(DerivedArtefact).where(DerivedArtefact.raw_object_id == raw.id).order_by(DerivedArtefact.created_at, DerivedArtefact.id)).all()
+    return {"evidence_id": raw.evidence_id, "status": integrity_status(store, raw.object_uri, raw.sha256),
+            "derivatives": [{"artefact_id": d.artefact_id, "status": integrity_status(store, d.object_uri, d.sha256)} for d in derivatives]}
 from backend.app.dedup.services.dedup_pipeline import process as process_dedup
 
 @app.post(settings.api_v1_prefix + "/records/{record_id}/deduplicate")
@@ -448,3 +483,7 @@ def collect_rss_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depen
         return {"job_id": str(job.id), "status": "SUCCEEDED", "items_collected": len(result["entries"]), **saved}
     except ValueError as exc:
         job.status = "FAILED"; db.commit(); raise HTTPException(502, str(exc))
+    except EvidenceIntegrityError:
+        # A stored object for these bytes is corrupted: never reuse it, fail visibly (operations.md, "Corrupted object").
+        db.rollback(); job = db.get(CollectionJob, job_id); job.status = "FAILED"; db.commit()
+        raise HTTPException(503, "Evidence storage integrity check failed; an operator must restore the object")
