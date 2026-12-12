@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowUpRight, GitBranch } from "lucide-react";
 import { OperationalMap } from "@/components/map/OperationalMap";
 import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
 import { getIncident, tokenKey } from "@/lib/api";
+import { incidentIdFromLocation, isDesktop } from "@/lib/desktop";
 import type { IncidentContext } from "@/types/overview";
 import { recordCountLabel } from "@/lib/recordCount";
 
@@ -12,7 +13,9 @@ const when = (value: string | null) => value ? new Date(value).toISOString().rep
 
 export default function IncidentWorkspace() {
   const router = useRouter();
-  const id = typeof router.query.id === "string" ? router.query.id : "";
+  const queryId = typeof router.query.id === "string" ? router.query.id : "";
+  // In the static desktop export every incident URL is served by the "_" page; read the real id from the URL.
+  const id = isDesktop && queryId === "_" && router.isReady ? incidentIdFromLocation(window.location.pathname) ?? "" : queryId;
   const locationId = typeof router.query.location === "string" ? router.query.location : null;
   const [incident, setIncident] = useState<IncidentContext | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);

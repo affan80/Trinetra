@@ -3,11 +3,12 @@ import L from "leaflet";
 import type { SourceMap, WatchlistSummary } from "@/types/overview";
 import type { MapStyle } from "@/components/map/OperationalMap";
 import { appendSourceLine } from "@/lib/safeUrl";
+import { tileUrl } from "@/lib/desktop";
 
 const tiles: Record<MapStyle, { url: string; attribution: string; maxZoom: number }> = {
-  dark: { url: "/api/map-tile/dark/{z}/{x}/{y}.png", attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors', maxZoom: 18 },
-  street: { url: "/api/map-tile/street/{z}/{x}/{y}.png", attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors', maxZoom: 18 },
-  satellite: { url: "/api/map-tile/satellite/{z}/{x}/{y}.jpg", attribution: 'Tiles &copy; Esri', maxZoom: 18 },
+  dark: { url: tileUrl("dark"), attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors', maxZoom: 18 },
+  street: { url: tileUrl("street"), attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors', maxZoom: 18 },
+  satellite: { url: tileUrl("satellite"), attribution: 'Tiles &copy; Esri', maxZoom: 18 },
 };
 
 interface Props {
