@@ -60,8 +60,8 @@ Or run the full stack with `docker compose up --build`. See the README for detai
 
 | Branch | Purpose | Who merges into it |
 |---|---|---|
-| `main` | Released, stable code. Default branch. | Maintainers only, via a release PR from `dev` (or a hotfix PR) |
-| `dev` | Integration branch. **All feature, fix and docs PRs target `dev`.** | Reviewed PRs from work branches |
+| `main` | Released, stable code. Protected. | Maintainers only, via a release PR from `dev` (or a hotfix PR) |
+| `dev` | Integration branch and the repository's **default branch**. **All feature, fix and docs PRs target `dev`.** Protected. | Reviewed PRs from work branches |
 | `<type>/<short-description>` | One piece of work | The author |
 
 ```text
@@ -78,8 +78,14 @@ feat/… fix/… docs/…  ──PR──▶  dev  ──release PR──▶  ma
   **merge commit, not a squash**, so `dev` and `main` share history.
 - **Hotfixes** (urgent production fixes only): branch `hotfix/<short-description>` from `main`, open the PR against
   `main`, then immediately merge `main` back into `dev` so the fix is not lost.
-- **Issue closing:** `Closes #123` only closes the issue automatically when the change reaches `main`, the default branch.
-  Issues fixed on `dev` stay open until the release PR merges. Do not close them by hand earlier.
+- **Issue closing:** `dev` is the default branch, so `Closes #123` closes the issue when the PR merges into `dev`.
+  Use it only when the PR fully meets the issue's acceptance criteria; otherwise write `Refs #123`.
+- **Branch protection** on `dev` and `main`:
+  - Changes need a pull request with **one approving review**. Pushing new commits dismisses earlier approvals.
+  - All review conversations must be resolved.
+  - Force pushes and branch deletion are blocked.
+  - Required status checks will be added once CI exists (#63).
+  - Admins can bypass in an emergency. Record the reason in the PR.
 
 ### Branch names and commits
 
