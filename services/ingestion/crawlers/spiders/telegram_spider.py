@@ -43,7 +43,8 @@ class TelegramSpider(scrapy.Spider):
             if denied_channels:
                 raise ValueError(f"Telegram channels are not allowlisted: {', '.join(denied_channels)}")
 
-    def start_requests(self):
+    async def start(self):
+        # Scrapy >= 2.13 calls start(); 2.16 (pinned) no longer calls start_requests().
         yield scrapy.Request(
             url="data:text/plain,telegram-start",
             callback=self.parse,

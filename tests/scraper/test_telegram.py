@@ -242,3 +242,44 @@ def test_no_blocking_calls_remain():
         source = (ROOT / path).read_text(encoding="utf-8")
         for banned in ("telethon.sync", "time.sleep", "asyncio.sleep("):
             assert banned not in source, f"{banned} in {path}"
+
+
+# --- real Scrapy crawl (review finding: Scrapy 2.16 never calls start_requests) ---------------
+
+import json
+import subprocess
+import sys
+
+CRAWL_SCRIPT = r'''
+import json, os
+os.environ.update(TELEGRAM_API_ID="1", TELEGRAM_API_HASH="hash", TELEGRAM_CHANNELS="a,b", TELEGRAM_ALLOWED_CHANNELS="a,b")
+from scrapy import signals
+from scrapy.crawler import CrawlerProcess
+from services.ingestion.crawlers.spiders.telegram_spider import TelegramSpider
+from services.ingestion.scraper.surfaceweb.telegram_scraper import TelegramScraper
+from tests.scraper.test_telegram import FakeClient, flood, message
+
+class FakeTelegramSpider(TelegramSpider):
+    name = "telegram_fake"
+    def _make_scraper(self):
+        return TelegramScraper(api_id="1", api_hash="hash",
+                               client=FakeClient({"a": {"messages": [message(1), message(2)]}, "b": {"error": flood(60)}}))
+
+items = []
+process = CrawlerProcess(settings={"LOG_LEVEL": "ERROR", "TELNETCONSOLE_ENABLED": False})
+crawler = process.create_crawler(FakeTelegramSpider)
+def on_item(item, **_):  # a named function: Scrapy keeps only weak references to signal handlers
+    items.append(item["metadata"]["message_id"])
+crawler.signals.connect(on_item, signal=signals.item_scraped)
+process.crawl(crawler)
+process.start()
+stats = crawler.stats.get_stats()
+print(json.dumps({"items": items, "flood": stats.get("telegram/failures/flood_wait")}))
+'''
+
+
+def test_spider_collects_in_a_real_scrapy_crawl():
+    result = subprocess.run([sys.executable, "-c", CRAWL_SCRIPT], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr[-2000:]
+    report = json.loads(result.stdout.strip().splitlines()[-1])
+    assert report == {"items": [1, 2], "flood": 1}
