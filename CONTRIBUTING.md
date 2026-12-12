@@ -81,7 +81,8 @@ feat/… fix/… docs/…  ──PR──▶  dev  ──release PR──▶  ma
 - **Issue closing:** `dev` is the default branch, so `Closes #123` closes the issue when the PR merges into `dev`.
   Use it only when the PR fully meets the issue's acceptance criteria; otherwise write `Refs #123`.
 - **Branch protection** on `dev` and `main`:
-  - Changes need a pull request with **one approving review**. Pushing new commits dismisses earlier approvals.
+  - Changes need a pull request; direct pushes are blocked. **Approvals are not required**: the repository owner, or
+    anyone with write access, can merge a PR once it is ready. Reviews are still encouraged for non-trivial changes.
   - All review conversations must be resolved.
   - Force pushes and branch deletion are blocked.
   - Required status checks will be added once CI exists (#63).
@@ -172,7 +173,8 @@ If you add a new kind of generated file, add it to `.gitignore` in the same PR.
 3. Describe what changed, why, how you tested it, and any risk or migration step.
 4. Include screenshots for UI changes.
 5. Keep the PR small enough to review in about 30 minutes. Split large work into stacked PRs.
-6. Get **at least one approving review** before merging. Authors do not merge their own unreviewed PRs.
+6. Ask for a review on non-trivial changes. Approval is not enforced; the repository owner can merge when the PR is ready
+   and its checks pass.
 7. Address every review comment, either with a change or with a reply that explains why not.
 8. Use **squash and merge** into `dev`, with a Conventional Commit title. Delete the branch after merging.
    Release PRs from `dev` to `main` use a merge commit instead (see §4).
