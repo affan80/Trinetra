@@ -66,6 +66,7 @@ Reviewers check for these, and a PR that adds one must link its ADR.
 - [`../desktop-os/support-matrix.md`](../desktop-os/support-matrix.md): draft support matrix
 - [`../inventory/2026-12-12-repository-baseline.md`](../inventory/2026-12-12-repository-baseline.md): repository baseline (#25)
 - [`../compatibility-and-versioning.md`](../compatibility-and-versioning.md): versioning, compatibility and deprecation policy
+- [`../contracts/README.md`](../contracts/README.md): domain boundaries and API contracts (#41)
 
 ## Spike protocol (#32, #35)
 

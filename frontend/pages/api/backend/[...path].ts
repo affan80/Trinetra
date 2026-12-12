@@ -2,14 +2,19 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 const base = process.env.API_INTERNAL_URL || "http://127.0.0.1:8000";
 
+// Same error envelope as the backend (docs/architecture/contracts/api-conventions.md); `detail` is kept for lib/api.ts.
+function sendError(res: NextApiResponse, status: number, code: string, message: string) {
+  return res.status(status).json({ detail: message, error: { code, message, request_id: null } });
+}
+
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   const path = req.query.path;
   if (!Array.isArray(path) || !["GET", "POST"].includes(req.method || "")) {
-    return res.status(405).json({ detail: "Method not allowed" });
+    return sendError(res, 405, "method_not_allowed", "Method not allowed");
   }
   const route = path.join("/");
   if (!/^(overview(?:\/lineage\/[^/]+)?|incidents\/[^/]+|source-audit(?:\/(?:outputs|map))?|auth\/(?:login|register)|watchlists|collection-jobs)$/.test(route)) {
-    return res.status(404).json({ detail: "Route not found" });
+    return sendError(res, 404, "not_found", "Route not found");
   }
   try {
     const query = new URLSearchParams(Object.entries(req.query).filter(([key]) => key !== "path").flatMap(([key, value]) => Array.isArray(value) ? value.map(item => [key, item]) : value === undefined ? [] : [[key, value]])).toString();
@@ -25,6 +30,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Cache-Control", "no-store");
     res.status(response.status).send(await response.text());
   } catch {
-    res.status(502).json({ detail: "Backend unavailable" });
+    sendError(res, 502, "upstream_failed", "Backend unavailable");
   }
 }

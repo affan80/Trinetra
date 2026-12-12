@@ -2,7 +2,7 @@
 
 - **Issue:** epic #9 (scope: "compatibility policy for existing web, API, CLI/TUI and data"; "versioning, release channels,
   support lifecycle and compatibility matrix")
-- **Status:** **Proposed.** Numbers marked *(proposed)* need product-owner confirmation. API mechanics are finalised in #41;
+- **Status:** **Proposed.** Numbers marked *(proposed)* need product-owner confirmation. API mechanics are defined in [contracts/api-conventions.md](contracts/api-conventions.md) (#41);
   removals of legacy paths are executed in #42.
 - **Related:**
   - [ADR-0007 update model](adr/0007-update-model.md): release channels and rollback
