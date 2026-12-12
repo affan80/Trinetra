@@ -1,0 +1,36 @@
+{
+  "mode": "ok",
+  "installed": "v001-otherkey",
+  "at": "2026-12-12T08:32:34.979Z",
+  "pass": false,
+  "launches": [
+    {
+      "launch": 1,
+      "expected": {
+        "version": "0.0.1",
+        "outcome": "installed"
+      },
+      "got": {
+        "version": "0.0.1",
+        "outcome": "rejected-signature",
+        "stillRunning": true,
+        "error": "signature: The signature was created with a different key than the one provided"
+      },
+      "pass": false
+    },
+    {
+      "launch": 2,
+      "expected": {
+        "version": "0.0.2",
+        "outcome": "none"
+      },
+      "got": {
+        "version": "0.0.1",
+        "outcome": "rejected-signature",
+        "stillRunning": true,
+        "error": "signature: The signature was created with a different key than the one provided"
+      },
+      "pass": false
+    }
+  ]
+}

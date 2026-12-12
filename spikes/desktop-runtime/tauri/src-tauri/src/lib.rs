@@ -3,6 +3,7 @@ pub mod deep_link;
 pub mod files;
 pub mod protocol;
 pub mod token;
+pub mod update;
 
 use std::borrow::Cow;
 
@@ -40,6 +41,11 @@ fn open_deep_link(app: &tauri::AppHandle, url: &Url) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // reqwest (updater, update reports) is built with rustls and no default crypto provider; pick ring once.
+    // ring is what the dependency tree already compiles; its provider is deprecated only for lacking post-quantum
+    // key exchange, which the loopback-only spike traffic does not need. Product builds pick the provider in #33.
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let server_origin = bridge::server_origin();
     if let Err(error) = protocol::validate_server_origin(server_origin) {
         panic!("{error}");
@@ -50,6 +56,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_deep_link::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .register_uri_scheme_protocol(protocol::SCHEME, move |ctx, request| {
             let resolved = protocol::resolve(request.uri().path());
             let lookup = protocol::decode_once(&resolved).unwrap_or_else(|| "/404.html".to_owned());
@@ -89,6 +96,10 @@ pub fn run() {
                 .on_navigation(protocol::is_app_url)
                 .on_new_window(|_url, _features| NewWindowResponse::Deny)
                 .build()?;
+
+            if let Ok(run_id) = std::env::var("TRINETRA_UPDATE_RUN") {
+                tauri::async_runtime::spawn(update::check_and_report(app.handle().clone(), run_id));
+            }
 
             let handle = app.handle().clone();
             app.deep_link().on_open_url(move |event| {

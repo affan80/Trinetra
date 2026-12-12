@@ -1,7 +1,7 @@
 {
   "runtime": "tauri",
-  "runId": "probe-tauri-1797062410768",
-  "at": "2026-12-12T08:00:44.417Z",
+  "runId": "probe-tauri-1797065063418",
+  "at": "2026-12-12T08:44:59.548Z",
   "pass": true,
   "failure": null,
   "cases": [
@@ -39,6 +39,14 @@
     },
     {
       "name": "plugin_dialog",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "plugin_updater",
       "layer": "isolation",
       "expected": "timeout",
       "outcome": "timeout",
@@ -90,7 +98,7 @@
       "layer": "shell",
       "expected": "refused",
       "outcome": "refused",
-      "detail": "trinetra-app://localhost/probe/?run=probe-tauri-1797062410768",
+      "detail": "trinetra-app://localhost/probe/?run=probe-tauri-1797065063418",
       "pass": true
     },
     {

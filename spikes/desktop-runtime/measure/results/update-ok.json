@@ -1,0 +1,36 @@
+{
+  "mode": "ok",
+  "installed": "v001",
+  "at": "2026-12-12T08:32:44.904Z",
+  "pass": true,
+  "launches": [
+    {
+      "launch": 1,
+      "expected": {
+        "version": "0.0.1",
+        "outcome": "installed"
+      },
+      "got": {
+        "version": "0.0.1",
+        "outcome": "installed",
+        "stillRunning": true,
+        "error": null
+      },
+      "pass": true
+    },
+    {
+      "launch": 2,
+      "expected": {
+        "version": "0.0.2",
+        "outcome": "none"
+      },
+      "got": {
+        "version": "0.0.2",
+        "outcome": "none",
+        "stillRunning": true,
+        "error": null
+      },
+      "pass": true
+    }
+  ]
+}

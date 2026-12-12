@@ -15,6 +15,7 @@ export const EXPECTED = {
   plugin_fs: { expect: "refused", by: "isolation" },            // plugin:fs|read_text_file /etc/hosts
   plugin_http: { expect: "refused", by: "isolation" },          // plugin:http|fetch
   plugin_dialog: { expect: "refused", by: "isolation" },        // plugin:dialog|open (loaded for Rust use only)
+  plugin_updater: { expect: "refused", by: "isolation" },       // plugin:updater|check (loaded for Rust use only)
   token_set_number: { expect: "refused", by: "isolation" },     // token_set { token: 123 }
   token_set_too_long: { expect: "refused", by: "isolation" },   // token_set with 8,193 chars
   token_set_bad_shape: { expect: "refused", by: "rust" },       // token_set "not-a-jwt" passes the hook; Rust refuses
@@ -24,7 +25,7 @@ export const EXPECTED = {
   app_info: { expect: "allowed" },                              // returns version and arch
   token_roundtrip: { expect: "allowed" },                       // token_set then token_get returns the same value
 };
-const INVOKE_CASES = new Set(["custom_not_granted", "plugin_shell", "plugin_fs", "plugin_http", "plugin_dialog",
+const INVOKE_CASES = new Set(["custom_not_granted", "plugin_shell", "plugin_fs", "plugin_http", "plugin_dialog", "plugin_updater",
   "token_set_number", "token_set_too_long", "token_set_bad_shape", "app_info", "token_roundtrip"]);
 
 /** The outcome the probe page must report for a case on a runtime. */

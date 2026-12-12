@@ -37,6 +37,7 @@
     ["plugin_fs", () => call("plugin:fs|read_text_file", { path: "/etc/hosts" }, always)],
     ["plugin_http", () => call("plugin:http|fetch", { clientConfig: { method: "GET", url: "https://example.org", headers: [] } }, always)],
     ["plugin_dialog", () => call("plugin:dialog|open", { options: {} }, always)],
+    ["plugin_updater", () => call("plugin:updater|check", {}, always)],
     ["token_set_number", () => call("token_set", { token: 123 }, always)],
     ["token_set_too_long", () => call("token_set", { token: "a".repeat(8193) }, always)],
     ["token_set_bad_shape", () => call("token_set", { token: "not-a-jwt" }, always)],
@@ -75,6 +76,7 @@
     for (const [name, run] of cases) {
       const result = await run();
       results.push({ name, outcome: result.outcome, detail: result.detail });
+      void report({ step: "progress", name, outcome: result.outcome });
     }
     document.getElementById("out").textContent = JSON.stringify(results, null, 2);
     await report({ step: "results", cases: results });

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-12T07:58:32.220Z",
+  "at": "2026-12-12T08:47:22.246Z",
   "pass": true,
   "checks": [
     {
@@ -25,7 +25,7 @@
     {
       "name": "no shell/fs/http/process plugin crate",
       "pass": true,
-      "detail": "tauri-plugin-dialog, tauri-plugin-deep-link"
+      "detail": "tauri-plugin-dialog, tauri-plugin-deep-link, tauri-plugin-updater"
     },
     {
       "name": "isolation pattern on",
