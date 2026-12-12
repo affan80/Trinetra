@@ -2,13 +2,15 @@
 
 See docs/architecture/evidence/README.md.
 """
+import logging
 import uuid
 
 from sqlalchemy import select
 
 from backend.app.db.models import CollectionProvenance, DerivedArtefact, MonitoringProfile, RawObject
 from backend.app.security.http_client import sha256
-from backend.app.services.object_store import EvidenceIntegrityError
+
+logger = logging.getLogger(__name__)
 
 
 def preserve(db, job, source, result, *, object_store, collector_version="layer3-v0.1"):
@@ -141,7 +143,8 @@ def integrity_status(object_store, uri, expected_sha):
     """``ok``, ``mismatch``, ``missing``, or ``unreadable`` (a URI this store cannot read, such as another backend)."""
     try:
         return object_store.verify(uri, expected_sha)
-    except EvidenceIntegrityError:
+    except Exception:  # wrong backend, permissions, I/O or S3 errors: report, never abort a verification run
+        logger.warning("evidence object unreadable: %s", uri, exc_info=True)
         return "unreadable"
 
 

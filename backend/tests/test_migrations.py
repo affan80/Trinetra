@@ -151,3 +151,31 @@ def test_upgrade_of_an_unstamped_existing_database_explains_how_to_adopt_it(data
     engine.dispose()
     with pytest.raises(RuntimeError, match="alembic -c backend/alembic.ini stamp 0001_layer1"):
         command.upgrade(_config(), "head")
+
+
+def test_unstamped_database_with_the_full_current_schema_is_told_to_stamp_head(database_url):
+    """A database auto-created from the current models already has derived_artefacts: stamping 0001 would fail."""
+    engine = create_engine(database_url)
+    Base.metadata.create_all(engine)
+    engine.dispose()
+    with pytest.raises(RuntimeError, match="stamp head"):
+        command.upgrade(_config(), "head")
+    command.stamp(_config(), "head")
+    assert _diff(database_url) == []
+
+
+@pytest.mark.parametrize("value,expected", [("1", True), ("yes", True), ("TRUE", True), ("on", True),
+                                            ("0", False), ("false", False), ("no", False)])
+def test_auto_create_schema_override_accepts_common_boolean_spellings(value, expected):
+    from backend.app.core.config import parse_auto_create_schema
+
+    assert parse_auto_create_schema(value, "postgresql+psycopg://db/x") is expected
+    assert parse_auto_create_schema(value, "sqlite:///x.db") is expected
+
+
+def test_auto_create_schema_rejects_unknown_values():
+    from backend.app.core.config import parse_auto_create_schema
+
+    with pytest.raises(ValueError):
+        parse_auto_create_schema("maybe", "sqlite:///x.db")
+    assert parse_auto_create_schema(None, "sqlite:///x.db") is True

@@ -312,7 +312,7 @@ from backend.app.services.adapter_registry import ADAPTERS
 from backend.app.collectors.adapters.rss import collect as collect_rss
 from backend.app.services.checkpoint_service import get as get_checkpoint, save as save_checkpoint
 from backend.app.services.evidence_service import evidence_lineage, integrity_status, preserve
-from backend.app.services.object_store import ObjectStore
+from backend.app.services.object_store import EvidenceIntegrityError, ObjectStore
 
 
 def get_object_store():
@@ -483,3 +483,7 @@ def collect_rss_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depen
         return {"job_id": str(job.id), "status": "SUCCEEDED", "items_collected": len(result["entries"]), **saved}
     except ValueError as exc:
         job.status = "FAILED"; db.commit(); raise HTTPException(502, str(exc))
+    except EvidenceIntegrityError:
+        # A stored object for these bytes is corrupted: never reuse it, fail visibly (operations.md, "Corrupted object").
+        db.rollback(); job = db.get(CollectionJob, job_id); job.status = "FAILED"; db.commit()
+        raise HTTPException(503, "Evidence storage integrity check failed; an operator must restore the object")

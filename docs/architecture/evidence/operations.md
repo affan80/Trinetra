@@ -1,6 +1,7 @@
 # Evidence operations
 
-Run these from the repository root. `DATABASE_URL` selects the database.
+Run these from the repository root with `PYTHONPATH=.` set (the Docker image already has it). `DATABASE_URL` selects
+the database. `AUTO_CREATE_SCHEMA` accepts `true/false`, `1/0`, `yes/no` or `on/off`; any other value stops startup.
 
 ## Schema migrations
 
@@ -31,6 +32,13 @@ alembic -c backend/alembic.ini stamp 0001_layer1   # record that the baseline sc
 alembic -c backend/alembic.ini upgrade head        # apply 0002 onwards
 ```
 
+If the database was auto-created from the current models, which is likely for a SQLite development database, it
+already has `derived_artefacts`. `upgrade head` then tells you to run `stamp head` instead:
+
+```bash
+alembic -c backend/alembic.ini stamp head
+```
+
 Only stamp a database that was created by this codebase's models. With Compose, run the two commands in a one-off
 backend container (`docker compose run --rm backend alembic -c backend/alembic.ini stamp 0001_layer1`), then start
 the stack.
@@ -51,7 +59,16 @@ The command is read-only. It prints a JSON report (`checked`, `ok`, and the IDs 
 | `missing` | The object is gone | Restore from backup |
 | `unreadable` | The URI belongs to a different backend or volume than the one checked | Re-run against the right `--object-root` or MinIO settings |
 
-Single item, through the API: `GET /api/v1/evidence/{evidence_id}/integrity`.
+Single item, through the API: `GET /api/v1/evidence/{evidence_id}/integrity`. Objects that cannot be read
+(permissions, I/O or S3 errors) are reported as `unreadable` and logged; they do not stop the run.
+
+### Corrupted object blocks collection
+
+When a collection returns bytes whose object already exists but is corrupted, the store refuses to reuse it. The
+collection job is marked `FAILED` and the API answers `503`. Every later collection of the same bytes fails the same
+way until the object is fixed. Restore `<root>/<sha[:2]>/<sha>` (or `raw/<sha[:2]>/<sha>` in MinIO) from backup and
+confirm with `python -m scripts.verify_evidence`. Do not delete the object to "unblock" collection: earlier evidence
+rows point at it.
 
 ## Testing migrations against PostgreSQL
 

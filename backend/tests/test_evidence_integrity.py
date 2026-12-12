@@ -1,4 +1,5 @@
 """Integrity verification and the evidence read API (issue #45)."""
+import hashlib
 import uuid
 from uuid import UUID
 
@@ -166,3 +167,54 @@ def test_integrity_api_detects_tampering(client, engine, store):
     assert clean.json() == {"evidence_id": evidence_id, "status": "ok",
                             "derivatives": [{"artefact_id": artefact_id, "status": "ok"}]}
     assert client.get(f"/api/v1/evidence/{evidence_id}/integrity", headers=owner).json()["status"] == "mismatch"
+
+
+def test_unreadable_object_is_reported_not_raised(engine, store, monkeypatch):
+    with Session(engine) as db:
+        good = collect(db, store, "a", body=b"good")
+        bad = collect(db, store, "b", body=b"bad")
+        real_get = ObjectStore.get
+
+        def flaky_get(self, uri):
+            if uri == bad.object_uri:
+                raise PermissionError("permission denied")
+            return real_get(self, uri)
+
+        monkeypatch.setattr(ObjectStore, "get", flaky_get)
+        report = verify_all(db, store)
+    assert report["ok"] == 1 and report["unreadable"] == [bad.evidence_id]
+    assert good.evidence_id not in report["unreadable"]
+
+
+def test_collection_into_a_corrupted_object_fails_the_job_cleanly(client, engine, store, monkeypatch):
+    from backend.app import main
+    from backend.app.db.models import CollectionPlan, MonitoringProfile
+
+    owner, owner_id = register(client, "owner")
+    with Session(engine) as db:
+        db.execute(main.User.__table__.update().where(main.User.id == owner_id).values(role=main.Role.ADMIN))
+        watchlist = Watchlist(name="Mine", created_by=owner_id)
+        source = Source(name="Feed", source_class="NEWS", adapter_name="rss", config={"rss_url": "https://feed.example/rss"})
+        db.add_all([watchlist, source]); db.flush()
+        profile = MonitoringProfile(watchlist_id=watchlist.id, version=1, status="ACTIVE", payload={})
+        db.add(profile); db.flush()
+        plan = CollectionPlan(profile_id=profile.id, source_id=source.id, created_by=owner_id)
+        db.add(plan); db.flush()
+        job = CollectionJob(plan_id=plan.id, profile_id=profile.id, source_id=source.id, fingerprint="f" * 64,
+                            query="q", language="en", status="QUEUED")
+        db.add(job); db.commit()
+        job_id = job.id
+    body = b"<rss>feed</rss>"
+    sha = hashlib.sha256(body).hexdigest()
+    (store.root / sha[:2]).mkdir(parents=True)
+    (store.root / sha[:2] / sha).write_bytes(b"corrupted")
+    monkeypatch.setattr(main, "collect_rss", lambda *a, **k: {
+        "body": body, "requested_url": "https://feed.example/rss", "final_url": "https://feed.example/rss",
+        "content_type": "application/rss+xml", "status_code": 200, "headers": {}, "redirect_chain": [],
+        "checkpoint_before": {}, "checkpoint_after": {}, "entries": []})
+    monkeypatch.setattr(main, "ObjectStore", lambda: store)
+    response = client.post(f"/api/v1/collection-jobs/{job_id}/collect/rss", headers=owner)
+    assert response.status_code == 503, response.text
+    assert response.json()["error"]["code"]
+    with Session(engine) as db:
+        assert db.get(CollectionJob, job_id).status == "FAILED"

@@ -32,8 +32,10 @@ Operator procedures: [operations.md](operations.md).
    crosses originals.
 8. **Immutability.** The ORM refuses updates and deletes of `raw_objects` (except `malware_status`, which is filled in
    by scanning later), `collection_provenance` and `derived_artefacts` (`ImmutableEvidenceError`).
-   This guards the application path. It is not a database-level control: an operator with SQL access can still
-   change rows, which is why integrity verification exists.
+   This guards ORM unit-of-work changes only. Bulk `update()`/`delete()` statements, raw SQL and other database clients
+   bypass it. Application code must not use those on these tables. Database-level enforcement (triggers or a
+   write-once role) is not implemented yet; until then, integrity verification is the control that detects changes
+   to the bytes.
 
 ## Integrity verification
 
