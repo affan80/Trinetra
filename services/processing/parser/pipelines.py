@@ -209,10 +209,40 @@ class OsintPipeline:
             self.metrics.increment("blocked_pages")
 
 class DLQPipeline:
-    def process_item(self, item, spider):
-        # If validation failed, route to DLQ
-        if item.get("metadata", {}).get("validation_status") == "failed":
-            logger.warning(f"Routing item to DLQ: {item.get('url')}")
-            # Logic to push to a DLQ would go here
-            return None # Drop item
-        return item
+    """Dead-letters items whose validation failed, then drops them (issue #78).
+
+    The failed item goes to the dead-letter list of the ``raw_items`` Redis queue as
+    ``{"reason": "validation_failed", "item": {...}}``, so it can be inspected and replayed. The item is always
+    dropped with ``DropItem``, even when Redis is unavailable or the write fails, so it never reaches later pipelines
+    or feed exports.
+    """
+
+    def __init__(self, queue=None):
+        self.queue = queue
+        self.redis_available = queue is not None
+
+    def open_spider(self, spider=None):
+        if self.queue is not None:
+            return
+        try:
+            if not ping_redis():
+                raise ConnectionError("Redis ping failed")
+            self.queue = RedisQueue("raw_items")
+            self.redis_available = True
+        except Exception as e:
+            logger.warning(f"Redis unavailable for the dead-letter queue; failed items will only be dropped: {e}")
+            self.redis_available = False
+
+    def process_item(self, item, spider=None):
+        if item.get("metadata", {}).get("validation_status") != "failed":
+            return item
+        url = item.get("url")
+        if self.redis_available and self.queue is not None:
+            try:
+                self.queue.move_to_dead_letter(json.loads(json.dumps(dict(item), default=str)), reason="validation_failed")
+                logger.warning(f"Dead-lettered item that failed validation: {url}")
+            except Exception as e:
+                logger.error(f"dead-letter write failed for {url}: {e}")
+        else:
+            logger.error(f"dead-letter queue unavailable; dropping item that failed validation: {url}")
+        raise DropItem(f"Validation failed: {url}")
