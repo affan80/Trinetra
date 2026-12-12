@@ -981,6 +981,92 @@
         "summary": "Cluster Members"
       }
     },
+    "/api/v1/evidence/{evidence_id}": {
+      "get": {
+        "description": "Original evidence, provenance of every collection of the same bytes the caller may see, and derivatives.",
+        "operationId": "evidence_detail_api_v1_evidence__evidence_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evidence Detail"
+      }
+    },
+    "/api/v1/evidence/{evidence_id}/integrity": {
+      "get": {
+        "description": "Re-hash the stored original and its derivatives against their recorded SHA-256.",
+        "operationId": "evidence_integrity_api_v1_evidence__evidence_id__integrity_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "evidence_id",
+            "required": true,
+            "schema": {
+              "title": "Evidence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Evidence Integrity"
+      }
+    },
     "/api/v1/incidents/{wid}": {
       "get": {
         "operationId": "incident_api_v1_incidents__wid__get",

@@ -44,13 +44,13 @@ Area numbers follow the spec, §5.
 
 | ID | Requirement | Personas | Release | Current status (evidence) | Verification | Owner | Depends on |
 |---|---|---|---|---|---|---|---|
-| FR-EVD-01 | Original bytes are preserved, never overwritten, and SHA-256 hashed, with read-after-write verification | AN, INV | R1 | **Exists** for RSS evidence (`tests/test_layer3.py`). Gap: empty 304 bodies are stored as evidence (R-14) | Hash and integrity tests | #45 | COL-05 |
-| FR-EVD-02 | Provenance on every item: source, collector and version, collection time, URL and redirect chain | AN | R1 | **Exists** (`collection_provenance` table; `tests/test_layer3.py`) | Contract test | #45 | COL-05 |
+| FR-EVD-01 | Original bytes are preserved, never overwritten, and SHA-256 hashed, with read-after-write verification | AN, INV | R1 | **Exists** for RSS evidence (`tests/test_layer3.py`, `backend/tests/test_evidence_store.py`, `test_evidence_integrity.py`; #45). Gap: empty 304 bodies are stored as evidence (R-14) | Hash and integrity tests | #45 | COL-05 |
+| FR-EVD-02 | Provenance on every item: source, collector and version, collection time, URL and redirect chain | AN | R1 | **Exists** (`collection_provenance` table, multi-source references; `tests/test_layer3.py`, `backend/tests/test_evidence_lineage.py`) | Contract test | #45 | COL-05 |
 | FR-EVD-03 | Exact deduplication into reversible clusters that keep every source's provenance | AN | R1 | **Partial.** `tests/test_layer5.py` passes, but `/similarities` returns 500 (R-02), dedup has an IDOR and isn't scoped per tenant (R-03), and representative selection is N+1 (R-21) | Regression tests for R-02 and R-03 | #47 | EVD-01, SEC-02 |
 | FR-EVD-04 | Evidence vault view: search and filter by source, time, watchlist and case, with bounded pagination | AN, INV | R1 | **Partial.** The collection page lists raw outputs; there is no case filter or search | API and UI tests | #45, #44 | EVD-02, SEC-02, PLT-01 |
 | FR-EVD-05 | Quality annotations shown as data quality, not as intelligence confidence | AN | R1 | **Exists** (`/records/{id}/quality`; `tests/test_layer5.py`) | Existing test | #47 | EVD-01 |
 | FR-EVD-06 | Secure upload: type validation, quarantine, safe preview, size limits | AN, INV | R2 | **Not started.** The V1 upload is unsafe and is not counted (R-24) | MIME-spoofing and oversized-file tests | #46 | EVD-01, SEC-02 |
-| FR-EVD-07 | Reversible, tested Alembic migrations from an empty database and from a representative existing database | OPS | R1 | **Not started.** The only migration is a `create_all` stub (R-22) | Upgrade and downgrade tests in CI | #47 | PLT-06 |
+| FR-EVD-07 | Reversible, tested Alembic migrations from an empty database and from a representative existing database | OPS | R1 | **Partial.** Real baseline plus `0002`, upgrade/downgrade tested on SQLite and PostgreSQL, including adopting a pre-#45 database (`backend/tests/test_migrations.py`; #45). Gap: not yet run in CI (#63) | Upgrade and downgrade tests in CI | #47 | PLT-06 |
 | FR-EVD-08 | Near-duplicate detection (SimHash, MinHash) that never merges automatically | AN | R2 | **Not started** | Tests with the same text from different sources | #47 | EVD-03 |
 
 ### Area 4: Intelligence analysis (including geospatial and temporal)
@@ -177,7 +177,7 @@ From ADR-0006.
 
 | ID | Requirement | Release | Verification |
 |---|---|---|---|
-| NFR-DATA-01 | Original evidence is immutable; derivatives (parsed, translated, AI) are stored separately and traced to their source and processor version | R1 | Contract tests |
+| NFR-DATA-01 | Original evidence is immutable; derivatives (parsed, translated, AI) are stored separately and traced to their source and processor version | R1 | Contract tests. Implemented in #45: `derived_artefacts`, ORM immutability guards (`backend/tests/test_evidence_lineage.py`) |
 | NFR-DATA-02 | TLS for all client-server traffic; encryption at rest via mandatory full-disk encryption on desktops and encrypted volumes on servers *(proposed)* | R1 | Config audit |
 | NFR-DATA-03 | PostgreSQL is the single authority; no feature may silently fork records | R1 | Architecture review |
 | NFR-DATA-04 | Map tiles and other third-party calls don't leak analyst areas of interest (tiles served through the server) | R1 | Network capture test |
@@ -240,8 +240,8 @@ locations, 20 concurrent users per server.
 | Status | Count |
 |---|---|
 | **Exists**, verified | 4. FR-EVD-02 and FR-EVD-05 are clean; FR-COL-01 and FR-EVD-01 each have a noted gap. |
-| **Partial** | 19 |
-| **Not started** | 48 |
+| **Partial** | 20 |
+| **Not started** | 47 |
 | **Total functional requirements** | 71 |
 
 This baseline is the reason R0 and R1 focus on fixing what already exists.

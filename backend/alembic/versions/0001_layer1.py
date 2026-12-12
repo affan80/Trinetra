@@ -12,10 +12,19 @@ down_revision = None
 branch_labels = None
 depends_on = None
 
+ADOPT_HINT = (
+    "This database already has TRINETRA tables but no Alembic version: it was created by create_all at startup, "
+    "before issue #45. Adopt it once with `alembic -c backend/alembic.ini stamp 0001_layer1`, then run "
+    "`alembic -c backend/alembic.ini upgrade head`. See docs/architecture/evidence/operations.md."
+)
+
 ENUM_TYPES = ['entitytype', 'role', 'priority', 'watchliststatus', 'keywordkind', 'clusterstatus', 'qualitystatus']
 
 
 def upgrade():
+    # Stop with instructions instead of failing halfway on "table already exists".
+    if {"users", "watchlists", "raw_objects"} & set(sa.inspect(op.get_bind()).get_table_names()):
+        raise RuntimeError(ADOPT_HINT)
     op.create_table('collection_policies',
     sa.Column('id', sa.Uuid(), nullable=False),
     sa.Column('name', sa.String(length=100), nullable=False),

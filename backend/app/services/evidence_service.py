@@ -8,6 +8,7 @@ from sqlalchemy import select
 
 from backend.app.db.models import CollectionProvenance, DerivedArtefact, MonitoringProfile, RawObject
 from backend.app.security.http_client import sha256
+from backend.app.services.object_store import EvidenceIntegrityError
 
 
 def preserve(db, job, source, result, *, object_store, collector_version="layer3-v0.1"):
@@ -134,3 +135,27 @@ def evidence_lineage(db, raw_object, can_see=lambda other: True):
             "created_at": d.created_at,
         } for d in derivatives],
     }
+
+
+def integrity_status(object_store, uri, expected_sha):
+    """``ok``, ``mismatch``, ``missing``, or ``unreadable`` (a URI this store cannot read, such as another backend)."""
+    try:
+        return object_store.verify(uri, expected_sha)
+    except EvidenceIntegrityError:
+        return "unreadable"
+
+
+def verify_all(db, object_store):
+    """Re-hash every original and derived object against its recorded SHA-256 (read-only)."""
+    report = {"checked": 0, "ok": 0, "mismatch": [], "missing": [], "unreadable": []}
+    rows = [(r.evidence_id, r.object_uri, r.sha256) for r in db.scalars(select(RawObject).order_by(RawObject.created_at))]
+    rows += [(d.artefact_id, d.object_uri, d.sha256)
+             for d in db.scalars(select(DerivedArtefact).order_by(DerivedArtefact.created_at))]
+    for identifier, uri, digest in rows:
+        status = integrity_status(object_store, uri, digest)
+        report["checked"] += 1
+        if status == "ok":
+            report["ok"] += 1
+        else:
+            report[status].append(identifier)
+    return report

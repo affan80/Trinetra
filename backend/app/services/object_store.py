@@ -54,8 +54,8 @@ class ObjectStore:
         parts = urlsplit(uri)
         if parts.scheme == "file" and not self.client:
             path = Path(parts.path).resolve()
-            if self.root not in path.parents:
-                raise EvidenceIntegrityError(f"{uri} is outside the object store")
+            if path.parent.parent != self.root or path.parent.name != path.name[:2]:
+                raise EvidenceIntegrityError(f"{uri} is not an object in this store")
             return path.read_bytes()
         if parts.scheme == "s3" and self.client and parts.netloc == self.bucket:
             response = self.client.get_object(self.bucket, parts.path.lstrip("/"))

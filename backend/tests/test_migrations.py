@@ -130,3 +130,24 @@ def test_upgrade_and_downgrade_keep_existing_evidence(database_url):
         row = connection.execute(text("SELECT evidence_id, sha256 FROM raw_objects")).one()
     engine.dispose()
     assert tuple(row) == ("EV-KEEP", "a" * 64)
+
+
+def test_database_created_by_create_all_is_adopted_by_stamping_the_baseline(database_url):
+    """Deployments before #45 built their schema with create_all at startup and have no alembic_version table.
+    The documented adoption path is `alembic stamp 0001_layer1` followed by `alembic upgrade head`."""
+    engine = create_engine(database_url)
+    pre_45 = [t for name, t in Base.metadata.tables.items() if name != "derived_artefacts"]
+    Base.metadata.create_all(engine, tables=pre_45)
+    engine.dispose()
+    config = _config()
+    command.stamp(config, "0001_layer1")
+    command.upgrade(config, "head")
+    assert _diff(database_url) == []
+
+
+def test_upgrade_of_an_unstamped_existing_database_explains_how_to_adopt_it(database_url):
+    engine = create_engine(database_url)
+    Base.metadata.create_all(engine, tables=[Base.metadata.tables["users"]])
+    engine.dispose()
+    with pytest.raises(RuntimeError, match="alembic -c backend/alembic.ini stamp 0001_layer1"):
+        command.upgrade(_config(), "head")
