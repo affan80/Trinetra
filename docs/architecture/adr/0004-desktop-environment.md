@@ -1,6 +1,7 @@
 # ADR-0004: Desktop environment on TRINETRA OS
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:** stock **GNOME on Wayland**, with a dedicated **TRINETRA session** that launches the app full-screen.
   An optional locked-down **kiosk** session is available for single-purpose stations.
 - **Decided by:** the #35 prototype image, followed by #38

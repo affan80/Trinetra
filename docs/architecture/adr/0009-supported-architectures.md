@@ -1,6 +1,7 @@
 # ADR-0009: Supported platforms and CPU architectures
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:**
   - **Desktop app:** macOS and Linux, each on **x86_64 and arm64**.
   - **TRINETRA OS image:** **x86_64 first**, then **arm64** once a reference arm64 machine passes the #35/#36 hardware

@@ -1,6 +1,6 @@
 # TRINETRA Desktop and OS: Target Architecture (draft)
 
-- **Status:** Draft, built on **Proposed** ADRs ([decision log](../adr/README.md)). Final component choices depend on #32 and #35.
+- **Status:** **Approved** by the product owner on 2026-12-12 (epic #9). It is built on ADRs accepted ahead of evidence ([decision log](../adr/README.md), ADR-0011). If the #32 or #35 spike fails a criterion, a superseding ADR updates this diagram.
 - **Issue:** #26 (epic #9)
 
 Parts that exist today are described from the verified baseline in

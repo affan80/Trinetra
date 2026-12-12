@@ -1,6 +1,7 @@
 # ADR-0008: Signing, secure boot and supply chain
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:**
   - **Boot:** UEFI Secure Boot through the **upstream distribution's signed shim and kernel**. We don't sign our own
     kernel and ship no out-of-tree modules by default.
