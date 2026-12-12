@@ -1,6 +1,12 @@
+"""Evidence contract (issue #45): preserve originals, record provenance, derive artefacts, report lineage.
+
+See docs/architecture/evidence/README.md.
+"""
 import uuid
 
-from backend.app.db.models import CollectionProvenance, MonitoringProfile, RawObject
+from sqlalchemy import select
+
+from backend.app.db.models import CollectionProvenance, DerivedArtefact, MonitoringProfile, RawObject
 from backend.app.security.http_client import sha256
 
 
@@ -55,4 +61,76 @@ def preserve(db, job, source, result, *, object_store, collector_version="layer3
         "provenance_id": str(provenance.id),
         "checkpoint_before": value["checkpoint_before"],
         "checkpoint_after": value["checkpoint_after"],
+    }
+
+
+def provenance_for(db, raw_object):
+    """Every provenance record for the same bytes, across all sources that returned them (oldest first)."""
+    return list(db.scalars(
+        select(CollectionProvenance)
+        .join(RawObject, CollectionProvenance.raw_object_id == RawObject.id)
+        .where(RawObject.sha256 == raw_object.sha256)
+        .order_by(CollectionProvenance.observed_at, CollectionProvenance.id)
+    ))
+
+
+def derive(db, original, data: bytes, *, kind, processor, processor_version, content_type, object_store,
+           parent=None, parameters=None):
+    """Store a derivative of ``original`` as a separate object and link it. The original is never modified."""
+    if parent is not None and parent.raw_object_id != original.id:
+        raise ValueError("parent artefact belongs to a different original")
+    digest = sha256(data)
+    artefact = DerivedArtefact(
+        artefact_id="DA-" + uuid.uuid4().hex[:12].upper(),
+        raw_object_id=original.id,
+        parent_artefact_id=parent.id if parent is not None else None,
+        kind=kind,
+        processor=processor,
+        processor_version=processor_version,
+        parameters=parameters or {},
+        object_uri=object_store.put(data, digest),
+        sha256=digest,
+        content_type=content_type,
+        content_length=len(data),
+    )
+    db.add(artefact)
+    db.commit()
+    return artefact
+
+
+def evidence_lineage(db, raw_object, can_see=lambda other: True):
+    """Original evidence, the provenance of every visible collection of the same bytes, and its derivatives.
+
+    ``can_see(other_raw_object)`` filters provenance from other collections, so lineage never reveals sources or
+    watchlists the caller is not authorised to see.
+    """
+    provenance = []
+    for row in provenance_for(db, raw_object):
+        other = raw_object if row.raw_object_id == raw_object.id else db.get(RawObject, row.raw_object_id)
+        if other is raw_object or can_see(other):
+            provenance.append({
+                "evidence_id": other.evidence_id, "source_id": str(row.source_id),
+                "requested_url": row.requested_url, "final_url": row.final_url, "redirect_chain": row.redirect_chain,
+                "observed_at": row.observed_at, "collector_id": row.collector_id,
+                "collector_version": row.collector_version, "collection_method": row.collection_method,
+            })
+    derivatives = list(db.scalars(
+        select(DerivedArtefact).where(DerivedArtefact.raw_object_id == raw_object.id)
+        .order_by(DerivedArtefact.created_at, DerivedArtefact.id)
+    ))
+    ids = {d.id: d.artefact_id for d in derivatives}
+    return {
+        "evidence": {
+            "evidence_id": raw_object.evidence_id, "sha256": raw_object.sha256,
+            "content_type": raw_object.content_type, "content_length": raw_object.content_length,
+            "source_id": str(raw_object.source_id), "retrieved_at": raw_object.retrieved_at,
+            "collector_version": raw_object.collector_version, "malware_status": raw_object.malware_status,
+        },
+        "provenance": provenance,
+        "derivatives": [{
+            "artefact_id": d.artefact_id, "kind": d.kind, "parent_artefact_id": ids.get(d.parent_artefact_id),
+            "processor": d.processor, "processor_version": d.processor_version, "parameters": d.parameters,
+            "sha256": d.sha256, "content_type": d.content_type, "content_length": d.content_length,
+            "created_at": d.created_at,
+        } for d in derivatives],
     }

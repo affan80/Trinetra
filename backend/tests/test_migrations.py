@@ -100,3 +100,33 @@ def test_auto_create_schema_defaults_to_sqlite_only():
 
     assert default_auto_create_schema("sqlite:///./trinetra.db") is True
     assert default_auto_create_schema("postgresql+psycopg://u:p@db/trinetra") is False
+
+
+def test_upgrade_and_downgrade_keep_existing_evidence(database_url):
+    """Upgrade path: a database holding evidence at the baseline keeps every row through 0002 and back."""
+    import uuid
+
+    config = _config()
+    command.upgrade(config, "0001_layer1")
+    engine = create_engine(database_url)
+    source_id, job_id, raw_id = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    hex_ = (lambda u: u.hex) if engine.dialect.name == "sqlite" else str
+    with engine.begin() as connection:
+        if engine.dialect.name == "postgresql":  # seed rows only: skip the job/plan/profile FK chain
+            connection.execute(text("SET LOCAL session_replication_role = replica"))
+        connection.execute(text("INSERT INTO sources (id, name, source_class, adapter_name, enabled, allowed_domains, "
+                                "config, rate_limit_per_minute, cooldown_seconds, created_at, updated_at) VALUES "
+                                "(:id, 'Feed', 'NEWS', 'rss', true, '[]', '{}', 60, 0, CURRENT_TIMESTAMP, "
+                                "CURRENT_TIMESTAMP)"), {"id": hex_(source_id)})
+        connection.execute(text("INSERT INTO raw_objects (id, evidence_id, job_id, source_id, source_url, final_url, "
+                                "adapter_type, object_uri, sha256, content_type, content_length, http_status, "
+                                "retrieved_at, malware_status, collector_version, created_at) VALUES (:id, 'EV-KEEP', "
+                                ":job, :source, 'https://x', 'https://x', 'RSS', 'file:///x', :sha, 'text/plain', 1, "
+                                "200, CURRENT_TIMESTAMP, 'NOT_SCANNED', 'v1', CURRENT_TIMESTAMP)"),
+                           {"id": hex_(raw_id), "job": hex_(job_id), "source": hex_(source_id), "sha": "a" * 64})
+    command.upgrade(config, "head")
+    command.downgrade(config, "0001_layer1")
+    with engine.connect() as connection:
+        row = connection.execute(text("SELECT evidence_id, sha256 FROM raw_objects")).one()
+    engine.dispose()
+    assert tuple(row) == ("EV-KEEP", "a" * 64)

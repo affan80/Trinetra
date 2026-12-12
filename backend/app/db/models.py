@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Boolean, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import event, inspect as sa_inspect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
 from backend.app.db.enums import EntityType, KeywordKind, Priority, Role, WatchlistStatus
@@ -325,6 +326,54 @@ class CollectionProvenance(Base):
     collection_method: Mapped[str] = mapped_column(String(40))
     checkpoint_before: Mapped[dict] = mapped_column(JSON, default=dict)
     checkpoint_after: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+
+class DerivedArtefact(Base):
+    """Output derived from original evidence (parsed text, translation, OCR, thumbnail, AI summary...) (issue #45).
+
+    Stored as its own content-addressed object, so it can never overwrite the original. ``parent_artefact_id``
+    chains derivatives (for example a translation of parsed text); every chain belongs to one original.
+    """
+    __tablename__ = "derived_artefacts"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
+    artefact_id: Mapped[str] = mapped_column(String(40), unique=True)
+    raw_object_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("raw_objects.id"), index=True)
+    parent_artefact_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("derived_artefacts.id"))
+    kind: Mapped[str] = mapped_column(String(40))
+    processor: Mapped[str] = mapped_column(String(100))
+    processor_version: Mapped[str] = mapped_column(String(40))
+    parameters: Mapped[dict] = mapped_column(JSON, default=dict)
+    object_uri: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64), index=True)
+    content_type: Mapped[str] = mapped_column(String(150))
+    content_length: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class ImmutableEvidenceError(Exception):
+    """An attempt to change or delete original evidence, its provenance or a derived artefact."""
+
+
+# Columns of original evidence that may still change after collection (scan results). Everything else is immutable.
+_MUTABLE_COLUMNS = {RawObject: {"malware_status"}, CollectionProvenance: set(), DerivedArtefact: set()}
+
+
+def _guard_update(_mapper, _connection, target):
+    allowed = _MUTABLE_COLUMNS[type(target)]
+    state = sa_inspect(target)
+    changed = [attr.key for attr in state.attrs if attr.key not in allowed and attr.history.has_changes()]
+    if changed:
+        raise ImmutableEvidenceError(f"{type(target).__name__} is immutable; refused change to {', '.join(changed)}")
+
+
+def _guard_delete(_mapper, _connection, target):
+    raise ImmutableEvidenceError(f"{type(target).__name__} cannot be deleted; original evidence is preserved")
+
+
+for _model in _MUTABLE_COLUMNS:
+    event.listen(_model, "before_update", _guard_update)
+    event.listen(_model, "before_delete", _guard_delete)
 
 
 class RobotsCache(Base):
