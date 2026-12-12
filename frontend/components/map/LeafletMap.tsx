@@ -4,6 +4,7 @@ import type { SourceMap, WatchlistSummary } from "@/types/overview";
 import type { MapStyle } from "@/components/map/OperationalMap";
 import { appendSourceLine } from "@/lib/safeUrl";
 import { tileUrl } from "@/lib/desktop";
+import { spikeEnabled } from "@/lib/spikeReport";
 
 const tiles: Record<MapStyle, { url: string; attribution: string; maxZoom: number }> = {
   dark: { url: tileUrl("dark"), attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors', maxZoom: 18 },
@@ -41,6 +42,7 @@ export default function LeafletMap({ watchlists, reports, selectedId, selectedLo
     markerLayerRef.current = L.layerGroup().addTo(map);
     reportLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
+    if (spikeEnabled) (window as unknown as { __trinetraSpikeMap?: L.Map }).__trinetraSpikeMap = map;
     return () => { map.remove(); mapRef.current = null; markerSignatureRef.current = ""; };
   }, []);
 
@@ -49,7 +51,13 @@ export default function LeafletMap({ watchlists, reports, selectedId, selectedLo
     if (!map) return;
     const previous = tileLayerRef.current;
     const next = L.tileLayer(tiles[tileStyle].url, tiles[tileStyle]);
-    next.once("load", () => { if (previous && map.hasLayer(previous)) map.removeLayer(previous); });
+    next.once("load", () => {
+      if (previous && map.hasLayer(previous)) map.removeLayer(previous);
+      if (spikeEnabled) {
+        (window as unknown as { __trinetraTilesLoaded?: boolean }).__trinetraTilesLoaded = true;
+        window.dispatchEvent(new Event("trinetra:tiles-loaded"));
+      }
+    });
     next.once("tileerror", () => { if (previous) { map.removeLayer(next); tileLayerRef.current = previous; } });
     tileLayerRef.current = next.addTo(map);
   }, [tileStyle]);

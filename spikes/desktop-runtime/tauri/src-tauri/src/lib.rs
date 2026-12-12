@@ -58,6 +58,10 @@ pub fn run() {
                 Some(asset) => (StatusCode::OK, Some(asset)),
                 None => (StatusCode::NOT_FOUND, resolver.get("/404.html".to_owned())),
             };
+            if std::env::var_os("TRINETRA_SPIKE_TRACE").is_some() {
+                let mime = asset.as_ref().map(|a| a.mime_type.as_str()).unwrap_or("-");
+                eprintln!("protocol {} -> {} {}", request.uri().path(), status.as_u16(), mime);
+            }
             let (body, mime) = asset
                 .map(|asset| (Cow::Owned(asset.bytes), asset.mime_type))
                 .unwrap_or((Cow::Borrowed(&b"not found"[..]), "text/plain".to_owned()));
