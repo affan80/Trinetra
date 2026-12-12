@@ -97,6 +97,32 @@ def _owned_watchlist_ids(user):
     )
 
 
+def evidence_records(db: Session, user, limit: int, offset: int = 0) -> list[dict]:
+    """Visible evidence records, newest first, in the overview's EvidenceRecord shape. One query."""
+    rows = db.execute(
+        select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status, RawObject.object_uri)
+        .outerjoin(Source, Source.id == CanonicalRecord.source_id)
+        .outerjoin(RecordQuality, RecordQuality.record_id == CanonicalRecord.record_id)
+        .outerjoin(RawObject, RawObject.evidence_id == CanonicalRecord.evidence_id)  # evidence_id is unique: no fan-out
+        .where(*_record_filter(user))
+        .order_by(CanonicalRecord.created_at.desc(), CanonicalRecord.record_id)
+        .limit(limit).offset(offset)
+    ).all()
+    records = []
+    for record, source_name, quality_score, quality_status, object_uri in rows:
+        demo = bool(object_uri and object_uri.startswith(DEMO_URI_PREFIX))
+        records.append({
+            "id": record.record_id, "evidence_id": record.evidence_id,
+            "title": record.title or record.canonical_url or "Untitled evidence",
+            "type": record.record_type, "source": source_name or "Unknown source",
+            "watchlist_id": str(record.watchlist_id) if record.watchlist_id else None,
+            "timestamp": (record.published_at or record.retrieved_at or record.created_at).isoformat(),
+            "quality_score": quality_score, "quality_status": quality_status.value if quality_status else None,
+            "demo": demo, "url": None if demo else _public_url(record.canonical_url),
+        })
+    return records
+
+
 def build_overview(db: Session, user) -> dict:
     watchlists = _visible_watchlists(db, user)
     locations = db.execute(
@@ -131,27 +157,7 @@ def build_overview(db: Session, user) -> dict:
         .where(DuplicateClusterMember.record_id != DuplicateCluster.representative_record_id, *record_filter)
     ) or 0
 
-    rows = db.execute(
-        select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status, RawObject.object_uri)
-        .outerjoin(Source, Source.id == CanonicalRecord.source_id)
-        .outerjoin(RecordQuality, RecordQuality.record_id == CanonicalRecord.record_id)
-        .outerjoin(RawObject, RawObject.evidence_id == CanonicalRecord.evidence_id)  # evidence_id is unique: no fan-out
-        .where(*record_filter)
-        .order_by(CanonicalRecord.created_at.desc())
-        .limit(40)
-    ).all()
-    records = []
-    for record, source_name, quality_score, quality_status, object_uri in rows:
-        demo = bool(object_uri and object_uri.startswith(DEMO_URI_PREFIX))
-        records.append({
-            "id": record.record_id, "evidence_id": record.evidence_id,
-            "title": record.title or record.canonical_url or "Untitled evidence",
-            "type": record.record_type, "source": source_name or "Unknown source",
-            "watchlist_id": str(record.watchlist_id) if record.watchlist_id else None,
-            "timestamp": (record.published_at or record.retrieved_at or record.created_at).isoformat(),
-            "quality_score": quality_score, "quality_status": quality_status.value if quality_status else None,
-            "demo": demo, "url": None if demo else _public_url(record.canonical_url),
-        })
+    records = evidence_records(db, user, limit=40)
 
     sources = list(db.scalars(select(Source).order_by(Source.name).limit(100)))
     source_count = _count(db, Source)

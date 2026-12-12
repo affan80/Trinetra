@@ -516,3 +516,8 @@ def collect_rss_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depen
         # A stored object for these bytes is corrupted: never reuse it, fail visibly (operations.md, "Corrupted object").
         db.rollback(); job = db.get(CollectionJob, job_id); job.status = "FAILED"; db.commit()
         raise HTTPException(503, "Evidence storage integrity check failed; an operator must restore the object")
+
+
+if os.getenv("TRINETRA_SPIKE", "false").lower() == "true":
+    from backend.app.spike import install_spike
+    install_spike(app)
