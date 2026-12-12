@@ -89,7 +89,8 @@ spike/32-desktop-runtime
   administrator set the server origin, given that Tauri's CSP and capabilities are static, is an open item for #29/#33
   and is recorded in the bridge contract.
 - **1,000-row table (my call):** a spike-only page renders the existing `RecentEvidenceTable` component with 1,000
-  canonical records, fetched as 10 pages of 100 (the API's page cap). It measures the real component at 25 times the
+  canonical records, fetched as 10 pages of 100 (the API's page cap) from a spike-only, env-gated, authorised
+  endpoint, because the API has no paginated record list yet. It measures the real component at 25 times the
   overview's 40 rows.
 - **Dynamic route:** export one placeholder page for `/incidents/[id]`. Both shells serve the app through their own
   protocol handler and rewrite any `/incidents/<id>` request to that placeholder; the page reads the real id from
