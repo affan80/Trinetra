@@ -40,11 +40,14 @@ never be committed.
    - It **stops the whole run**, marking the remaining channels `skipped_after_flood_wait`. A FloodWait applies to the
      whole account, so calling Telegram again would only repeat it. *(My call.)*
    - Nothing is retried within the run. The next scheduled run is the retry.
-3. **Other errors.** A private or invalid channel is recorded as `{"reason": "unavailable"}`, and collection continues
+3. **Unauthorized session** *(added during planning)*. The scraper only connects and checks `is_user_authorized()`.
+   If the session isn't logged in, it records `not_authorized` for every channel and stops. It never prompts for a
+   phone number, which would block a crawl forever.
+4. **Other errors.** A private or invalid channel is recorded as `{"reason": "unavailable"}`, and collection continues
    with the next channel, as today, but no longer silently.
-4. **Spider.** `parse` becomes `async def` and yields items from the async generator. Every failure is logged as a
+5. **Spider.** `parse` becomes `async def` and yields items from the async generator. Every failure is logged as a
    warning and counted in Scrapy stats as `telegram/failures/<reason>`.
-5. **`.gitignore`.** Add `*.session` and `*.session-journal`.
+6. **`.gitignore`.** Add `*.session` and `*.session-journal`.
 
 ## Tests (written first)
 

@@ -50,19 +50,36 @@ class TelegramSpider(scrapy.Spider):
             dont_filter=True,
         )
 
-    def parse(self, response):
-        scraper = TelegramScraper(
+    def _make_scraper(self):
+        # Built inside the async callback: Telethon needs the running asyncio loop (Scrapy's default reactor).
+        return TelegramScraper(
             api_id=self.api_id,
             api_hash=self.api_hash,
             session_name=self.session_name,
         )
 
-        for data in scraper.scrape_channels(
+    async def parse(self, response):
+        # Async callback: Telegram I/O awaits on the reactor's asyncio loop instead of blocking it (issue #76).
+        scraper = self._make_scraper()
+
+        async for data in scraper.scrape_channels(
             channels=self.channels,
             limit=self.limit,
             days_back=self.days_back,
         ):
             yield self.build_item(data)
+
+        self.record_failures(scraper.failures)
+
+    def record_failures(self, failures):
+        stats = getattr(getattr(self, "crawler", None), "stats", None)
+        for failure in failures:
+            self.logger.warning(
+                "Telegram channel %s not collected: %s (retry after %s s)",
+                failure["channel"], failure["reason"], failure["retry_after_seconds"],
+            )
+            if stats is not None:
+                stats.inc_value(f"telegram/failures/{failure['reason']}")
 
     def build_item(self, data):
         item = NewsItem()

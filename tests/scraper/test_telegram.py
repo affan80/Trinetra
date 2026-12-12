@@ -162,3 +162,83 @@ def test_real_client_does_not_auto_sleep_on_flood_wait():
     async def build():
         return TelegramScraper(api_id="1", api_hash="hash", session_name=":memory:")
     assert asyncio.run(build()).client.flood_sleep_threshold == 0
+
+
+# --- spider ------------------------------------------------------------------------------------
+
+import inspect
+
+from services.ingestion.crawlers.spiders.telegram_spider import TelegramSpider
+
+
+class FakeStats:
+    def __init__(self):
+        self.values = {}
+
+    def inc_value(self, key, count=1, start=0):
+        self.values[key] = self.values.get(key, start) + count
+
+
+def make_spider(monkeypatch, channels):
+    monkeypatch.setenv("TELEGRAM_API_ID", "1")
+    monkeypatch.setenv("TELEGRAM_API_HASH", "hash")
+    monkeypatch.setenv("TELEGRAM_CHANNELS", "a,b")
+    monkeypatch.setenv("TELEGRAM_ALLOWED_CHANNELS", "a,b")
+    spider = TelegramSpider()
+    client = FakeClient(channels)
+    spider._make_scraper = lambda: TelegramScraper(api_id="1", api_hash="hash", client=client)
+    return spider
+
+
+async def drain(spider):
+    return [item async for item in spider.parse(response=None)]
+
+
+def test_parse_is_an_async_generator():
+    assert inspect.isasyncgenfunction(TelegramSpider.parse)
+
+
+def test_flood_wait_does_not_block_other_work(monkeypatch):
+    async def scenario():
+        gate = asyncio.Event()
+        spider = make_spider(monkeypatch, {"a": {"gate": gate, "error": flood(300)}, "b": {"messages": [message(1)]}})
+        ticks = []
+
+        async def ticker():
+            for _ in range(5):
+                ticks.append(len(ticks))
+                await asyncio.sleep(0)
+            gate.set()
+
+        started = time.monotonic()
+        items, _ = await asyncio.wait_for(asyncio.gather(drain(spider), ticker()), timeout=1)
+        return items, ticks, time.monotonic() - started
+
+    items, ticks, elapsed = asyncio.run(scenario())
+    assert len(ticks) == 5, "other work must keep running while Telegram is handled"
+    assert items == []
+    assert elapsed < 1
+
+
+def test_spider_items_keep_their_fields(monkeypatch):
+    spider = make_spider(monkeypatch, {"a": {"messages": [message(7)]}, "b": {"messages": []}})
+    [item] = asyncio.run(drain(spider))
+    assert item["source_type"] == "telegram"
+    assert item["url"] == "https://t.me/a/7"
+    assert item["metadata"]["message_id"] == 7
+
+
+def test_failures_are_counted_in_stats(monkeypatch):
+    spider = make_spider(monkeypatch, {"a": {"error": flood(120)}, "b": {"messages": [message(1)]}})
+    spider.crawler = SimpleNamespace(stats=FakeStats())
+    asyncio.run(drain(spider))
+    assert spider.crawler.stats.values == {"telegram/failures/flood_wait": 1,
+                                           "telegram/failures/skipped_after_flood_wait": 1}
+
+
+def test_no_blocking_calls_remain():
+    for path in ("services/ingestion/scraper/surfaceweb/telegram_scraper.py",
+                 "services/ingestion/crawlers/spiders/telegram_spider.py"):
+        source = (ROOT / path).read_text(encoding="utf-8")
+        for banned in ("telethon.sync", "time.sleep", "asyncio.sleep("):
+            assert banned not in source, f"{banned} in {path}"
