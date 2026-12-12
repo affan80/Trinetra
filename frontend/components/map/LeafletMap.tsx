@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import L from "leaflet";
 import type { SourceMap, WatchlistSummary } from "@/types/overview";
 import type { MapStyle } from "@/components/map/OperationalMap";
+import { appendSourceLine } from "@/lib/safeUrl";
 
 const tiles: Record<MapStyle, { url: string; attribution: string; maxZoom: number }> = {
   dark: { url: "/api/map-tile/dark/{z}/{x}/{y}.png", attribution: '&copy; OpenStreetMap France &copy; OpenStreetMap contributors', maxZoom: 18 },
@@ -100,16 +101,7 @@ export default function LeafletMap({ watchlists, reports, selectedId, selectedLo
       const note = document.createElement("p");
       note.textContent = "Approximate city mentioned in headline, not a verified incident site.";
       popup.append(note);
-      for (const item of items) {
-        const line = item.url ? document.createElement("a") : document.createElement("span");
-        line.textContent = `${item.source}: ${item.title}`;
-        if (item.url && line instanceof HTMLAnchorElement) {
-          line.href = item.url;
-          line.target = "_blank";
-          line.rel = "noopener noreferrer";
-        }
-        popup.append(line);
-      }
+      for (const item of items) appendSourceLine(document, popup, `${item.source}: ${item.title}`, item.url);
       L.circleMarker([first.latitude, first.longitude], { radius: 9, color: "#63c8d1", weight: 2, fillColor: "#123b43", fillOpacity: .85 })
         .bindTooltip(`${city}: ${items.length} unvalidated headline mention${items.length === 1 ? "" : "s"}`)
         .bindPopup(popup, { maxWidth: 320, className: "trinetra-report-popup" })

@@ -2,6 +2,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, FileSearch } from "lucide-react";
 import type { EvidenceRecord, RawCollectionOutput } from "@/types/overview";
+import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
 
 interface Props { records: EvidenceRecord[]; rawOutputs: RawCollectionOutput[]; selectedId: string | null; onSelect: (id: string) => void }
 
@@ -21,7 +22,7 @@ export function RecentEvidenceTable({ records, rawOutputs, selectedId, onSelect 
       <span className="evidence-title"><strong>{record.title}</strong><small className="mono">{record.id} · {record.type}{record.demo ? " · DEMO" : ""}</small></span>
       <span className="source-name">{record.source}</span>
       <span className={`quality ${record.quality_status === "VALID" ? "valid" : ""}`} title={record.quality_status || "No quality assessment"}>{record.quality_score === null ? "—" : `${Math.round(record.quality_score * 100)}%`}</span>
-      <span className="evidence-actions">{record.watchlist_id && <Link href={`/incidents/${encodeURIComponent(record.watchlist_id)}`}>Open</Link>}{record.url && /^https?:\/\//i.test(record.url) ? <a href={record.url} target="_blank" rel="noopener noreferrer" onClick={event => event.stopPropagation()} aria-label={`View source for ${record.title}`}><ArrowUpRight size={11} /></a> : <span title="Source link unavailable">—</span>}</span>
+      <span className="evidence-actions">{record.watchlist_id && <Link href={`/incidents/${encodeURIComponent(record.watchlist_id)}`}>Open</Link>}{safeExternalUrl(record.url) ? <a href={safeExternalUrl(record.url)!} target="_blank" rel={EXTERNAL_LINK_REL} onClick={event => event.stopPropagation()} aria-label={`View source for ${record.title}`}><ArrowUpRight size={11} /></a> : <span title="Source link unavailable">—</span>}</span>
     </div>) : <div className="panel-empty"><FileSearch size={20} /><strong>No evidence records</strong><span>{filter === "All types" ? "Collected records will appear after normalization." : "No records match this type."}</span></div>}</div></>}
   </section>;
 }

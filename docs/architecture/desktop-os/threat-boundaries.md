@@ -27,5 +27,5 @@ signing keys, and the integrity of the installed software.
 ## Pre-existing weaknesses that cross these boundaries
 
 These must be fixed before the boundaries above can be relied on. They come from the #25 baseline:
-R-03 (IDOR on dedup), R-04 (shared salt), R-05 (default secrets), R-12 (SSRF gaps), #77 / R-29 (link XSS) and
+R-03 (IDOR on dedup), R-04 (shared salt), R-05 (default secrets), R-12 (SSRF gaps), #77 / R-29 (link XSS, fixed) and
 R-38 (no CI).

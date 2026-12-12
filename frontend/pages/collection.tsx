@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getSourceAudit, getSourceOutputs, request, tokenKey } from "@/lib/api";
 import type { RawCollectionPage, SourceAudit } from "@/types/overview";
+import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
 
 interface Job { id: string; query: string; status: string; attempts: number; source_id: string }
 
@@ -76,7 +77,7 @@ export default function Collection() {
             {item.feed_count !== undefined && <><dt>Feeds found</dt><dd>{item.feed_count}</dd></>}
             {(item.error || item.rss_error) && <><dt>Error</dt><dd>{[item.error_type, item.error, item.rss_error].filter(Boolean).join(": ")}</dd></>}
           </dl>{item.summary && <div className="extracted-summary"><strong>Extracted summary</strong><p>{item.summary}</p></div>}
-          {item.url && /^https?:\/\//i.test(item.url) ? <a href={item.url} target="_blank" rel="noopener noreferrer">View source <ArrowUpRight size={12} /></a> : <span>Source link unavailable</span>}
+          {safeExternalUrl(item.url) ? <a href={safeExternalUrl(item.url)!} target="_blank" rel={EXTERNAL_LINK_REL}>View source <ArrowUpRight size={12} /></a> : <span>Source link unavailable</span>}
           </div>
         </details>)}</div> : <div className="management-empty">No raw outputs match these filters.</div>}
         <div className="pagination"><button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button><span className="mono">PAGE {page} / {pages}</span><button disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
