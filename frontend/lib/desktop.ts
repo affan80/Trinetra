@@ -21,8 +21,17 @@ export function tileUrl(layer: TileLayer): string {
     : "https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png";
 }
 
+// Rejects ".." segments (raw or percent-decoded), backslashes, NULs and undecodable input.
+function isSafePath(pathname: string): boolean {
+  let decoded: string;
+  try { decoded = decodeURIComponent(pathname); } catch { return false; }
+  if (/[\\\0]/.test(pathname) || /[\\\0]/.test(decoded)) return false;
+  return !pathname.split("/").some(seg => seg === "..") && !decoded.split("/").some(seg => seg === "..");
+}
+
 // Maps a request pathname onto a file in the static export. Shared by the Tauri and Electron shells.
 export function rewriteAppPath(pathname: string): string {
+  if (!isSafePath(pathname)) return "/404.html";
   if (pathname.startsWith("/incidents/") && pathname !== "/incidents/") return "/incidents/_/index.html";
   if (pathname === "/") return "/index.html";
   const last = pathname.slice(pathname.lastIndexOf("/") + 1);

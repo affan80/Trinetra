@@ -36,13 +36,29 @@ test("tileUrl goes direct to upstream hosts on desktop", () => {
   });
 });
 
+// SHARED CASE TABLE: Tasks 3 (Tauri) and 5 (Electron) must copy these cases verbatim.
+// Any input with a ".." segment (raw or percent-decoded), a backslash, a NUL, or bad percent-encoding maps to /404.html.
 const REWRITE_CASES = [
   ["/incidents/3f1c9a52-7b1e-4c0d-9a55-0e1f2a3b4c5d", "/incidents/_/index.html"],
   ["/incidents/abc/", "/incidents/_/index.html"],
   ["/", "/index.html"],
   ["/collection", "/collection/index.html"],
   ["/_next/static/x.js", "/_next/static/x.js"],
-  ["/incidents/../etc", "/incidents/_/index.html"],
+  ["/incidents/../etc", "/404.html"],
+  ["/a/../../etc", "/404.html"],
+  ["/../x", "/404.html"],
+  ["/_next/../../x.js", "/404.html"],
+  ["/../../etc/passwd.txt", "/404.html"],
+  ["/%2e%2e/x", "/404.html"],
+  ["/%2E%2E/x", "/404.html"],
+  ["/.%2e/x", "/404.html"],
+  ["/incidents/%2e%2e/etc", "/404.html"],
+  ["/a\\b", "/404.html"],
+  ["/a%5Cb", "/404.html"],
+  ["/a%00b", "/404.html"],
+  ["/a\u0000b", "/404.html"],
+  ["/%zz", "/404.html"],
+  ["/a..b", "/a..b"],
 ];
 for (const [input, expected] of REWRITE_CASES) {
   test(`rewriteAppPath(${input})`, () => assert.equal(rewriteAppPath(input), expected));
