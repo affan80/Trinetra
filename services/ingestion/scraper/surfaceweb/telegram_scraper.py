@@ -1,3 +1,4 @@
+from contextlib import aclosing
 from datetime import datetime, timedelta, timezone
 
 from telethon import TelegramClient
@@ -36,8 +37,9 @@ class TelegramScraper:
                 return
             for index, channel in enumerate(channels):
                 try:
-                    async for data in self.scrape_channel(channel, limit, since_date):
-                        yield data
+                    async with aclosing(self.scrape_channel(channel, limit, since_date)) as stream:
+                        async for data in stream:
+                            yield data
                 except FloodWaitError as error:
                     self._fail(channel, "flood_wait", int(error.seconds))
                     for skipped in channels[index + 1:]:

@@ -1,4 +1,5 @@
 import os
+from contextlib import aclosing
 import scrapy
 from dotenv import load_dotenv
 
@@ -63,12 +64,15 @@ class TelegramSpider(scrapy.Spider):
         # Async callback: Telegram I/O awaits on the reactor's asyncio loop instead of blocking it (issue #76).
         scraper = self._make_scraper()
 
-        async for data in scraper.scrape_channels(
+        # aclosing: if Scrapy closes this callback early, the scraper's finally (client disconnect) runs now,
+        # not whenever garbage collection gets to it.
+        async with aclosing(scraper.scrape_channels(
             channels=self.channels,
             limit=self.limit,
             days_back=self.days_back,
-        ):
-            yield self.build_item(data)
+        )) as stream:
+            async for data in stream:
+                yield self.build_item(data)
 
         self.record_failures(scraper.failures)
 

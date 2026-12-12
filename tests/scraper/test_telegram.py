@@ -283,3 +283,17 @@ def test_spider_collects_in_a_real_scrapy_crawl():
     assert result.returncode == 0, result.stderr[-2000:]
     report = json.loads(result.stdout.strip().splitlines()[-1])
     assert report == {"items": [1, 2], "flood": 1}
+
+
+def test_closing_parse_early_disconnects_immediately(monkeypatch):
+    spider = make_spider(monkeypatch, {"a": {"messages": [message(1), message(2)]}, "b": {"messages": [message(3)]}})
+    client = spider._make_scraper().client
+    spider._make_scraper = lambda: TelegramScraper(api_id="1", api_hash="hash", client=client)
+
+    async def scenario():
+        stream = spider.parse(response=None)
+        await stream.__anext__()
+        await stream.aclose()  # what Scrapy does on CloseSpider or shutdown
+        return client.disconnected  # checked before any garbage collection or extra loop ticks
+
+    assert asyncio.run(scenario()) == 1
