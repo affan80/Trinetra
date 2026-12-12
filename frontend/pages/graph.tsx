@@ -3,12 +3,10 @@ import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { getOverview, getSourceAudit, getSourceOutputs, tokenKey } from "@/lib/api";
 import type { Overview, RawCollectionPage, SourceAudit } from "@/types/overview";
+import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
 
 const emptyPage: RawCollectionPage = { items: [], total: 0, page: 1, size: 30 };
-const sourceUrl = (value: string | null | undefined) => {
-  try { const url = new URL(value || ""); return ["http:", "https:"].includes(url.protocol) ? url.href : null; }
-  catch { return null; }
-};
+
 
 export default function Graph() {
   const [audit, setAudit] = useState<SourceAudit | null>(null);
@@ -63,7 +61,7 @@ export default function Graph() {
           {item.type === "RSS_ENTRY" && <><div className="graph-node"><span>RSS FEED</span><strong>{item.feed_url || "Feed URL unavailable"}</strong><small>{item.rss_type || "Feed type unknown"}</small></div><span className="graph-edge" aria-hidden="true">→</span></>}
           <button className="graph-node graph-record" aria-pressed={item.id === selected?.id} onClick={() => setSelectedId(item.id)}><span>{item.type === "RSS_ENTRY" ? "RAW EXTRACTED ENTRY" : "HOMEPAGE ATTEMPT"}</span><strong>{item.title}</strong><small>{item.status.replaceAll("_", " ")}{item.http_status ? ` · HTTP ${item.http_status}` : ""}</small></button>
         </div>)}{!outputs.items.length && <div className="inline-empty">No outputs match these filters.</div>}</div>
-        <aside className="graph-inspector"><span className="eyebrow">SELECTED NODE / UNVALIDATED</span>{selected ? <><h2>{selected.title}</h2><p>{selected.source} · {selected.status.replaceAll("_", " ")}</p>{selected.summary && <div className="extracted-summary"><strong>Extracted summary</strong><p>{selected.summary}</p></div>}<dl>{Object.entries(selected).filter(([key, value]) => !["title", "source", "summary"].includes(key) && value !== null && value !== undefined && value !== "" && (!Array.isArray(value) || value.length > 0)).map(([key, value]) => <div key={key}><dt>{key.replaceAll("_", " ")}</dt><dd>{Array.isArray(value) ? value.join(", ") : String(value)}</dd></div>)}</dl>{sourceUrl(selected.url) ? <a href={sourceUrl(selected.url)!} target="_blank" rel="noopener noreferrer">View source <ArrowUpRight size={12} /></a> : <span>Source link unavailable</span>}</> : <p>Select a node to inspect the captured fields.</p>}</aside></div>
+        <aside className="graph-inspector"><span className="eyebrow">SELECTED NODE / UNVALIDATED</span>{selected ? <><h2>{selected.title}</h2><p>{selected.source} · {selected.status.replaceAll("_", " ")}</p>{selected.summary && <div className="extracted-summary"><strong>Extracted summary</strong><p>{selected.summary}</p></div>}<dl>{Object.entries(selected).filter(([key, value]) => !["title", "source", "summary"].includes(key) && value !== null && value !== undefined && value !== "" && (!Array.isArray(value) || value.length > 0)).map(([key, value]) => <div key={key}><dt>{key.replaceAll("_", " ")}</dt><dd>{Array.isArray(value) ? value.join(", ") : String(value)}</dd></div>)}</dl>{safeExternalUrl(selected.url) ? <a href={safeExternalUrl(selected.url)!} target="_blank" rel={EXTERNAL_LINK_REL}>View source <ArrowUpRight size={12} /></a> : <span>Source link unavailable</span>}</> : <p>Select a node to inspect the captured fields.</p>}</aside></div>
         <div className="pagination"><button disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button><span className="mono">PAGE {page} / {pages}</span><button disabled={page >= pages} onClick={() => setPage(page + 1)}>Next</button></div>
         <section id="timeline" className="graph-chronology"><h2>Published feed chronology</h2><p>Dates supplied by RSS feeds for the entries on this page. They do not establish when an incident occurred.</p>{chronology.length ? chronology.map(item => <button key={item.id} onClick={() => { setSelectedId(item.id); document.querySelector(".graph-inspector")?.scrollIntoView({ behavior: "smooth", block: "center" }); }}><time>{new Date(item.published!).toISOString().slice(0, 16).replace("T", " ")} UTC</time><strong>{item.title}</strong><span>{item.source}</span></button>) : <div className="inline-empty">No publication dates in these outputs. Choose Extracted entries to see feed chronology.</div>}</section>
         <Link href="/collection">Browse every raw field and output in Collections →</Link>
