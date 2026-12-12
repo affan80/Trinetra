@@ -1,6 +1,7 @@
 # ADR-0003: Linux base distribution and image build
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:** an image-based atomic OS built as a bootable container (bootc, Fedora/CentOS family).
   **Alternative:** Debian stable built with mkosi and A/B updates.
 - **Decided by:** the reproducible prototype images in #35

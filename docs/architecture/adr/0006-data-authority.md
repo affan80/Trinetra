@@ -1,6 +1,7 @@
 # ADR-0006: Local vs remote data authority
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:**
   - The **server's PostgreSQL** (and its evidence object store) is the **single authority**.
   - The desktop holds only a **bounded, read-only cache** plus credentials in the OS keychain.

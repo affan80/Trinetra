@@ -8,6 +8,7 @@ ADR-0001 defines the process.
 | Status | Meaning |
 |---|---|
 | **Proposed** | Options, criteria and a recommended default are written down, but the evidence (a spike or measurement) is not in yet. Work may plan against it, but must not commit to it irreversibly. |
+| **Accepted (evidence pending)** | The product owner accepted it before the evidence exists ([ADR-0011](0011-product-owner-acceptance.md)). Work may build on it, but costly-to-undo steps wait for the decision criteria, which are now mandatory verification gates. |
 | **Accepted** | Evidence meets the ADR's decision criteria, and a maintainer approved it in a PR. |
 | **Superseded** | Replaced by a later ADR, linked in both directions. |
 | **Rejected** | Considered and deliberately not taken. |
@@ -23,6 +24,8 @@ ADR-0001 defines the process.
 | TRINETRA OS session | The **normal analyst session is locked down**: no terminal and no app installs without admin rights. Kiosk mode is fully locked. |
 | Disk encryption | **Mandatory** on every desktop that holds TRINETRA data: LUKS2 on TRINETRA OS, FileVault on macOS, full-disk encryption on other Linux. |
 | Rust | The team accepts long-term Rust maintenance, so Tauri stays the proposed default. |
+| ADRs 0002–0009 (epic #9) | **Accepted** by the product owner, ahead of spike evidence ([ADR-0011](0011-product-owner-acceptance.md)) |
+| Identity (epic #9) | **Local accounts on the TRINETRA server** ([ADR-0010](0010-identity-and-accounts.md)) |
 
 ## Changes that always need an accepted ADR
 
@@ -42,17 +45,19 @@ Reviewers check for these, and a PR that adds one must link its ADR.
 
 ## Decision log
 
-| ADR | Title | Status | Proposed default | Decided by | Date |
+| ADR | Title | Status | Decision | Evidence from | Date |
 |---|---|---|---|---|---|
 | [0001](0001-record-architecture-decisions.md) | Record architecture decisions | **Accepted** | MADR-style ADRs with an evidence gate | this PR | 2026-12-12 |
-| [0002](0002-desktop-runtime.md) | Native desktop runtime | Proposed | Tauri 2 (fallback: Electron) | #32 spike | 2026-12-12 |
-| [0003](0003-linux-base-and-image-build.md) | Linux base and image build | Proposed | Image-based atomic OS via bootc (alternative: Debian + mkosi) | #35 spike | 2026-12-12 |
-| [0004](0004-desktop-environment.md) | Desktop environment | Proposed | Stock GNOME on Wayland with a TRINETRA session | #35, #38 | 2026-12-12 |
-| [0005](0005-local-service-model.md) | Local service model | Proposed | Desktop is a client; standalone runs existing images as Podman systemd units (Linux only) | #39, #43 | 2026-12-12 |
-| [0006](0006-data-authority.md) | Local vs remote data authority | Proposed | Server PostgreSQL authoritative; read-only desktop cache (only on encrypted disks); no offline writes in v1 | #61 | 2026-12-12 |
-| [0007](0007-update-model.md) | Update model | Proposed | Signed app self-update on macOS/Linux; atomic OS-image updates on TRINETRA OS | #34, #40 | 2026-12-12 |
-| [0008](0008-signing-and-secure-boot.md) | Signing, secure boot and supply chain | Proposed | Upstream-signed boot chain; cosign + SBOM; Apple notarization | #40, #59 | 2026-12-12 |
-| [0009](0009-supported-architectures.md) | Supported platforms and architectures | Proposed | Desktop app: macOS and Linux on x86_64 and arm64. OS image: x86_64 first, arm64 next. | #36 | 2026-12-12 |
+| [0002](0002-desktop-runtime.md) | Native desktop runtime | **Accepted (evidence pending)** | Tauri 2 (fallback: Electron) | #32 spike | 2026-12-12 |
+| [0003](0003-linux-base-and-image-build.md) | Linux base and image build | **Accepted (evidence pending)** | Image-based atomic OS via bootc (alternative: Debian + mkosi) | #35 spike | 2026-12-12 |
+| [0004](0004-desktop-environment.md) | Desktop environment | **Accepted (evidence pending)** | Stock GNOME on Wayland with a TRINETRA session | #35, #38 | 2026-12-12 |
+| [0005](0005-local-service-model.md) | Local service model | **Accepted (evidence pending)** | Desktop is a client; standalone runs existing images as Podman systemd units (Linux only) | #39, #43 | 2026-12-12 |
+| [0006](0006-data-authority.md) | Local vs remote data authority | **Accepted (evidence pending)** | Server PostgreSQL authoritative; read-only desktop cache (only on encrypted disks); no offline writes in v1 | #61 | 2026-12-12 |
+| [0007](0007-update-model.md) | Update model | **Accepted (evidence pending)** | Signed app self-update on macOS/Linux; atomic OS-image updates on TRINETRA OS | #34, #40 | 2026-12-12 |
+| [0008](0008-signing-and-secure-boot.md) | Signing, secure boot and supply chain | **Accepted (evidence pending)** | Upstream-signed boot chain; cosign + SBOM; Apple notarization | #40, #59 | 2026-12-12 |
+| [0009](0009-supported-architectures.md) | Supported platforms and architectures | **Accepted (evidence pending)** | Desktop app: macOS and Linux on x86_64 and arm64. OS image: x86_64 first, arm64 next. | #36 | 2026-12-12 |
+| [0010](0010-identity-and-accounts.md) | Identity and user accounts | **Accepted** | Local accounts on the TRINETRA server; no SSO in v1 | #58 (verification) | 2026-12-12 |
+| [0011](0011-product-owner-acceptance.md) | Product-owner acceptance ahead of evidence | **Accepted** | Amends ADR-0001: owner may accept; criteria become verification gates | — | 2026-12-12 |
 
 **Related documents:**
 

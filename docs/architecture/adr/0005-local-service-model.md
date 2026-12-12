@@ -1,6 +1,7 @@
 # ADR-0005: Local service model
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:**
   - The desktop app is a **client** of a TRINETRA server.
   - An optional **standalone mode**, on Linux and TRINETRA OS only, runs the **existing** backend/worker/database images

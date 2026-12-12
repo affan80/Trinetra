@@ -1,6 +1,7 @@
 # ADR-0007: Update model
 
-- **Status:** Proposed
+- **Status:** Accepted (evidence pending). Accepted by the product owner on 2026-12-12 under [ADR-0011](0011-product-owner-acceptance.md);
+  the decision criteria below are now mandatory verification gates.
 - **Proposed default:**
   - **Desktop app on macOS and general Linux:** signed self-update through the runtime's updater (ADR-0002), with signature
     verification before install. Rollback on failure is **built by us**; the runtime updaters don't provide it.

@@ -1,6 +1,6 @@
 # ADR-0001: Record architecture decisions
 
-- **Status:** Accepted
+- **Status:** Accepted. The acceptance rule is amended by [ADR-0011](0011-product-owner-acceptance.md).
 - **Date:** 2026-12-12
 - **Issue:** #26 (epic #9)
 

@@ -106,7 +106,7 @@ Area numbers follow the spec, §5.
 
 | ID | Requirement | Personas | Release | Current status (evidence) | Verification | Owner | Depends on |
 |---|---|---|---|---|---|---|---|
-| FR-SEC-01 | Authentication with secure password storage, short-lived tokens and rate-limited login | all | R1 | **Partial.** JWT auth exists, but all users share one password salt (R-04), the secret defaults are insecure (R-05) and login has no rate limit (R-07) | Security tests | #58 | SEC-06 |
+| FR-SEC-01 | Authentication with secure password storage, short-lived tokens and rate-limited login | all | R1 | **Partial.** JWT auth exists, but all users share one password salt (R-04), the secret defaults are insecure (R-05) and login has no rate limit (R-07) | Security tests | #58 | SEC-06, ADR-0010 |
 | FR-SEC-02 | Server-side object authorization on every read, write, search, export, graph and map path | all | R1 | **Partial.** Ownership checks exist (`tests/test_security_audit.py`), but `/deduplicate` has an IDOR (R-03), health and heartbeat writes are open (R-08) and lists filter after `LIMIT` (R-11) | An IDOR test matrix | #58 | SEC-01 |
 | FR-SEC-03 | Role model of ADMIN, INVESTIGATOR, ANALYST and VIEWER; viewers are read-only | ADM | R1 | **Partial.** ADMIN, ANALYST and VIEWER exist; there is no investigator role | Role-matrix tests | #58 | SEC-01 |
 | FR-SEC-04 | Audit log of sensitive reads, writes, permission changes and exports | ADM | R1 (core); R4 (complete) | **Partial.** `audit_logs` covers watchlists only (R-23) | Audit coverage tests | #60 | SEC-01 |
@@ -129,7 +129,7 @@ Area numbers follow the spec, §5.
 
 | ID | Requirement | Personas | Release | Current status (evidence) | Verification | Owner | Depends on |
 |---|---|---|---|---|---|---|---|
-| FR-DSK-01 | A native desktop app on macOS and Linux (x86_64, arm64), connected to a TRINETRA server | AN, INV | R1 | **Not started** (ADR-0002 Proposed) | #32 criteria; #65 | #29, #32 | PLT-01, SEC-01, ADR-0002 |
+| FR-DSK-01 | A native desktop app on macOS and Linux (x86_64, arm64), connected to a TRINETRA server | AN, INV | R1 | **Not started** (ADR-0002 accepted, evidence pending) | #32 criteria; #65 | #29, #32 | PLT-01, SEC-01, ADR-0002 |
 | FR-DSK-02 | Workspace navigation, a command palette, notifications, and session restore after restart | AN, INV | R1 | **Not started** | UI tests | #29, #30, #31 | DSK-01 |
 | FR-DSK-03 | Credentials in the OS keychain only | all | R1 | **Not started.** The web build uses `sessionStorage` | Secret-scan test | #33 | DSK-01 |
 | FR-DSK-04 | Restricted IPC: web content can't invoke host commands outside an allowlist | — | R1 | **Not started** | IPC security tests | #32, #33 | DSK-01 |
@@ -140,10 +140,10 @@ Area numbers follow the spec, §5.
 
 | ID | Requirement | Personas | Release | Current status (evidence) | Verification | Owner | Depends on |
 |---|---|---|---|---|---|---|---|
-| FR-OS-01 | Reproducible bootable image from versioned source (x86_64 first) | OPS | R2 | **Not started** (ADR-0003 Proposed) | Reproducibility check | #35, #36 | ADR-0003 |
+| FR-OS-01 | Reproducible bootable image from versioned source (x86_64 first) | OPS | R2 | **Not started** (ADR-0003 accepted, evidence pending) | Reproducibility check | #35, #36 | ADR-0003 |
 | FR-OS-02 | Installer with mandatory LUKS2 encryption and Secure Boot on | OPS | R2 | **Not started** | Install tests | #37 | OS-01 |
 | FR-OS-03 | First-run setup (connect to a server, or standalone) with no public internet needed | OPS | R2 | **Not started** | Offline first-run test | #37, #38 | OS-01, PLT-03 |
-| FR-OS-04 | A locked-down TRINETRA analyst session and an optional kiosk mode | AN, OPS | R2 | **Not started** (ADR-0004 Proposed) | Lockdown tests | #38 | OS-01, DSK-01, ADR-0004 |
+| FR-OS-04 | A locked-down TRINETRA analyst session and an optional kiosk mode | AN, OPS | R2 | **Not started** (ADR-0004 accepted, evidence pending) | Lockdown tests | #38 | OS-01, DSK-01, ADR-0004 |
 | FR-OS-05 | Signed atomic updates with automatic rollback after a failed boot | OPS | R2 | **Not started** | Rollback test | #40 | OS-01, DSK-05, ADR-0007 |
 | FR-OS-06 | Recovery mode that preserves evidence or warns explicitly | OPS | R2 | **Not started** | Recovery test | #37, #40 | OS-02 |
 | FR-OS-07 | Least-privilege service accounts, managed services and a system control center | OPS | R2 | **Not started** | Security review | #39, #73 | OS-01, PLT-03 |
