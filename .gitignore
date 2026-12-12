@@ -119,4 +119,5 @@ out/
 !.github/pull_request_template.md
 !docs/architecture/**/*.md
 !docs/superpowers/**/*.md
+!docs/product/**/*.md
 
