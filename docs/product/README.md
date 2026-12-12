@@ -13,6 +13,7 @@ is judged ready**. Architecture lives in [`../architecture/`](../architecture/),
 | [Personas and journeys](2026-12-12-personas-and-journeys.md) | Analyst, investigator, administrator and operator, plus their end-to-end journeys |
 | [Requirements catalogue](2026-12-12-requirements-catalogue.md) | Traceable functional and non-functional requirements, each with its current status, evidence, verification and owner |
 | [Release plan and gates](2026-12-12-release-plan-and-gates.md) | Product areas mapped to the desktop, web, OS and server surfaces; MVP vs. later; measurable release gates |
+| [Compatibility and versioning policy](../architecture/compatibility-and-versioning.md) | Version scheme, client/server compatibility, policy for the web, API, V1, TUI, CLI and data surfaces, deprecation, support lifecycle |
 
 ## Rules for this catalogue
 
