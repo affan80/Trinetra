@@ -4,9 +4,10 @@ import os
 import re
 from contextlib import asynccontextmanager
 from pathlib import Path
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query, Response
 from fastapi.security import HTTPAuthorizationCredentials
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
+from backend.app.api.contract import Page, install_contract, page_params, set_total
 from sqlalchemy.orm import Session
 from backend.app.core.config import settings
 from backend.app.core.security import bearer, create_access_token, decode_access_token, hash_password, verify_password
@@ -27,7 +28,16 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="TRINETRA Layer 1", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="TRINETRA API", version=settings.product_version, lifespan=lifespan)
+install_contract(app)
+SUPPORTED_API_VERSIONS = ["v1"]
+
+
+@app.get(settings.api_v1_prefix + "/meta")
+def meta():
+    """Public version information for client/server compatibility checks (ADR-0007)."""
+    return {"product": "TRINETRA", "product_version": settings.product_version,
+            "current_api_version": "v1", "supported_api_versions": SUPPORTED_API_VERSIONS}
 
 def current_user(credentials: HTTPAuthorizationCredentials = Depends(bearer), db: Session = Depends(get_db)):
     if not credentials: raise HTTPException(401, "Authentication required")
@@ -233,10 +243,12 @@ def create_watchlist(data: WatchlistIn, db: Session = Depends(get_db), user=Depe
     w = Watchlist(name=data.name, description=data.description, objective=data.objective, priority=data.priority, created_by=user.id); db.add(w); db.flush(); write_children(w, data, db); db.commit(); db.refresh(w); audit(db, "WATCHLIST_CREATED", user, w); return {"id": str(w.id), **serialize_watchlist(w, db), "status": w.status.value}
 
 @app.get(settings.api_v1_prefix + "/watchlists")
-def list_watchlists(db: Session = Depends(get_db), user=Depends(current_user)):
+def list_watchlists(response: Response, page: Page = Depends(page_params), db: Session = Depends(get_db), user=Depends(current_user)):
     query = select(Watchlist).where(Watchlist.status != WatchlistStatus.ARCHIVED)
     if user.role != Role.ADMIN: query = query.where(Watchlist.created_by == user.id)
-    return [{"id": str(w.id), "name": w.name, "status": w.status.value, "priority": w.priority.value, "updated_at": w.updated_at} for w in db.scalars(query.limit(100)).all()]
+    set_total(response, db.scalar(select(func.count()).select_from(query.subquery())))
+    rows = db.scalars(query.order_by(Watchlist.created_at.desc(), Watchlist.id).offset(page.offset).limit(page.limit)).all()
+    return [{"id": str(w.id), "name": w.name, "status": w.status.value, "priority": w.priority.value, "updated_at": w.updated_at} for w in rows]
 
 @app.get(settings.api_v1_prefix + "/watchlists/{wid}")
 def get_watchlist(wid: uuid.UUID, db: Session = Depends(get_db), user=Depends(current_user)):
@@ -283,8 +295,11 @@ def monitoring_profile(wid: uuid.UUID, db: Session = Depends(get_db), user=Depen
     return p.payload
 
 @app.get(settings.api_v1_prefix + "/watchlists/{wid}/audit")
-def audit_history(wid: uuid.UUID, db: Session = Depends(get_db), user=Depends(current_user)):
-    find_watchlist(wid, db, user); return [{"event_type": x.event_type, "timestamp": x.timestamp, "old_value": x.old_value, "new_value": x.new_value} for x in db.scalars(select(AuditLog).where(AuditLog.watchlist_id == wid).order_by(AuditLog.timestamp.desc()).limit(100)).all()]
+def audit_history(wid: uuid.UUID, response: Response, page: Page = Depends(page_params), db: Session = Depends(get_db), user=Depends(current_user)):
+    find_watchlist(wid, db, user); query = select(AuditLog).where(AuditLog.watchlist_id == wid)
+    set_total(response, db.scalar(select(func.count()).select_from(query.subquery())))
+    rows = db.scalars(query.order_by(AuditLog.timestamp.desc(), AuditLog.id.desc()).offset(page.offset).limit(page.limit)).all()
+    return [{"event_type": x.event_type, "timestamp": x.timestamp, "old_value": x.old_value, "new_value": x.new_value} for x in rows]
 from backend.app.layer2_schemas import PlanCreate, SourceCreate, WorkerHeartbeat
 from backend.app.security import validate_source_config
 from backend.app.services.dispatch_service import dispatch
@@ -341,8 +356,10 @@ def create_source(data: SourceCreate, db: Session = Depends(get_db), user=Depend
     return {"id": str(source.id), "name": source.name, "source_class": source.source_class, "adapter_name": source.adapter_name, "enabled": source.enabled}
 
 @app.get(settings.api_v1_prefix + "/sources")
-def list_sources(db: Session = Depends(get_db), user=Depends(current_user)):
-    return [{"id": str(s.id), "name": s.name, "source_class": s.source_class, "adapter_name": s.adapter_name, "enabled": s.enabled, "rate_limit_per_minute": s.rate_limit_per_minute} for s in db.scalars(select(Source).limit(100)).all()]
+def list_sources(response: Response, page: Page = Depends(page_params), db: Session = Depends(get_db), user=Depends(current_user)):
+    set_total(response, db.scalar(select(func.count()).select_from(Source)))
+    rows = db.scalars(select(Source).order_by(Source.name, Source.id).offset(page.offset).limit(page.limit)).all()
+    return [{"id": str(s.id), "name": s.name, "source_class": s.source_class, "adapter_name": s.adapter_name, "enabled": s.enabled, "rate_limit_per_minute": s.rate_limit_per_minute} for s in rows]
 
 @app.get(settings.api_v1_prefix + "/collectors")
 def collectors(user=Depends(current_user)): return {"adapters": list(ADAPTERS)}

@@ -117,7 +117,7 @@ Area numbers follow the spec, §5.
 
 | ID | Requirement | Personas | Release | Current status (evidence) | Verification | Owner | Depends on |
 |---|---|---|---|---|---|---|---|
-| FR-PLT-01 | Versioned API contracts (OpenAPI) with error and pagination semantics, shared by the desktop and web clients | — | R1 | **Not started.** Routes are inline in `main.py` | Contract tests | #41 | PLT-02 |
+| FR-PLT-01 | Versioned API contracts (OpenAPI) with error and pagination semantics, shared by the desktop and web clients | — | R1 | **Partial.** `/api/v1` contract pinned: OpenAPI snapshot `contracts/openapi/v1.json`, error envelope, request IDs, `/meta` version endpoint, pagination on 3 lists (`backend/tests/test_api_contract.py`, #41). Gaps: untyped response schemas; R-11 lists unpaginated; domains not yet modularised | Contract tests | #41 | PLT-02 |
 | FR-PLT-02 | One canonical runtime path per domain; legacy paths deprecated or removed | — | R1 | **Not started.** The duplicate-path map is in #25 §5 | Reference audit | #42 | PLT-06 |
 | FR-PLT-03 | Deployment profiles: connected server (Compose) and standalone (Podman/Quadlet) | OPS | R1 (server); R2 (standalone) | **Partial.** Compose works (verified natively); there is no standalone profile | Deployment smoke tests | #43 | PLT-06 |
 | FR-PLT-04 | Backup and restore of the database and evidence objects, with consistency checks | OPS | R1 | **Not started** | A restore drill | #64 | EVD-07 |
@@ -240,8 +240,8 @@ locations, 20 concurrent users per server.
 | Status | Count |
 |---|---|
 | **Exists**, verified | 4. FR-EVD-02 and FR-EVD-05 are clean; FR-COL-01 and FR-EVD-01 each have a noted gap. |
-| **Partial** | 18 |
-| **Not started** | 49 |
+| **Partial** | 19 |
+| **Not started** | 48 |
 | **Total functional requirements** | 71 |
 
 This baseline is the reason R0 and R1 focus on fixing what already exists.
