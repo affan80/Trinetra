@@ -29,3 +29,8 @@ try:
 except Exception as e:
     print(f" Import failed: {e}")
     sys.exit(1)
+
+
+def test_broken_news_collector_removed():
+    import importlib.util
+    assert importlib.util.find_spec("services.ingestion.scraper.news_collector") is None
