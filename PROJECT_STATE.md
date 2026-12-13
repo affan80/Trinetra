@@ -120,3 +120,12 @@ feed under two URLs, which feed discovery does not merge), 69 are 404 and 4 are 
 **265 unique** (the summary's `rss_entries` says 285 because the two duplicate feeds are counted twice): The Indian
 Express 200, Al Jazeera 25, Alt News 10, shipmin.gov.in 10, CSIS 10, niti.gov.in 10.
 The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 of the collection work, epic #15).
+
+## News sources (2026-12-14, #67, refs #15)
+
+- One registry: the crawler and discovery now read `config/source_registry.yaml`; `config/scraper/source_registry.json` is gone. The frontier and frontier spider crawl only hosts of enabled registry sources.
+- Added 16 news outlets to `docs/source_registry.md` (NEWS): The Hindu, Hindustan Times, The Times of India, India Today, ThePrint, The Wire, Deccan Herald, The Economic Times, Business Standard, BBC News, DW, France 24, The Guardian, The Diplomat, Defense News, Breaking Defense. PIB and Naval News were already listed. Registry: 237 sources.
+- Live feed check (`scripts/verify_feeds.py`, 2026-12-14): **18 sources have verified feeds** in `rss_urls`: Al Jazeera, Indian Express, The Hindu, Hindustan Times, Times of India (India), India Today (India), Deccan Herald, Economic Times (Defence), Business Standard, France 24, The Guardian (International), The Diplomat, Defense News, Breaking Defense, CSIS, Alt News, PIB, Naval News. The importer keeps them across rebuilds (checked live).
+- No verified feed yet (kept as sources, crawled via sitemap/GDELT only): NDTV, Scroll, The Wire (feed URLs answer non-feed pages); ThePrint (HTTP 403); BBC (feed on `feeds.bbci.co.uk`, outside its allowed domains); DW (feed on `rss.dw.com`; the hardened client only allows exact listed hosts).
+- Discovery dry run (rss + gdelt): 500 RSS candidates from the 18 feeds. Watchlist queries failed locally (no `watchlists` table in this checkout's DB) and were recorded, not fatal. GDELT answered HTTP 429 from this machine; recorded, RSS unaffected. **A live GDELT run with real leads is still owed** — the crawl-vs-lead split is proven by `tests/scraper/test_news_integration.py` against a local GDELT stand-in.
+- GDELT hits on unlisted sites become leads in Redis `news_leads` (newest 10,000; repeats ignored for 7 days); those sites are never fetched.
