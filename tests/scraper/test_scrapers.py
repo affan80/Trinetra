@@ -444,9 +444,9 @@ def test_gdelt_common_crawl_youtube_and_reddit_connectors_map_results():
     assert reddit.discover(subreddits=["worldnews"]).candidates[0].metadata["provider"] == "reddit"
 
 
-def test_source_registry_loads_json_config():
+def test_source_registry_loads_canonical_yaml():
     registry = SourceRegistry.from_file()
-    assert registry.enabled_entries
+    assert len(registry.entries) > 200
     assert any(entry.source_name == "Books To Scrape Test" for entry in registry.enabled_entries)
 
 
