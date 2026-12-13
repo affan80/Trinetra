@@ -23,7 +23,8 @@ from backend.app.services.rss_discovery import discover
 USER_AGENT = "TRINETRA-OSINT-Collector/0.1"
 RETRYABLE_ERRORS = {"gaierror", "ConnectError", "ConnectTimeout", "ReadTimeout", "ReadError", "WriteError", "RemoteProtocolError"}
 # Name-resolution and connection failures: when nearly every source fails this way the machine was offline, and the
-# run says nothing about the sources.
+# run says nothing about the sources. httpx also raises ConnectError for TLS handshake failures and resets, so on a
+# healthy run network_failures mostly counts site-side TLS problems; only a >= 90 % share marks the run invalid.
 NETWORK_ERRORS = frozenset({"gaierror", "ConnectError", "ConnectTimeout"})
 MIN_ATTEMPTED_FOR_VERDICT = 10
 INVALID_NETWORK_SHARE = 0.9

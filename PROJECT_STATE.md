@@ -81,8 +81,9 @@ SimHash blocking, MinHash/LSH, conservative similarity decisions, lineage/attrib
 
 - **The 2026-09-24 report (`artifacts/source_audit_live.json`, 0/221 collected) was invalid**: all 221 failures were
   `gaierror` (no DNS on the machine). The live check now marks such a run `INVALID_NO_NETWORK` (≥ 90 % of ≥ 10
-  attempted sources failed on `gaierror`/`ConnectError`/`ConnectTimeout`) and exits 2; `summary.network_failures`
-  counts those errors in every report. A feed counts as collected only on a 2xx response (`HTTP_<code>` otherwise).
+  attempted sources failed on `gaierror`/`ConnectError`/`ConnectTimeout`) and exits 2. `summary.network_failures`
+  counts those errors in every report; note that httpx raises `ConnectError` for TLS handshake failures and connection
+  resets too, so on a healthy run it mostly counts site-side TLS problems (17 in the baseline, only 1 of them DNS). A feed counts as collected only on a 2xx response (`HTTP_<code>` otherwise).
 - **Scrapy spiders start again**: `frontier`, `news`, `blogs`, `images` used `start_requests()`, which Scrapy 2.16
   never calls (the frontier collected nothing). They use `async def start()` now; `tests/scraper/test_spider_start.py`
   runs each in a real crawl against a local server.
@@ -96,7 +97,7 @@ Baseline run 2026-12-13 (macOS, home network), status `COMPLETE`:
 | Collected (2xx) | 168 / 221 |
 | HTTP 403 forbidden | 17 |
 | robots.txt blocked | 5 |
-| Failed: TLS certificate not trusted | 10 |
+| Failed: TLS certificate not trusted (seen from this machine; recheck elsewhere before disabling sources) | 10 |
 | Failed: redirect to a host outside the approved domains | 9 |
 | Failed: connection reset / TLS EOF | 6 |
 | Failed: redirect loop, size limit, read timeout, DNS, HTTP 500 | 6 |
@@ -109,8 +110,13 @@ Baseline run 2026-12-13 (macOS, home network), status `COMPLETE`:
 | Aviation | 37 / 45 |
 | Government | 34 / 48 |
 | Maritime / naval | 28 / 39 |
-| Cargo / logistics | 27 / 41 |
+| Cargo / logistics | 27 / 42 |
+| Test fixture (books.toscrape.com) | 1 / 1 |
 
-RSS: 92 candidate feed URLs discovered; 19 answer 2xx, 69 are 404 and 4 are 405. Six sources deliver entries
-(285 in total): The Indian Express 200, Al Jazeera 25, Alt News 20, shipmin.gov.in 20, CSIS 10, niti.gov.in 10.
+One source (globalpsa.com) is in both maritime and cargo, so the sector rows add up to 222.
+
+RSS: 92 candidate feed URLs discovered; 19 answer 2xx (17 distinct: Alt News and shipmin.gov.in each expose the same
+feed under two URLs, which feed discovery does not merge), 69 are 404 and 4 are 405. Six sources deliver entries,
+**265 unique** (the summary's `rss_entries` says 285 because the two duplicate feeds are counted twice): The Indian
+Express 200, Al Jazeera 25, Alt News 10, shipmin.gov.in 10, CSIS 10, niti.gov.in 10.
 The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 of the collection work, epic #15).
