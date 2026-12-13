@@ -101,9 +101,10 @@ def audit_source(source: dict, store: ObjectStore, include_rss: bool = False) ->
                         continue
                     result = collect_rss(feed["rss_url"], domains)
                     feed_digest = sha256(result["body"])
+                    feed_ok = 200 <= result["status_code"] < 300  # a 404 page parsed as an empty feed is not a feed
                     row["feeds"].append({
                         **feed,
-                        "status": "COLLECTED",
+                        "status": "COLLECTED" if feed_ok else f"HTTP_{result['status_code']}",
                         "http_status": result["status_code"],
                         "entries": len(result["entries"]),
                         "items": result["entries"],

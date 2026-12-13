@@ -119,3 +119,27 @@ def test_main_exit_codes(monkeypatch, tmp_path):
     for status, code in [("INVALID_NO_NETWORK", 2), ("COMPLETE", 0)]:
         monkeypatch.setattr(audit_source_registry, "run_audit", lambda *args, s=status: {"status": s, "summary": {}})
         assert audit_source_registry.main(argv) == code
+
+
+def test_feed_answering_404_is_not_counted_as_collected(monkeypatch, tmp_path):
+    # Live check 2026-12-13: 82 of 90 "collected" feeds were HTTP 404 pages with no entries.
+    class Home:
+        status_code = 200
+        body = b"<html></html>"
+        final_url = "https://example.com/"
+        content_type = "text/html"
+
+    monkeypatch.setattr(audit_source_registry, "check_robots", lambda *_: (True, "CHECKED"))
+    monkeypatch.setattr(audit_source_registry, "fetch_with_retry", lambda *_a, **_k: Home())
+    monkeypatch.setattr(audit_source_registry, "discover", lambda *_a, **_k: [{"rss_url": "https://example.com/rss.xml"}])
+    monkeypatch.setattr(audit_source_registry, "collect_rss", lambda *_a, **_k: {
+        "body": b"<html>Not found</html>", "status_code": 404, "entries": [], "checkpoint_after": {}})
+    source = {"id": "S", "name": "S", "base_url": "https://example.com/", "enabled": True,
+              "allowed_domains": ["example.com"], "discover_rss": True}
+    row = audit_source_registry.audit_source(source, ObjectStore(str(tmp_path)), include_rss=True)
+    assert row["feeds"][0]["status"] == "HTTP_404"
+    assert row["feeds"][0]["http_status"] == 404
+
+    monkeypatch.setattr(audit_source_registry, "audit_source", lambda *_a: row)
+    report = audit_source_registry.run_audit([source], ObjectStore(str(tmp_path)), tmp_path / "out.json", 1, True)
+    assert report["summary"]["rss_feeds"] == 0
