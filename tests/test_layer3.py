@@ -67,3 +67,55 @@ def test_rss_discovery_reuses_homepage_and_skips_blocked_paths():
 
     assert discover("https://example.com/", ["example.com"], fetcher=unexpected_fetch,
                     allowed_url=lambda url: False, home_body=b"<html></html>") == []
+
+
+def _rows(n, status="FAILED", **fields):
+    return [{"id": f"S{i}", "status": status, **fields} for i in range(n)]
+
+
+def test_classify_all_dns_failures_is_invalid():
+    assert audit_source_registry.classify_run(_rows(221, error_type="gaierror")) == ("INVALID_NO_NETWORK", 221)
+
+
+def test_classify_ninety_five_percent_network_is_invalid():
+    rows = _rows(19, error_type="ConnectError") + _rows(1, status="COLLECTED")
+    assert audit_source_registry.classify_run(rows) == ("INVALID_NO_NETWORK", 19)
+
+
+def test_classify_partial_outage_is_complete():
+    rows = _rows(10, error_type="ConnectTimeout") + _rows(10, status="COLLECTED")
+    assert audit_source_registry.classify_run(rows) == ("COMPLETE", 10)
+
+
+def test_classify_site_errors_are_results():
+    assert audit_source_registry.classify_run(_rows(20, status="HTTP_404")) == ("COMPLETE", 0)
+    assert audit_source_registry.classify_run(_rows(20, error_type="ReadTimeout")) == ("COMPLETE", 0)
+
+
+def test_classify_below_minimum_is_complete():
+    assert audit_source_registry.classify_run(_rows(9, error_type="gaierror")) == ("COMPLETE", 9)
+    assert audit_source_registry.classify_run([]) == ("COMPLETE", 0)
+
+
+def test_classify_ignores_skipped_rows():
+    rows = _rows(10, error_type="gaierror") + _rows(100, status="SKIPPED_DISABLED") + _rows(5, status="MISSING_URL")
+    assert audit_source_registry.classify_run(rows) == ("INVALID_NO_NETWORK", 10)
+
+
+def test_run_audit_reports_invalid_when_offline(monkeypatch, tmp_path):
+    output = tmp_path / "audit.json"
+    monkeypatch.setattr(audit_source_registry, "audit_source", lambda source, store, include_rss: {
+        "id": source["id"], "status": "FAILED", "error_type": "gaierror", "error": "nodename nor servname provided"})
+    report = audit_source_registry.run_audit([{"id": f"S{i}"} for i in range(12)], ObjectStore(str(tmp_path)), output, 2, False)
+    assert report["status"] == "INVALID_NO_NETWORK"
+    assert report["summary"]["network_failures"] == 12
+    assert json.loads(output.read_text()) == report
+
+
+def test_main_exit_codes(monkeypatch, tmp_path):
+    manifest = tmp_path / "registry.yaml"
+    manifest.write_text("sources:\n  - id: S1\n", encoding="utf-8")
+    argv = ["--manifest", str(manifest), "--output", str(tmp_path / "out.json"), "--object-root", str(tmp_path / "objects")]
+    for status, code in [("INVALID_NO_NETWORK", 2), ("COMPLETE", 0)]:
+        monkeypatch.setattr(audit_source_registry, "run_audit", lambda *args, s=status: {"status": s, "summary": {}})
+        assert audit_source_registry.main(argv) == code

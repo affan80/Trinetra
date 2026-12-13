@@ -22,6 +22,11 @@ from backend.app.services.rss_discovery import discover
 
 USER_AGENT = "TRINETRA-OSINT-Collector/0.1"
 RETRYABLE_ERRORS = {"gaierror", "ConnectError", "ConnectTimeout", "ReadTimeout", "ReadError", "WriteError", "RemoteProtocolError"}
+# Name-resolution and connection failures: when nearly every source fails this way the machine was offline, and the
+# run says nothing about the sources.
+NETWORK_ERRORS = frozenset({"gaierror", "ConnectError", "ConnectTimeout"})
+MIN_ATTEMPTED_FOR_VERDICT = 10
+INVALID_NETWORK_SHARE = 0.9
 RETRYABLE_STATUS = {500, 502, 503, 504}
 
 
@@ -114,6 +119,15 @@ def audit_source(source: dict, store: ObjectStore, include_rss: bool = False) ->
     return row
 
 
+def classify_run(rows: list[dict]) -> tuple[str, int]:
+    """Final report status and the number of network failures. Skipped and URL-less rows were never attempted."""
+    attempted = [row for row in rows if not row["status"].startswith("SKIPPED") and row["status"] != "MISSING_URL"]
+    network = sum(row["status"] == "FAILED" and row.get("error_type") in NETWORK_ERRORS for row in attempted)
+    if len(attempted) >= MIN_ATTEMPTED_FOR_VERDICT and network >= INVALID_NETWORK_SHARE * len(attempted):
+        return "INVALID_NO_NETWORK", network
+    return "COMPLETE", network
+
+
 def run_audit(sources: list[dict], store: ObjectStore, output: Path, workers: int, include_rss: bool) -> dict:
     """Write atomic progress snapshots so readers never see partial JSON."""
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -134,6 +148,7 @@ def run_audit(sources: list[dict], store: ObjectStore, output: Path, workers: in
             "skipped": sum(row["status"].startswith("SKIPPED") or row["status"] == "MISSING_URL" for row in completed),
             "rss_feeds": sum(sum(feed.get("status") == "COLLECTED" for feed in row.get("feeds", [])) for row in completed),
             "rss_entries": sum(feed.get("entries", 0) for row in completed for feed in row.get("feeds", [])),
+            "network_failures": classify_run(completed)[1],
         }
         report = {"status": status, "started_at": started_at, "updated_at": datetime.now(timezone.utc).isoformat(),
                   "summary": summary, "sources": completed}
@@ -148,10 +163,10 @@ def run_audit(sources: list[dict], store: ObjectStore, output: Path, workers: in
         for future in as_completed(futures):
             rows[futures[future]] = future.result()
             report = publish("RUNNING")
-    return publish("COMPLETE")
+    return publish(classify_run([row for row in rows if row is not None])[0])
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="config/source_registry.yaml")
     parser.add_argument("--output", default="artifacts/source_audit.json")
@@ -159,7 +174,7 @@ def main() -> None:
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--rss", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     sources = yaml.safe_load(Path(args.manifest).read_text(encoding="utf-8")).get("sources", [])
     if args.limit is not None:
@@ -168,7 +183,11 @@ def main() -> None:
     report = run_audit(sources, ObjectStore(args.object_root), output, args.workers, args.rss)
     print(json.dumps(report["summary"], indent=2))
     print(f"Report: {output}")
+    if report["status"] == "INVALID_NO_NETWORK":
+        print("INVALID: nearly every source failed on DNS or connection; the network was down, not the sources.")
+        return 2
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
