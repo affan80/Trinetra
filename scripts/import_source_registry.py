@@ -67,13 +67,30 @@ def parse_document(path: Path) -> tuple[list[dict], int, int]:
         if sector not in row["sector"]: row["sector"].append(sector)
     return list(records.values()), missing, parsed
 
+CARRIED_KEYS = ("rss_urls", "discovery_queries")
+
+def carry_over(records: list[dict], existing: list[dict], keys=CARRIED_KEYS) -> list[dict]:
+    """Keep hand-verified fields (feeds, queries) from the current manifest, matched by id."""
+    previous = {row.get("id"): row for row in existing}
+    for row in records:
+        old = previous.get(row["id"], {})
+        for key in keys:
+            if old.get(key):
+                row[key] = list(old[key])
+    return records
+
+def read_existing(output: Path) -> list[dict]:
+    if not output.exists(): return []
+    data = yaml.safe_load(output.read_text(encoding="utf-8")) or {}
+    return data.get("sources", []) if isinstance(data, dict) else []
+
 def write_manifest(records: list[dict], output: Path) -> None:
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(yaml.safe_dump({"sources": records}, sort_keys=False), encoding="utf-8")
 
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument("document", nargs="?", default="docs/source_registry.md"); parser.add_argument("--output", default="config/source_registry.yaml"); parser.add_argument("--seed", action="store_true")
-    args = parser.parse_args(); records, missing, parsed = parse_document(Path(args.document)); write_manifest(records, Path(args.output))
+    args = parser.parse_args(); records, missing, parsed = parse_document(Path(args.document)); records = carry_over(records, read_existing(Path(args.output))); write_manifest(records, Path(args.output))
     print(f"Parsed: {parsed}"); print(f"Unique canonical sources: {len(records)}"); print(f"Duplicates merged: {max(0, parsed - len(records))}"); print(f"Invalid/missing URLs: {missing}")
     if args.seed:
         from backend.app.db.database import SessionLocal
@@ -82,7 +99,7 @@ def main():
         try:
             for row in records:
                 existing = db.query(Source).filter(Source.name == row["name"]).first()
-                values = {"name": row["name"], "source_class": row["source_class"], "adapter_name": row["preferred_adapter"].lower(), "enabled": row["enabled"], "allowed_domains": row["allowed_domains"], "config": {"base_url": row["base_url"], "discover_rss": row["discover_rss"]}}
+                values = {"name": row["name"], "source_class": row["source_class"], "adapter_name": row["preferred_adapter"].lower(), "enabled": row["enabled"], "allowed_domains": row["allowed_domains"], "config": {"base_url": row["base_url"], "discover_rss": row["discover_rss"], **({"rss_urls": row["rss_urls"]} if row.get("rss_urls") else {})}}
                 if existing: [setattr(existing, key, value) for key, value in values.items() if key != "name"]
                 else: db.add(Source(**values))
             db.commit()

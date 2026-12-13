@@ -143,3 +143,22 @@ def test_feed_answering_404_is_not_counted_as_collected(monkeypatch, tmp_path):
     monkeypatch.setattr(audit_source_registry, "audit_source", lambda *_a: row)
     report = audit_source_registry.run_audit([source], ObjectStore(str(tmp_path)), tmp_path / "out.json", 1, True)
     assert report["summary"]["rss_feeds"] == 0
+
+
+def test_import_carries_over_feeds_and_queries(tmp_path, monkeypatch):
+    import sys
+    import yaml
+    from scripts import import_source_registry as importer
+
+    doc = tmp_path / "sources.md"
+    doc.write_text("## NEWS\n- [Old News](https://old.example/)\n- [New News](https://new.example/)\n")
+    out = tmp_path / "registry.yaml"
+    out.write_text(yaml.safe_dump({"sources": [
+        {"id": "SRC-OLD-EXAMPLE", "name": "Old News", "rss_urls": ["https://old.example/rss"], "discovery_queries": ["q"]},
+    ]}))
+    monkeypatch.setattr(sys, "argv", ["import_source_registry.py", str(doc), "--output", str(out)])
+    importer.main()
+    rows = {row["id"]: row for row in yaml.safe_load(out.read_text())["sources"]}
+    assert rows["SRC-OLD-EXAMPLE"]["rss_urls"] == ["https://old.example/rss"]
+    assert rows["SRC-OLD-EXAMPLE"]["discovery_queries"] == ["q"]
+    assert "rss_urls" not in rows["SRC-NEW-EXAMPLE"] and "discovery_queries" not in rows["SRC-NEW-EXAMPLE"]
