@@ -45,7 +45,7 @@ class FrontierSpider(scrapy.Spider):
         self.fetch_policy = FetchPolicy()
         self.fetch_client = ScraplingFetchClient()
 
-    def start_requests(self):
+    async def start(self):
         candidates = self.frontier.dequeue_many(self.batch_size)
         if not candidates:
             self.logger.info("No candidates available in URL frontier")
