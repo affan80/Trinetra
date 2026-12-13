@@ -408,7 +408,7 @@ def test_brave_connector_requires_key_and_maps_results():
 
 
 def test_gdelt_common_crawl_youtube_and_reddit_connectors_map_results():
-    gdelt = GdeltConnector(session=FakeSession([
+    gdelt = GdeltConnector(rate_limit_seconds=0, session=FakeSession([
         FakeResponse(data={"articles": [{"url": "https://news.example/story", "title": "News"}]})
     ]))
     assert gdelt.discover("border").candidates[0].source_type == "news"
