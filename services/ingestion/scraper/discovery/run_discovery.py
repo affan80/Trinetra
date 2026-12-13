@@ -162,7 +162,7 @@ class DiscoveryRunner:
             yield from self.run_reddit(search_queries, summary)
 
     def run_rss(self, summary: dict):
-        connector = RssConnector(max_results=self.max_results)
+        connector = RssConnector(max_results=self.max_results, redirect_policy=self.policy.is_allowed)
         for entry in self.registry.enabled_entries:
             for feed_url in entry.rss_urls:
                 result = connector.discover(
@@ -177,7 +177,7 @@ class DiscoveryRunner:
                 yield from result.candidates
 
     def run_sitemap(self, summary: dict):
-        connector = SitemapConnector(max_results=self.max_results)
+        connector = SitemapConnector(max_results=self.max_results, redirect_policy=self.policy.is_allowed)
         for entry in self.registry.enabled_entries:
             for sitemap_url in entry.sitemap_urls:
                 result = connector.discover(
@@ -204,6 +204,8 @@ class DiscoveryRunner:
             result = connector.discover(query=query, max_results=self.max_results)
             self.add_errors(summary, result)
             yield from result.candidates
+            if any(error.code == "http_429" for error in result.errors):
+                break  # rate-limited: no more GDELT requests this run
 
     def run_common_crawl(self, common_crawl_index: str, summary: dict):
         connector = CommonCrawlConnector(max_results=self.max_results)

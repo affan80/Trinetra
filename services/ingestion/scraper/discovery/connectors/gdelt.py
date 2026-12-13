@@ -3,7 +3,7 @@ from __future__ import annotations
 from services.ingestion.scraper.discovery import UrlCandidate
 import os
 
-from services.ingestion.scraper.discovery.connectors.base import HttpDiscoveryConnector, env_float
+from services.ingestion.scraper.discovery.connectors.base import HttpDiscoveryConnector, env_float, env_int
 
 DEFAULT_ENDPOINT = "https://api.gdeltproject.org/api/v2/doc/doc"
 
@@ -13,10 +13,12 @@ class GdeltConnector(HttpDiscoveryConnector):
 
     source_name = "gdelt"
 
-    def __init__(self, *args, rate_limit_seconds: float | None = None, **kwargs):
+    def __init__(self, *args, rate_limit_seconds: float | None = None, retries: int | None = None, **kwargs):
         if rate_limit_seconds is None:
             rate_limit_seconds = env_float("GDELT_RATE_LIMIT_SECONDS", 5.0)
-        super().__init__(*args, rate_limit_seconds=rate_limit_seconds, **kwargs)
+        if retries is None:
+            retries = env_int("GDELT_RETRIES", 0)  # a refused request is not retried: GDELT blocks hammering IPs
+        super().__init__(*args, rate_limit_seconds=rate_limit_seconds, retries=retries, **kwargs)
         self.endpoint = os.getenv("GDELT_ENDPOINT", DEFAULT_ENDPOINT)
 
     def discover(

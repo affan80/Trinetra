@@ -3,7 +3,8 @@ from __future__ import annotations
 import os
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
+from urllib.parse import urljoin
 
 import requests
 
@@ -99,7 +100,10 @@ class HttpDiscoveryConnector:
         max_results: int | None = None,
         retries: int | None = None,
         rate_limit_seconds: float | None = None,
+        redirect_policy: Callable[[str], bool] | None = None,
     ):
+        # When set, redirects are followed by hand and only to URLs this returns True for (#68).
+        self.redirect_policy = redirect_policy
         self.session = session or requests.Session()
         self.timeout_seconds = timeout_seconds or env_int("DISCOVERY_TIMEOUT_SECONDS", 20)
         self.max_results = max_results or env_int("DISCOVERY_MAX_RESULTS", 50)
@@ -113,6 +117,32 @@ class HttpDiscoveryConnector:
     def new_result(self, **metadata: Any) -> ConnectorResult:
         return ConnectorResult(source=self.source_name, metadata=metadata)
 
+    MAX_REDIRECTS = 5
+
+    def get(self, url: str, params: dict[str, Any] | None, headers: dict[str, str]):
+        """GET; with a redirect policy, follow redirects only to allowed URLs."""
+        if self.redirect_policy is None:
+            return self.session.get(url, params=params, headers=headers, timeout=self.timeout_seconds)
+        current, current_params = url, params
+        for _ in range(self.MAX_REDIRECTS + 1):
+            response = self.session.get(current, params=current_params, headers=headers,
+                                        timeout=self.timeout_seconds, allow_redirects=False)
+            location = response.headers.get("Location") if 300 <= response.status_code < 400 else None
+            if not location:
+                return response
+            target = urljoin(current, location)
+            if not self.redirect_policy(target):
+                return ConnectorError(
+                    source=self.source_name,
+                    message=f"Redirect from {current} to unlisted {target} not followed",
+                    code="off_domain_redirect",
+                    recoverable=False,
+                    metadata={"url": url, "redirect_to": target},
+                )
+            current, current_params = target, None
+        return ConnectorError(source=self.source_name, message=f"Too many redirects from {url}",
+                              code="too_many_redirects", recoverable=False, metadata={"url": url})
+
     def request(self, url: str, params: dict[str, Any] | None = None, headers: dict[str, str] | None = None):
         merged_headers = dict(self.default_headers)
         if headers:
@@ -122,15 +152,13 @@ class HttpDiscoveryConnector:
 
         for attempt in range(self.retries + 1):
             try:
-                response = self.session.get(
-                    url,
-                    params=params,
-                    headers=merged_headers,
-                    timeout=self.timeout_seconds,
-                )
+                response = self.get(url, params, merged_headers)
 
                 if self.rate_limit_seconds:
                     time.sleep(self.rate_limit_seconds)
+
+                if isinstance(response, ConnectorError):
+                    return None, response
 
                 if response.status_code < 400:
                     return response, None
@@ -147,6 +175,8 @@ class HttpDiscoveryConnector:
                     break
 
             except Exception as error:
+                if self.rate_limit_seconds:
+                    time.sleep(self.rate_limit_seconds)
                 last_error = ConnectorError(
                     source=self.source_name,
                     message=str(error),

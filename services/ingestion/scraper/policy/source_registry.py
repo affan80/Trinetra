@@ -7,6 +7,8 @@ from urllib.parse import urlparse
 
 import yaml
 
+from services.ingestion.scraper.policy.hosts import host_allowed
+
 from services.ingestion.scraper.discovery import UrlCandidate
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
@@ -70,12 +72,9 @@ class SourceRegistryEntry:
         return urlparse(self.base_url).netloc.replace("www.", "").lower()
 
     def matches_url(self, url: str) -> bool:
-        parsed = urlparse(url)
-        domain = parsed.netloc.replace("www.", "").lower()
-        path = parsed.path or "/"
-
-        hosts = {self.domain, *(strip_www(host) for host in self.allowed_domains)} - {""}
-        if not any(domain == host or domain.endswith("." + host) for host in hosts):
+        path = urlparse(url).path or "/"
+        hosts = [*self.allowed_domains, *([self.domain] if self.domain else [])]
+        if not host_allowed(url, hosts):
             return False
 
         if self.deny_paths and any(path.startswith(deny) for deny in self.deny_paths):
