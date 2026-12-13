@@ -108,3 +108,67 @@ def test_frontier_spider_with_empty_queue_finishes_cleanly(site, monkeypatch):
     report = run_crawl(FRONTIER_SCRIPT, site.port)
     assert site.requested == []
     assert report == {"dead_letters": [], "items": 0}
+
+
+SPIDER_SCRIPT = CRAWL_PRELUDE + r'''
+import importlib
+from urllib.parse import urlparse
+module = importlib.import_module("services.ingestion.crawlers.spiders." + os.environ["SPIDER_MODULE"])
+Base = getattr(module, os.environ["SPIDER_CLASS"])
+article_parsed = []
+
+class Probe(Base):
+    name = "probe"
+    # Not a generator on purpose: Scrapy inspects the source of generator callbacks, which code run with -c lacks.
+    def parse_article(self, response):  # only reached on spiders that have it (news)
+        article_parsed.append(urlparse(response.url).path)
+        return super().parse_article(response)
+
+crawler = process.create_crawler(Probe)
+paths = json.loads(os.environ["START_PATHS"])
+# Scrapy's offsite filter ignores host:port entries; the spiders' own URL filters compare host:port.
+domains = f"127.0.0.1,127.0.0.1:{PORT}"
+process.crawl(crawler, urls=",".join(BASE + p for p in paths), domains=domains, max_pages=os.environ["MAX_PAGES"])
+process.start()
+print(json.dumps({"scheduled": crawler.spider.scheduled_pages, "article_parsed": article_parsed}))
+'''
+
+
+def crawl_spider(site, monkeypatch, module, cls, paths, max_pages=5):
+    monkeypatch.setenv("SPIDER_MODULE", module)
+    monkeypatch.setenv("SPIDER_CLASS", cls)
+    monkeypatch.setenv("START_PATHS", json.dumps(paths))
+    monkeypatch.setenv("MAX_PAGES", str(max_pages))
+    return run_crawl(SPIDER_SCRIPT, site.port)
+
+
+def test_news_spider_counts_start_urls_and_routes_articles(site, monkeypatch):
+    report = crawl_spider(site, monkeypatch, "news_spider", "NewsSpider", ["/", "/world/story-one"])
+    assert report["scheduled"] == 2
+    assert report["article_parsed"] == ["/world/story-one"]
+
+
+def test_news_spider_start_respects_page_budget(site, monkeypatch):
+    report = crawl_spider(site, monkeypatch, "news_spider", "NewsSpider", ["/", "/world/story-one"], max_pages=1)
+    assert report["scheduled"] == 1
+    assert len(site.requested) == 1
+
+
+def test_blog_spider_counts_start_urls(site, monkeypatch):
+    report = crawl_spider(site, monkeypatch, "blog_spider", "BlogSpider", ["/", "/world/story-one"])
+    assert report["scheduled"] == 2
+
+
+def test_image_spider_counts_start_urls(site, monkeypatch):
+    report = crawl_spider(site, monkeypatch, "image_spider", "ImageSpider", ["/"])
+    assert report["scheduled"] == 1
+
+
+def test_no_spider_defines_start_requests():
+    import ast
+    offenders = []
+    for path in sorted((ROOT / "services/ingestion/crawlers/spiders").glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "start_requests":
+                offenders.append(path.name)
+    assert offenders == []

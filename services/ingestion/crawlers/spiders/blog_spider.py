@@ -86,7 +86,7 @@ class BlogSpider(scrapy.Spider):
         self.fetch_policy = FetchPolicy()
         self.fetch_client = ScraplingFetchClient()
 
-    def start_requests(self):
+    async def start(self):
         for url in self.start_urls:
             request = self.build_request(url, self.parse)
             if request:
