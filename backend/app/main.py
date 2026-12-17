@@ -440,7 +440,11 @@ def list_collection_plans(db: Session = Depends(get_db), user=Depends(current_us
 @app.get(settings.api_v1_prefix + "/collection-jobs")
 def list_collection_jobs(db: Session = Depends(get_db), user=Depends(current_user)):
     jobs = db.scalars(select(CollectionJob).order_by(CollectionJob.created_at.desc()).limit(100)).all()
-    return [{"id": str(j.id), "plan_id": str(j.plan_id), "source_id": str(j.source_id), "query": j.query, "language": j.language, "fingerprint": j.fingerprint, "status": j.status, "attempts": j.attempts} for j in jobs if user.role == Role.ADMIN or not _plan_hidden(db.get(CollectionPlan, j.plan_id), db, user)]
+    return [{"id": str(j.id), "plan_id": str(j.plan_id) if j.plan_id else None, "source_id": str(j.source_id), "query": j.query, "language": j.language, "fingerprint": j.fingerprint, "status": j.status, "attempts": j.attempts} for j in jobs if user.role == Role.ADMIN or not _plan_hidden(_job_plan(j, db), db, user)]
+
+def _job_plan(job, db):
+    """The job's plan, or None for a plan-less worldwide poll (which ensure_plan_access then treats as not found)."""
+    return db.get(CollectionPlan, job.plan_id) if job.plan_id else None
 
 def _plan_hidden(plan, db, user):
     try: ensure_plan_access(plan, db, user); return False
@@ -450,7 +454,7 @@ def _plan_hidden(plan, db, user):
 def dispatch_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
     job = db.get(CollectionJob, job_id)
     if not job: raise HTTPException(404, "Collection job not found")
-    ensure_plan_access(db.get(CollectionPlan, job.plan_id), db, user)
+    ensure_plan_access(_job_plan(job, db), db, user)
     if job.status not in {"QUEUED", "RETRY"}: raise HTTPException(409, "Job is not dispatchable")
     payload = dispatch(job); job.status = "DISPATCHED"; job.dispatched_at = now(); job.attempts += 1; db.commit()
     return {"job_id": str(job.id), "status": "DISPATCHED", "payload": payload}
@@ -459,7 +463,7 @@ def dispatch_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depends(
 def celery_dispatch(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
     job = db.get(CollectionJob, job_id)
     if not job: raise HTTPException(404, "Collection job not found")
-    ensure_plan_access(db.get(CollectionPlan, job.plan_id), db, user)
+    ensure_plan_access(_job_plan(job, db), db, user)
     task = dispatch_collection_job.delay(str(job.id))
     return {"job_id": str(job.id), "task_id": task.id, "status": "QUEUED_FOR_WORKER"}
 
@@ -473,7 +477,7 @@ def source_health(source_id: uuid.UUID, ok: bool = True, error: str | None = Non
 def collect_rss_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
     job = db.get(CollectionJob, job_id); source = db.get(Source, job.source_id) if job else None
     if not job or not source: raise HTTPException(404, "Collection job or source not found")
-    ensure_plan_access(db.get(CollectionPlan, job.plan_id), db, user)
+    ensure_plan_access(_job_plan(job, db), db, user)
     feed_url = job.payload.get("feed_url") or source.config.get("rss_url")
     if not feed_url: raise HTTPException(422, "No trusted RSS URL is configured for this source")
     try:
