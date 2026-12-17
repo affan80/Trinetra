@@ -129,3 +129,13 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
 - No verified feed yet (kept as sources, crawled via sitemap/GDELT only): NDTV, Scroll, The Wire (feed URLs answer non-feed pages); ThePrint (HTTP 403); BBC (feed on `feeds.bbci.co.uk`, outside its allowed domains); DW (feed on `rss.dw.com`; the hardened client only allows exact listed hosts).
 - Discovery dry run (rss + gdelt): 500 RSS candidates from the 18 feeds. Watchlist queries failed locally (no `watchlists` table in this checkout's DB) and were recorded, not fatal. GDELT answered HTTP 429 from this machine; recorded, RSS unaffected. **A live GDELT run with real leads is still owed** — the crawl-vs-lead split is proven by `tests/scraper/test_news_integration.py` against a local GDELT stand-in.
 - GDELT hits on unlisted sites become leads in Redis `news_leads` (newest 10,000; repeats ignored for 7 days); those sites are never fetched.
+
+## No demo data by default (2026-12-17, refs #44)
+
+- Startup seeding (`seed_database_if_empty`) and the per-user demo watchlist written by `GET /overview` run only with
+  `TRINETRA_DEMO_SEED=true` (default `false`). This closes baseline risk R-10: the seeder no longer adds Kyiv/Warsaw
+  locations and fake records to real watchlists. `TRINETRA_AUTO_SEED` is gone.
+- Existing demo rows (raw `object_uri` starting `test://`) stay in the database but are excluded from the overview
+  (records, counts), incident and lineage views unless the flag is on.
+- Tests: `backend/tests/test_no_demo_data.py` (9, including an HTTP-level check that a new analyst's first overview
+  writes nothing).

@@ -302,7 +302,7 @@ pip install -r requirements.txt
 export PYTHONPATH=.
 uvicorn backend.app.main:app --reload --port 8000
 ```
-*(The backend automatically seeds demo watchlists, sources, jobs, raw evidence, and map locations on startup if the database is empty).*
+*(The backend starts with no demo data. To load the old demo watchlists, sources, jobs, raw evidence and map locations for local experiments, set `TRINETRA_DEMO_SEED=true` before starting it. Demo rows (raw evidence stored under `test://`) are hidden from the overview, incident and lineage views unless that flag is on; they are never deleted.)*
 - Backend API: `http://localhost:8000`
 - API Docs: `http://localhost:8000/docs`
 

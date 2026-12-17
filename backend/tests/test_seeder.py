@@ -7,7 +7,8 @@ from backend.app.db.seed import seed_database_if_empty, seed_user_watchlist
 from backend.app.db.models import Watchlist, CanonicalRecord, Location, Source, User, Role
 from backend.app.services.overview import build_incident, build_overview
 
-def test_database_seeder():
+def test_database_seeder(monkeypatch):
+    monkeypatch.setenv("TRINETRA_DEMO_SEED", "true")
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
     with Session(engine) as db:
