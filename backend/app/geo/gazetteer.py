@@ -8,7 +8,8 @@ Matching rules (live news map spec §7.3):
 - a match must start with a capital letter in the text (proper noun), so running text such as "police" or "nice"
   never matches; names on the stoplist never match as cities;
 - all-caps aliases of up to four letters (US, UK, UAE, U.S.) match only when written in capitals;
-- a trailing possessive ('s) is ignored: "Kabul's" matches Kabul.
+- a trailing possessive ('s) is ignored: "Kabul's" matches Kabul;
+- a hyphenated word is tried whole first ("Port-au-Prince"), then part by part ("India-Pakistan", "Israel-Hamas").
 """
 from __future__ import annotations
 
@@ -26,6 +27,7 @@ STOPLIST_PATH = DATA_DIR / "stoplist.txt"
 MAX_NAME_WORDS = 6
 
 _WORD = re.compile(r"[^\W\d_]+(?:[-'’][^\W\d_]+)*")
+_HYPHEN_PART = re.compile(r"[^-]+")
 _SEPARATOR = re.compile(r"\s+|\.\s*")  # what may sit between the words of one name: "New Delhi", "U.S.", "St. Louis"
 
 
@@ -112,15 +114,18 @@ class Gazetteer:
         return [(start, end, text[start:end]) for start, end, _ in
                 self._scan(text, lambda key, words: key in self._city_names and key not in self._stoplist)]
 
-    def countries_in(self, text: str) -> list[str]:
-        """ISO2 codes of countries named in the text (names, aliases, demonyms), in order of first appearance."""
+    def find_countries(self, text: str) -> list[tuple[int, int, str]]:
+        """Spans of country names, aliases and demonyms: (start, end, ISO2 code), in text order."""
         def known(key: str, words: list[str]) -> bool:
             entry = self._country_names.get(key)
             return entry is not None and (not entry[1] or all(word.isupper() for word in words))
 
+        return [(start, end, self._country_names[key][0]) for start, end, key in self._scan(text, known)]
+
+    def countries_in(self, text: str) -> list[str]:
+        """ISO2 codes of countries named in the text (names, aliases, demonyms), in order of first appearance."""
         codes: list[str] = []
-        for _, _, key in self._scan(text, known):
-            code = self._country_names[key][0]
+        for _, _, code in self.find_countries(text):
             if code not in codes:
                 codes.append(code)
         return codes
@@ -143,6 +148,10 @@ class Gazetteer:
                         matched = True
                         break
             if not matched:
+                start, end, word = tokens[i]
+                if "-" in word:  # no match as a whole: try "India-Pakistan" as "India" and "Pakistan"
+                    tokens[i:i + 1] = [(start + m.start(), start + m.end(), m.group()) for m in _HYPHEN_PART.finditer(word)]
+                    continue
                 i += 1
         return found
 

@@ -130,3 +130,18 @@ def test_cli_accepts_zip_inputs(tmp_path):
     assert build_main(["--cities", str(cities_zip), "--countries", str(FIX / "countryInfo.txt"),
                        "--shapes", str(shapes_zip), "--out", str(out)]) == 0
     assert load_gazetteer(out).country("FR").name == "France"
+
+
+def test_find_countries_returns_spans(gaz):
+    text = "Talks between India and Pakistan"
+    spans = gaz.find_countries(text)
+    assert [(text[a:b], code) for a, b, code in spans] == [("India", "IN"), ("Pakistan", "PK")]
+
+
+def test_hyphenated_compound_matches_its_parts(gaz):
+    assert gaz.countries_in("India-Pakistan talks") == ["IN", "PK"]
+    assert names(gaz, "Delhi-Mumbai corridor") == ["Delhi", "Mumbai"]
+
+
+def test_hyphenated_city_still_matches_whole(gaz):
+    assert names(gaz, "Port-au-Prince airport reopens") == ["Port-au-Prince"]
