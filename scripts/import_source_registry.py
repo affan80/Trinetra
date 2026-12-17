@@ -67,16 +67,17 @@ def parse_document(path: Path) -> tuple[list[dict], int, int]:
         if sector not in row["sector"]: row["sector"].append(sector)
     return list(records.values()), missing, parsed
 
-CARRIED_KEYS = ("rss_urls", "discovery_queries")
+CARRIED_KEYS = ("rss_urls", "discovery_queries", "scope", "adapter", "poll_interval_s", "url", "options")
 
 def carry_over(records: list[dict], existing: list[dict], keys=CARRIED_KEYS) -> list[dict]:
-    """Keep hand-verified fields (feeds, queries) from the current manifest, matched by id."""
+    """Keep hand-maintained fields (feeds, queries, worldwide settings) from the current manifest, matched by id."""
     previous = {row.get("id"): row for row in existing}
     for row in records:
         old = previous.get(row["id"], {})
         for key in keys:
-            if old.get(key):
-                row[key] = list(old[key])
+            value = old.get(key)
+            if value:
+                row[key] = list(value) if isinstance(value, list) else dict(value) if isinstance(value, dict) else value
     return records
 
 def read_existing(output: Path) -> list[dict]:

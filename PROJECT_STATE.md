@@ -161,3 +161,12 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
 - `collectors.registry.ADAPTERS` (`rss` so far); plan validation accepts these names plus `http`/`api`.
 - The SSRF allowlist matches exact hostnames: a source must list e.g. `feeds.bbci.co.uk`, not `bbci.co.uk`.
 - Tests: `tests/collectors/` (31 offline, real BBC fixture) and `tests/integration/test_rss_contract_live.py`.
+
+## Registry → database sync (2026-12-17, refs #67)
+
+- `python -m scripts.sync_sources` upserts `config/source_registry.yaml` into `sources` by `registry_id`, adopts an
+  existing source with the same name, never deletes (removed entries are disabled) and validates the whole file
+  first. New optional fields `scope`, `adapter`, `url`, `poll_interval_s`, `options` are documented in
+  `config/README.md` and survive `import_source_registry.py` rebuilds. Feed hosts are added to the exact-host
+  allowlist only when they sit on an allowed domain.
+- The committed registry (237 entries) syncs cleanly into an Alembic-migrated database (test).
