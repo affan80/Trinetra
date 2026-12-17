@@ -139,3 +139,11 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   (records, counts), incident and lineage views unless the flag is on.
 - Tests: `backend/tests/test_no_demo_data.py` (9, including an HTTP-level check that a new analyst's first overview
   writes nothing).
+
+## Worldwide sources schema (2026-12-17, refs #67 #69)
+
+- Alembic `0003_worldwide_sources`: `sources` gains `scope` (`WATCHLIST` default, or `WORLDWIDE`), `registry_id`
+  (unique, the YAML id), `poll_interval_s` (600), `next_poll_at`, `consecutive_failures`.
+  `collection_jobs.plan_id` and `profile_id` are nullable so worldwide polls need no watchlist plan.
+- Downgrade refuses while plan-less jobs exist (they are evidence lineage). Verified on SQLite and PostgreSQL 14.
+- Job API: plan-less jobs list with `plan_id: null` for admins and are invisible (404 on dispatch/collect) to others.

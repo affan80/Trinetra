@@ -85,6 +85,7 @@ class AuditLog(Base):
 
 class Source(Base):
     __tablename__ = "sources"
+    __table_args__ = (UniqueConstraint("registry_id", name="uq_sources_registry_id"),)
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
     name: Mapped[str] = mapped_column(String(200), unique=True)
     source_class: Mapped[str] = mapped_column(String(40))
@@ -94,6 +95,12 @@ class Source(Base):
     config: Mapped[dict] = mapped_column(JSON, default=dict)
     rate_limit_per_minute: Mapped[int] = mapped_column(Integer, default=30)
     cooldown_seconds: Mapped[int] = mapped_column(Integer, default=0)
+    # WATCHLIST sources are collected for a watchlist's plan; WORLDWIDE sources are polled continuously for everyone.
+    scope: Mapped[str] = mapped_column(String(20), default="WATCHLIST", server_default="WATCHLIST")
+    registry_id: Mapped[str | None] = mapped_column(String(120))  # id in config/source_registry.yaml
+    poll_interval_s: Mapped[int] = mapped_column(Integer, default=600, server_default="600")
+    next_poll_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    consecutive_failures: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now, onupdate=now)
 
@@ -122,8 +129,9 @@ class CollectionSchedule(Base):
 class CollectionJob(Base):
     __tablename__ = "collection_jobs"
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
-    plan_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("collection_plans.id"))
-    profile_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("monitoring_profiles.id"))
+    # Both are NULL for worldwide polls, which belong to no watchlist plan.
+    plan_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("collection_plans.id"))
+    profile_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("monitoring_profiles.id"))
     source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sources.id"))
     fingerprint: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     query: Mapped[str] = mapped_column(Text)

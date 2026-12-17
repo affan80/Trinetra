@@ -135,11 +135,12 @@ def test_upgrade_and_downgrade_keep_existing_evidence(database_url):
 def test_database_created_by_create_all_is_adopted_by_stamping_the_baseline(database_url):
     """Deployments before #45 built their schema with create_all at startup and have no alembic_version table.
     The documented adoption path is `alembic stamp 0001_layer1` followed by `alembic upgrade head`."""
-    engine = create_engine(database_url)
-    pre_45 = [t for name, t in Base.metadata.tables.items() if name != "derived_artefacts"]
-    Base.metadata.create_all(engine, tables=pre_45)
-    engine.dispose()
     config = _config()
+    command.upgrade(config, "0001_layer1")  # the create_all schema of that time is exactly the 0001 baseline
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE alembic_version"))
+    engine.dispose()
     command.stamp(config, "0001_layer1")
     command.upgrade(config, "head")
     assert _diff(database_url) == []
@@ -179,3 +180,88 @@ def test_auto_create_schema_rejects_unknown_values():
     with pytest.raises(ValueError):
         parse_auto_create_schema("maybe", "sqlite:///x.db")
     assert parse_auto_create_schema(None, "sqlite:///x.db") is True
+
+
+WORLDWIDE_COLUMNS = {"scope", "registry_id", "poll_interval_s", "next_poll_at", "consecutive_failures"}
+
+
+def _columns(url, table):
+    engine = create_engine(url)
+    try:
+        return {c["name"]: c for c in inspect(engine).get_columns(table)}
+    finally:
+        engine.dispose()
+
+
+def _insert_source(connection, engine, source_id, name="Feed"):
+    hex_ = (lambda u: u.hex) if engine.dialect.name == "sqlite" else str
+    connection.execute(text("INSERT INTO sources (id, name, source_class, adapter_name, enabled, allowed_domains, "
+                            "config, rate_limit_per_minute, cooldown_seconds, created_at, updated_at) VALUES "
+                            "(:id, :name, 'NEWS', 'rss', true, '[]', '{}', 60, 0, CURRENT_TIMESTAMP, "
+                            "CURRENT_TIMESTAMP)"), {"id": hex_(source_id), "name": name})
+
+
+def test_0003_upgrade_downgrade(database_url):
+    config = _config()
+    command.upgrade(config, "0003_worldwide_sources")
+    assert WORLDWIDE_COLUMNS <= set(_columns(database_url, "sources"))
+    jobs = _columns(database_url, "collection_jobs")
+    assert jobs["plan_id"]["nullable"] and jobs["profile_id"]["nullable"]
+    command.downgrade(config, "0002_derived_artefacts")
+    assert not WORLDWIDE_COLUMNS & set(_columns(database_url, "sources"))
+    jobs = _columns(database_url, "collection_jobs")
+    assert not jobs["plan_id"]["nullable"] and not jobs["profile_id"]["nullable"]
+
+
+def test_0003_existing_sources_default_watchlist(database_url):
+    import uuid
+
+    config = _config()
+    command.upgrade(config, "0002_derived_artefacts")
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        _insert_source(connection, engine, uuid.uuid4())
+    command.upgrade(config, "0003_worldwide_sources")
+    with engine.connect() as connection:
+        row = connection.execute(text("SELECT scope, registry_id, poll_interval_s, next_poll_at, "
+                                      "consecutive_failures FROM sources")).one()
+    engine.dispose()
+    assert tuple(row) == ("WATCHLIST", None, 600, None, 0)
+
+
+def test_0003_registry_id_is_unique(database_url):
+    import uuid
+    from sqlalchemy.exc import IntegrityError
+
+    command.upgrade(_config(), "0003_worldwide_sources")
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        _insert_source(connection, engine, uuid.uuid4(), "A")
+        _insert_source(connection, engine, uuid.uuid4(), "B")
+        connection.execute(text("UPDATE sources SET registry_id = 'bbc-world' WHERE name = 'A'"))
+    with pytest.raises(IntegrityError):
+        with engine.begin() as connection:
+            connection.execute(text("UPDATE sources SET registry_id = 'bbc-world' WHERE name = 'B'"))
+    engine.dispose()
+
+
+def test_0003_downgrade_refuses_while_planless_jobs_exist(database_url):
+    import uuid
+
+    config = _config()
+    command.upgrade(config, "0003_worldwide_sources")
+    engine = create_engine(database_url)
+    source_id = uuid.uuid4()
+    hex_ = (lambda u: u.hex) if engine.dialect.name == "sqlite" else str
+    with engine.begin() as connection:
+        _insert_source(connection, engine, source_id)
+        connection.execute(text("INSERT INTO collection_jobs (id, plan_id, profile_id, source_id, fingerprint, query, "
+                                "language, status, attempts, payload, scheduled_at, created_at) VALUES (:id, NULL, "
+                                "NULL, :source, :fp, '', '', 'SUCCEEDED', 0, '{}', CURRENT_TIMESTAMP, "
+                                "CURRENT_TIMESTAMP)"), {"id": hex_(uuid.uuid4()), "source": hex_(source_id), "fp": "f" * 64})
+    with pytest.raises(RuntimeError, match="plan-less collection jobs"):
+        command.downgrade(config, "0002_derived_artefacts")
+    assert WORLDWIDE_COLUMNS <= set(_columns(database_url, "sources"))  # nothing changed
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT count(*) FROM collection_jobs")).scalar() == 1
+    engine.dispose()
