@@ -99,6 +99,7 @@ artifacts/test_output/
 artifacts/scraping/
 artifacts/source_audit.json
 artifacts/source_audit_*.json
+artifacts/worldwide_sources_*.json
 
 # Temporary planning notes
 docs/scraping/temp/

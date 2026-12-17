@@ -199,3 +199,13 @@ def test_real_registry_syncs_into_migrated_database(tmp_path, monkeypatch):
         assert report.created > 0
         assert session.scalar(select(func.count()).select_from(Source).where(Source.registry_id.is_not(None))) == report.created
     engine.dispose()
+
+
+def test_import_keeps_worldwide_entries_missing_from_the_markdown():
+    """Hand-maintained WORLDWIDE entries live only in the YAML; a rebuild from docs/source_registry.md keeps them."""
+    from scripts.import_source_registry import keep_registry_only
+    rebuilt = [{"id": "SRC-A", "name": "Alpha"}]
+    existing = [{"id": "SRC-A", "name": "Alpha"},
+                {"id": "SRC-WW-BBC", "name": "BBC World", "scope": "WORLDWIDE"},
+                {"id": "SRC-GONE", "name": "Gone"}]
+    assert [row["id"] for row in keep_registry_only(rebuilt, existing)] == ["SRC-A", "SRC-WW-BBC"]
