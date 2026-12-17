@@ -111,7 +111,7 @@ def test_source_spec_from_source():
 
 
 def test_source_spec_falls_back_to_rss_url():
-    source = Source(name="Old", source_class="NEWS", adapter_name="rss", allowed_domains=[], config={"rss_url": SPEC.url})
+    source = Source(name="Old", source_class="NEWS", adapter_name="rss", allowed_domains=["feeds.bbci.co.uk"], config={"rss_url": SPEC.url})
     assert SourceSpec.from_source(source).url == SPEC.url
 
 

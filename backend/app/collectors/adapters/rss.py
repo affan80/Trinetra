@@ -29,7 +29,10 @@ RAW_FIELDS = ("id", "title", "link", "published", "updated", "author", "summary"
 def _utc(struct) -> datetime | None:
     if not struct:
         return None
-    return datetime.fromtimestamp(calendar.timegm(struct), tz=timezone.utc)
+    try:
+        return datetime.fromtimestamp(calendar.timegm(struct), tz=timezone.utc)
+    except (ValueError, OverflowError, OSError):  # one absurd entry date must not abort the whole feed
+        return None
 
 
 def _item(entry) -> FeedItem | None:

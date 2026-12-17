@@ -95,10 +95,10 @@ def test_429_without_retry_after_defaults_to_600():
 
 
 def test_503_with_retry_after_is_rate_limited():
-    fetch = StubFetch(status=503, headers={"retry-after": "30"})
+    fetch = StubFetch(status=503, headers={"retry-after": "90"})
     with pytest.raises(RateLimited) as error:
         polite_fetch(FEED, ["example.org"], fetch=fetch, robots=RobotsCache())
-    assert error.value.retry_after_s == 30
+    assert error.value.retry_after_s == 90
 
 
 def test_503_without_retry_after_is_http_error():

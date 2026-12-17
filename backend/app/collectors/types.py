@@ -70,6 +70,8 @@ class SourceSpec:
         config.pop("rss_url", None)
         if not url:
             raise ValueError(f"source {source.name!r} has no url in its config")
+        if not source.allowed_domains:  # an empty allowlist would let the SSRF guard accept any public host
+            raise ValueError(f"source {source.name!r} has no allowed_domains")
         return cls(name=source.name, adapter=source.adapter_name, url=url,
                    allowed_domains=list(source.allowed_domains or []), options=config)
 
