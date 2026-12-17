@@ -8,6 +8,22 @@ This seed document is intentionally version-controlled and importer-owned. Add a
 - [NDTV](https://www.ndtv.com/)
 - [The Indian Express](https://indianexpress.com/)
 - [Scroll.in](https://scroll.in/)
+- [The Hindu](https://www.thehindu.com/)
+- [Hindustan Times](https://www.hindustantimes.com/)
+- [The Times of India](https://timesofindia.indiatimes.com/)
+- [India Today](https://www.indiatoday.in/)
+- [ThePrint](https://theprint.in/)
+- [The Wire](https://thewire.in/)
+- [Deccan Herald](https://www.deccanherald.com/)
+- [The Economic Times](https://economictimes.indiatimes.com/)
+- [Business Standard](https://www.business-standard.com/)
+- [BBC News](https://www.bbc.com/)
+- [DW](https://www.dw.com/)
+- [France 24](https://www.france24.com/)
+- [The Guardian](https://www.theguardian.com/)
+- [The Diplomat](https://thediplomat.com/)
+- [Defense News](https://www.defensenews.com/)
+- [Breaking Defense](https://breakingdefense.com/)
 
 ## BLOG_ANALYSIS
 

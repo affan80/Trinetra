@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from services.ingestion.scraper.discovery import UrlCandidate
-from services.ingestion.scraper.policy import SourcePolicy
+from services.ingestion.scraper.policy import SourcePolicy, SourceRegistry
 from services.storage.shared.redis_dedupe import RedisDedupe
 from services.storage.shared.redis_metrics import RedisMetrics
 from services.storage.shared.redis_queue import RedisQueue
@@ -18,6 +18,11 @@ FRONTIER_METRICS = {
     "dequeued": "frontier_dequeued",
     "dead_letter": "frontier_dead_letters",
 }
+
+
+def default_policy() -> SourcePolicy:
+    """Only hosts listed in the canonical source registry may enter the frontier."""
+    return SourcePolicy.from_registry(SourceRegistry.from_file())
 
 
 @dataclass
@@ -38,7 +43,7 @@ class UrlFrontier:
     ):
         self.queue = queue or RedisQueue(queue_name)
         self.dedupe = dedupe or RedisDedupe()
-        self.policy = policy or SourcePolicy()
+        self.policy = policy or default_policy()
         self.metrics = metrics
 
     def enqueue(self, candidate: UrlCandidate | dict, ttl_seconds: int | None = None) -> FrontierResult:

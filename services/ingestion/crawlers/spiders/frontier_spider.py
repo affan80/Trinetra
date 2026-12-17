@@ -8,7 +8,7 @@ import scrapy
 from services.storage.common.items import BlogItem, ImageItem, NewsItem
 from services.ingestion.scraper.discovery import UrlCandidate
 from services.ingestion.scraper.fetchers import ScraplingFetchClient
-from services.ingestion.scraper.policy import FetchPolicy, SourcePolicy
+from services.ingestion.scraper.policy import FetchPolicy, SourcePolicy, SourceRegistry
 from services.ingestion.scraper.surfaceweb.blog_scraper import BlogScraper
 from services.ingestion.scraper.surfaceweb.image_scraper import ImageScraper
 from services.ingestion.scraper.surfaceweb.news_scraper import NewsScraper
@@ -39,13 +39,13 @@ class FrontierSpider(scrapy.Spider):
         super().__init__(*args, **kwargs)
         self.batch_size = int(batch_size or os.getenv("FRONTIER_BATCH_SIZE", 25))
         self.frontier = frontier or UrlFrontier(metrics=RedisMetrics())
-        self.source_policy = source_policy or SourcePolicy()
+        self.source_policy = source_policy or SourcePolicy.from_registry(SourceRegistry.from_file())
         self.use_scrapling_fallback = self.to_bool(use_scrapling_fallback)
         self.scrapling_mode = scrapling_mode
         self.fetch_policy = FetchPolicy()
         self.fetch_client = ScraplingFetchClient()
 
-    def start_requests(self):
+    async def start(self):
         candidates = self.frontier.dequeue_many(self.batch_size)
         if not candidates:
             self.logger.info("No candidates available in URL frontier")

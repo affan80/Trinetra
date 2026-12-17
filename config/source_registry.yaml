@@ -18,6 +18,8 @@ sources:
   discover_rss: true
   robots_policy: CHECK
   auth_type: NONE
+  rss_urls:
+  - https://www.aljazeera.com/xml/rss/all.xml
 - id: SRC-NDTV-COM
   name: NDTV
   sector:
@@ -56,6 +58,8 @@ sources:
   discover_rss: true
   robots_policy: CHECK
   auth_type: NONE
+  rss_urls:
+  - https://indianexpress.com/feed/
 - id: SRC-SCROLL-IN
   name: Scroll.in
   sector:
@@ -75,6 +79,334 @@ sources:
   discover_rss: true
   robots_policy: CHECK
   auth_type: NONE
+- id: SRC-THEHINDU-COM
+  name: The Hindu
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.thehindu.com/
+  allowed_domains:
+  - thehindu.com
+  - www.thehindu.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.thehindu.com/feeder/default.rss
+- id: SRC-HINDUSTANTIMES-COM
+  name: Hindustan Times
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.hindustantimes.com/
+  allowed_domains:
+  - hindustantimes.com
+  - www.hindustantimes.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml
+- id: SRC-TIMESOFINDIA-INDIATIMES-COM
+  name: The Times of India
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://timesofindia.indiatimes.com/
+  allowed_domains:
+  - timesofindia.indiatimes.com
+  - www.timesofindia.indiatimes.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms
+- id: SRC-INDIATODAY-IN
+  name: India Today
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.indiatoday.in/
+  allowed_domains:
+  - indiatoday.in
+  - www.indiatoday.in
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.indiatoday.in/rss/1206514
+- id: SRC-THEPRINT-IN
+  name: ThePrint
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://theprint.in/
+  allowed_domains:
+  - theprint.in
+  - www.theprint.in
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+- id: SRC-THEWIRE-IN
+  name: The Wire
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://thewire.in/
+  allowed_domains:
+  - thewire.in
+  - www.thewire.in
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+- id: SRC-DECCANHERALD-COM
+  name: Deccan Herald
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.deccanherald.com/
+  allowed_domains:
+  - deccanherald.com
+  - www.deccanherald.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.deccanherald.com/stories.rss
+- id: SRC-ECONOMICTIMES-INDIATIMES-COM
+  name: The Economic Times
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://economictimes.indiatimes.com/
+  allowed_domains:
+  - economictimes.indiatimes.com
+  - www.economictimes.indiatimes.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://economictimes.indiatimes.com/news/defence/rssfeeds/46687796.cms
+- id: SRC-BUSINESS-STANDARD-COM
+  name: Business Standard
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.business-standard.com/
+  allowed_domains:
+  - business-standard.com
+  - www.business-standard.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.business-standard.com/rss/home_page_top_stories.rss
+- id: SRC-BBC-COM
+  name: BBC News
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.bbc.com/
+  allowed_domains:
+  - bbc.com
+  - www.bbc.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+- id: SRC-DW-COM
+  name: DW
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.dw.com/
+  allowed_domains:
+  - dw.com
+  - www.dw.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+- id: SRC-FRANCE24-COM
+  name: France 24
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.france24.com/
+  allowed_domains:
+  - france24.com
+  - www.france24.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.france24.com/en/rss
+- id: SRC-THEGUARDIAN-COM
+  name: The Guardian
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.theguardian.com/
+  allowed_domains:
+  - theguardian.com
+  - www.theguardian.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.theguardian.com/international/rss
+- id: SRC-THEDIPLOMAT-COM
+  name: The Diplomat
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://thediplomat.com/
+  allowed_domains:
+  - thediplomat.com
+  - www.thediplomat.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://thediplomat.com/feed/
+- id: SRC-DEFENSENEWS-COM
+  name: Defense News
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.defensenews.com/
+  allowed_domains:
+  - defensenews.com
+  - www.defensenews.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://www.defensenews.com/feed/
+- id: SRC-BREAKINGDEFENSE-COM
+  name: Breaking Defense
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://breakingdefense.com/
+  allowed_domains:
+  - breakingdefense.com
+  - www.breakingdefense.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: WEB
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: true
+  robots_policy: CHECK
+  auth_type: NONE
+  rss_urls:
+  - https://breakingdefense.com/feed/
 - id: SRC-CSIS-ORG
   name: CSIS
   sector:
@@ -94,6 +426,8 @@ sources:
   discover_rss: true
   robots_policy: CHECK
   auth_type: NONE
+  rss_urls:
+  - https://www.csis.org/rss.xml
 - id: SRC-ALTNEWS-IN
   name: Alt News
   sector:
@@ -113,6 +447,8 @@ sources:
   discover_rss: true
   robots_policy: CHECK
   auth_type: NONE
+  rss_urls:
+  - https://www.altnews.in/feed/
 - id: SRC-BOOKS-TOSCRAPE-COM
   name: Books To Scrape Test
   sector:
@@ -151,6 +487,8 @@ sources:
   discover_rss: true
   robots_policy: CHECK
   auth_type: NONE
+  rss_urls:
+  - https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3
 - id: SRC-MOD-GOV-IN
   name: mod.gov.in
   sector:
@@ -2906,6 +3244,8 @@ sources:
   discover_rss: false
   robots_policy: CHECK
   auth_type: NONE
+  rss_urls:
+  - https://www.navalnews.com/feed/
 - id: SRC-NEWS-USNI-ORG
   name: news.usni.org
   sector:

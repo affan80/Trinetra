@@ -49,7 +49,7 @@ class ImageSpider(scrapy.Spider):
         
         self.allowed_domains_set = set(self.allowed_domains)
 
-    def start_requests(self):
+    async def start(self):
         for url in self.start_urls:
             request = self.build_request(url)
             if request:

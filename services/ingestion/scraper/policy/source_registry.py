@@ -5,13 +5,25 @@ import os
 from dataclasses import dataclass, field
 from urllib.parse import urlparse
 
+import yaml
+
+from services.ingestion.scraper.policy.hosts import host_allowed
+
 from services.ingestion.scraper.discovery import UrlCandidate
 
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", ".."))
 DEFAULT_REGISTRY_PATH = os.getenv(
     "SOURCE_REGISTRY_PATH",
-    os.path.join(PROJECT_ROOT, "config", "scraper", "source_registry.json"),
+    os.path.join(PROJECT_ROOT, "config", "source_registry.yaml"),
 )
+
+CLASS_TO_TYPE = {"NEWS": "news", "BLOG": "blog"}
+PRIORITY_TO_INT = {"CRITICAL": 90, "HIGH": 80, "MEDIUM": 60, "LOW": 40}
+
+
+def strip_www(host: str) -> str:
+    host = host.lower()
+    return host[4:] if host.startswith("www.") else host
 
 
 def merge_tags(existing: list[str], additions: list[str]) -> list[str]:
@@ -35,6 +47,7 @@ class SourceRegistryEntry:
     source_type: str = "unknown"
     base_url: str = ""
     platform_id: str = ""
+    allowed_domains: list[str] = field(default_factory=list)
     enabled: bool = True
     priority: int = 50
     country_tags: list[str] = field(default_factory=list)
@@ -59,11 +72,9 @@ class SourceRegistryEntry:
         return urlparse(self.base_url).netloc.replace("www.", "").lower()
 
     def matches_url(self, url: str) -> bool:
-        parsed = urlparse(url)
-        domain = parsed.netloc.replace("www.", "").lower()
-        path = parsed.path or "/"
-
-        if not self.domain or not (domain == self.domain or domain.endswith("." + self.domain)):
+        path = urlparse(url).path or "/"
+        hosts = [*self.allowed_domains, *([self.domain] if self.domain else [])]
+        if not host_allowed(url, hosts):
             return False
 
         if self.deny_paths and any(path.startswith(deny) for deny in self.deny_paths):
@@ -133,8 +144,36 @@ class SourceRegistry:
         return cls([cls.validate_entry(SourceRegistryEntry(**entry)) for entry in entries])
 
     @classmethod
+    def from_yaml_dicts(cls, sources: list[dict]) -> "SourceRegistry":
+        """Map canonical registry rows (config/source_registry.yaml) to crawler entries."""
+        entries = []
+        for source in sources:
+            entries.append(cls.validate_entry(SourceRegistryEntry(
+                source_name=source["name"],
+                source_type=CLASS_TO_TYPE.get(str(source.get("source_class", "")).upper(), "web"),
+                base_url=source.get("base_url", ""),
+                allowed_domains=list(source.get("allowed_domains") or []),
+                enabled=bool(source.get("enabled", True)),
+                priority=PRIORITY_TO_INT.get(str(source.get("priority", "MEDIUM")).upper(), 60),
+                country_tags=list(source.get("country") or []),
+                topic_tags=[str(sector).lower() for sector in source.get("sector") or []],
+                rss_urls=list(source.get("rss_urls") or []),
+                discovery_queries=list(source.get("discovery_queries") or []),
+                robots_obey=True,  # never weaker than CHECK, whatever robots_policy says
+            )))
+        return cls(entries)
+
+    @classmethod
     def from_file(cls, path: str | None = None) -> "SourceRegistry":
         path = path or DEFAULT_REGISTRY_PATH
+
+        if path.endswith((".yaml", ".yml")):
+            with open(path, "r", encoding="utf-8") as file:
+                data = yaml.safe_load(file) or {}
+            sources = data.get("sources", []) if isinstance(data, dict) else data
+            if not isinstance(sources, list):
+                raise ValueError("Source registry must contain a list of sources")
+            return cls.from_yaml_dicts(sources)
 
         with open(path, "r", encoding="utf-8") as file:
             data = json.load(file)

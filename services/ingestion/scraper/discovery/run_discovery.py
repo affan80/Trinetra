@@ -1,9 +1,15 @@
+"""Discover URL candidates and leads.
+
+Run one discovery process at a time: the GDELT 5-second request spacing is held
+in this process only.
+"""
 from __future__ import annotations
 
 import argparse
 import json
 import os
-from typing import Iterable
+from datetime import datetime, timezone
+from typing import Callable, Iterable
 
 from services.ingestion.scraper.discovery import UrlCandidate
 from services.ingestion.scraper.discovery.connectors import (
@@ -15,12 +21,14 @@ from services.ingestion.scraper.discovery.connectors import (
     SitemapConnector,
     YouTubeConnector,
 )
-from services.ingestion.scraper.policy import SourceRegistry
+from services.ingestion.scraper.discovery.leads import LeadSink, lead_from_candidate
+from services.ingestion.scraper.discovery.queries import build_queries
+from services.ingestion.scraper.policy import SourcePolicy, SourceRegistry
 from services.storage.shared.redis_metrics import RedisMetrics
 from services.storage.shared.url_frontier import FRONTIER_METRICS, UrlFrontier
 
 
-DEFAULT_CONNECTORS = ["rss", "sitemap"]
+DEFAULT_CONNECTORS = ["rss", "sitemap", "gdelt"]
 
 
 def env_int(name: str, default: int) -> int:
@@ -37,10 +45,16 @@ class DiscoveryRunner:
         frontier: UrlFrontier | None = None,
         metrics: RedisMetrics | None = None,
         max_results: int | None = None,
+        lead_sink: LeadSink | None = None,
+        query_source: Callable[[], list[str]] | None = None,
+        policy: SourcePolicy | None = None,
     ):
         self.registry = registry or SourceRegistry.from_file()
         self.metrics = metrics
         self.frontier = frontier
+        self.lead_sink = lead_sink
+        self.query_source = query_source
+        self.policy = policy or SourcePolicy.from_registry(self.registry)
         self.max_results = max_results or env_int("DISCOVERY_MAX_RESULTS", 50)
 
     def run(
@@ -58,11 +72,18 @@ class DiscoveryRunner:
             "enqueued": 0,
             "duplicates": 0,
             "rejected": 0,
+            "leads": 0,
+            "lead_duplicates": 0,
             "errors": [],
             "candidates": [],
         }
+        if dry_run:
+            summary["leads_preview"] = []
 
         for candidate in self.discover(connector_names, queries or [], common_crawl_index, summary):
+            if candidate.discovered_from == "gdelt" and not self.policy.is_allowed(candidate.url):
+                self.handle_lead(candidate, summary, dry_run)
+                continue
             enriched = self.registry.enrich_candidate(candidate)
             summary["discovered"] += 1
             self.track(FRONTIER_METRICS["discovered"])
@@ -84,6 +105,38 @@ class DiscoveryRunner:
 
         return summary
 
+    def handle_lead(self, candidate: UrlCandidate, summary: dict, dry_run: bool) -> None:
+        """An unlisted site's GDELT hit is kept as a lead; the site is never fetched."""
+        lead = lead_from_candidate(candidate, datetime.now(timezone.utc))
+        if dry_run:
+            if all(item["url"] != lead["url"] for item in summary["leads_preview"]):
+                summary["leads_preview"].append(lead)
+                summary["leads"] += 1
+            else:
+                summary["lead_duplicates"] += 1
+            return
+        if self.lead_sink is None:
+            self.lead_sink = LeadSink()
+        if self.lead_sink.push(lead):
+            summary["leads"] += 1
+        else:
+            summary["lead_duplicates"] += 1
+
+    def search_queries(self, queries: list[str], summary: dict) -> list[str]:
+        watchlist = []
+        if self.query_source is not None:
+            try:
+                watchlist = list(self.query_source() or [])
+            except Exception as error:
+                summary["errors"].append({
+                    "source": "watchlists",
+                    "message": str(error),
+                    "code": "watchlist_query_failed",
+                    "recoverable": True,
+                    "metadata": {},
+                })
+        return build_queries(watchlist, self.registry_queries(), queries, cap=env_int("DISCOVERY_MAX_QUERIES", 20))
+
     def discover(self, connector_names: set[str], queries: list[str], common_crawl_index: str, summary: dict):
         if "rss" in connector_names:
             yield from self.run_rss(summary)
@@ -97,7 +150,7 @@ class DiscoveryRunner:
             yield from self.run_brave(search_queries, summary)
 
         if "gdelt" in connector_names:
-            yield from self.run_gdelt(search_queries, summary)
+            yield from self.run_gdelt(self.search_queries(queries, summary), summary)
 
         if "common_crawl" in connector_names:
             yield from self.run_common_crawl(common_crawl_index, summary)
@@ -109,7 +162,7 @@ class DiscoveryRunner:
             yield from self.run_reddit(search_queries, summary)
 
     def run_rss(self, summary: dict):
-        connector = RssConnector(max_results=self.max_results)
+        connector = RssConnector(max_results=self.max_results, redirect_policy=self.policy.is_allowed)
         for entry in self.registry.enabled_entries:
             for feed_url in entry.rss_urls:
                 result = connector.discover(
@@ -124,7 +177,7 @@ class DiscoveryRunner:
                 yield from result.candidates
 
     def run_sitemap(self, summary: dict):
-        connector = SitemapConnector(max_results=self.max_results)
+        connector = SitemapConnector(max_results=self.max_results, redirect_policy=self.policy.is_allowed)
         for entry in self.registry.enabled_entries:
             for sitemap_url in entry.sitemap_urls:
                 result = connector.discover(
@@ -151,6 +204,8 @@ class DiscoveryRunner:
             result = connector.discover(query=query, max_results=self.max_results)
             self.add_errors(summary, result)
             yield from result.candidates
+            if any(error.code == "http_429" for error in result.errors):
+                break  # rate-limited: no more GDELT requests this run
 
     def run_common_crawl(self, common_crawl_index: str, summary: dict):
         connector = CommonCrawlConnector(max_results=self.max_results)
@@ -224,14 +279,23 @@ class DiscoveryRunner:
 
 
 def parse_args():
-    parser = argparse.ArgumentParser(description="Run Trinetra source discovery and enqueue URL candidates.")
+    parser = argparse.ArgumentParser(description="Run Trinetra source discovery and enqueue URL candidates. Run one discovery process at a time.")
     parser.add_argument("--connectors", default=",".join(DEFAULT_CONNECTORS), help="Comma-separated connector names.")
     parser.add_argument("--query", action="append", default=[], help="Additional discovery query. Can be repeated.")
-    parser.add_argument("--registry", default="", help="Path to source registry JSON.")
+    parser.add_argument("--registry", default="", help="Path to the source registry (YAML; default config/source_registry.yaml).")
     parser.add_argument("--dry-run", action="store_true", help="Print candidates without enqueueing.")
     parser.add_argument("--max-results", type=int, default=env_int("DISCOVERY_MAX_RESULTS", 50))
     parser.add_argument("--common-crawl-index", default=os.getenv("COMMON_CRAWL_INDEX", ""))
     return parser.parse_args()
+
+
+def database_watchlist_queries() -> list[str]:
+    """Queries from ACTIVE watchlists in the backend database (DATABASE_URL)."""
+    from backend.app.db.database import SessionLocal
+    from services.ingestion.scraper.discovery.queries import watchlist_queries
+
+    with SessionLocal() as session:
+        return watchlist_queries(session)
 
 
 def main():
@@ -244,6 +308,7 @@ def main():
         frontier=frontier,
         metrics=metrics,
         max_results=args.max_results,
+        query_source=database_watchlist_queries,
     )
     connector_names = [name.strip() for name in args.connectors.split(",") if name.strip()]
     summary = runner.run(
