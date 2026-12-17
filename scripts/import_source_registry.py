@@ -99,16 +99,12 @@ def main():
     args = parser.parse_args(); records, missing, parsed = parse_document(Path(args.document)); existing = read_existing(Path(args.output)); records = keep_registry_only(carry_over(records, existing), existing); write_manifest(records, Path(args.output))
     print(f"Parsed: {parsed}"); print(f"Unique canonical sources: {len(records)}"); print(f"Duplicates merged: {max(0, parsed - len(records))}"); print(f"Invalid/missing URLs: {missing}")
     if args.seed:
-        from backend.app.db.database import SessionLocal
-        from backend.app.db.models import Source
-        db = SessionLocal()
-        try:
-            for row in records:
-                existing = db.query(Source).filter(Source.name == row["name"]).first()
-                values = {"name": row["name"], "source_class": row["source_class"], "adapter_name": row["preferred_adapter"].lower(), "enabled": row["enabled"], "allowed_domains": row["allowed_domains"], "config": {"base_url": row["base_url"], "discover_rss": row["discover_rss"], **({"rss_urls": row["rss_urls"]} if row.get("rss_urls") else {})}}
-                if existing: [setattr(existing, key, value) for key, value in values.items() if key != "name"]
-                else: db.add(Source(**values))
-            db.commit()
-        finally: db.close()
+        # One write path for the database: the registry sync (upsert by registry id, never deletes, never re-enables,
+        # keeps worldwide adapters and endpoints). The old name-based upsert corrupted synced sources (#114).
+        from backend.app.db import database
+        from scripts.sync_sources import sync
+        with database.SessionLocal() as db:
+            report = sync(db, Path(args.output))
+        print(f"Seeded: created={report.created} updated={report.updated} unchanged={report.unchanged}")
 
 if __name__ == "__main__": main()
