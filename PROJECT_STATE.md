@@ -147,3 +147,17 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   `collection_jobs.plan_id` and `profile_id` are nullable so worldwide polls need no watchlist plan.
 - Downgrade refuses while plan-less jobs exist (they are evidence lineage). Verified on SQLite and PostgreSQL 14.
 - Job API: plan-less jobs list with `plan_id: null` for admins and are invisible (404 on dispatch/collect) to others.
+
+## Worldwide collector contract (2026-12-17, refs #67 #68)
+
+- `backend/app/collectors/types.py`: `FeedItem`, `SourceSpec.from_source`, `AdapterResult`, and the failures
+  `InvalidFeed`, `RobotsDisallowed`, `RateLimited(retry_after_s)`, `HttpError(status)`.
+- `backend/app/collectors/polite.py`: `polite_fetch` wraps the hardened `http_client.fetch`. It reads robots.txt
+  first (cached per origin for 24 h; a 4xx robots file allows, a 429/5xx raises `RateLimited` and is not cached) and
+  turns 429, or 503 with `Retry-After` (seconds or HTTP-date, default 600 s), into `RateLimited`. No retries and no
+  workarounds: the caller backs off.
+- `rss.collect_feed(spec, checkpoint, *, fetch=polite_fetch)`: conditional GET, 304 → `not_modified`, an HTML or
+  garbage body → `InvalidFeed`. The legacy `rss.collect(feed_url, ...)` dict API is unchanged for existing callers.
+- `collectors.registry.ADAPTERS` (`rss` so far); plan validation accepts these names plus `http`/`api`.
+- The SSRF allowlist matches exact hostnames: a source must list e.g. `feeds.bbci.co.uk`, not `bbci.co.uk`.
+- Tests: `tests/collectors/` (31 offline, real BBC fixture) and `tests/integration/test_rss_contract_live.py`.
