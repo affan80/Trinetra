@@ -104,6 +104,20 @@ Services:
 | raw_data volume | internal | Content-addressed raw evidence storage |
 | celery | internal | Collection job worker |
 | scheduler | internal | Collection schedule process |
+| worldwide-worker | internal | Continuous worldwide news/blog/forum collection (opt-in profile `worldwide`) |
+
+Run continuous worldwide collection (live news map). It needs the GeoNames gazetteer data
+(`backend/app/geo/data/gazetteer.json.gz`, built by `scripts/build_gazetteer.py` from hand-downloaded GeoNames files)
+and refuses to start without it:
+
+~~~bash
+docker compose exec -T backend python -m scripts.sync_sources   # registry -> sources table
+docker compose --profile worldwide up -d worldwide-worker
+~~~
+
+Every 15 s it polls up to 4 due `WORLDWIDE` sources, at most one per host and never sooner than a host's robots.txt
+`Crawl-delay`. It honours robots.txt, HTTP 429 and `Retry-After`, polls every 600 s, and backs off after 5 consecutive
+failures (doubling, at most 6 h; 24 h for a robots block). Each item becomes evidence, a worldwide record and a placement.
 
 Run the opt-in public-source audit after starting the stack:
 

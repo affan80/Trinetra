@@ -67,6 +67,15 @@ class RobotsCache:
         parser = cached[1]
         return True if parser is None else parser.can_fetch(USER_AGENT, url)
 
+    def crawl_delay(self, url: str) -> float | None:
+        """The robots.txt Crawl-delay for our agent at this URL's origin, from the cache only (None if unknown)."""
+        parts = urlsplit(url)
+        cached = self._entries.get(f"{parts.scheme}://{parts.netloc}")
+        if cached is None or cached[1] is None:
+            return None
+        delay = cached[1].crawl_delay(USER_AGENT)
+        return float(delay) if delay is not None else None
+
     def _load(self, origin: str, allowed_domains: list[str], fetch: Callable) -> RobotFileParser | None:
         response = fetch(f"{origin}/robots.txt", allowed_domains, max_bytes=ROBOTS_MAX_BYTES, truncate=True)
         if response.status_code == 429 or response.status_code >= 500:
