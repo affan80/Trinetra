@@ -194,7 +194,7 @@ def test_collection_into_a_corrupted_object_fails_the_job_cleanly(client, engine
     with Session(engine) as db:
         db.execute(main.User.__table__.update().where(main.User.id == owner_id).values(role=main.Role.ADMIN))
         watchlist = Watchlist(name="Mine", created_by=owner_id)
-        source = Source(name="Feed", source_class="NEWS", adapter_name="rss", config={"rss_url": "https://feed.example/rss"})
+        source = Source(name="Feed", source_class="NEWS", adapter_name="rss", allowed_domains=["feed.example"], config={"rss_url": "https://feed.example/rss"})
         db.add_all([watchlist, source]); db.flush()
         profile = MonitoringProfile(watchlist_id=watchlist.id, version=1, status="ACTIVE", payload={})
         db.add(profile); db.flush()

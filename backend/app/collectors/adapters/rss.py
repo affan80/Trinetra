@@ -55,6 +55,23 @@ def _item(entry) -> FeedItem | None:
     )
 
 
+def collect_polite(feed_url: str, allowed_domains: list[str], checkpoint: dict | None = None, *,
+                   fetch: Callable = polite_fetch) -> dict:
+    """`collect`'s dict shape (as `evidence_service.preserve` expects), fetched politely through `collect_feed`:
+    robots.txt, Retry-After and typed failures. A 304 returns `not_modified=True` and no body to preserve."""
+    result = collect_feed(SourceSpec(name=feed_url, adapter="rss", url=feed_url, allowed_domains=list(allowed_domains),
+                                     options={}), checkpoint, fetch=fetch)
+    response = result.fetch
+    entries = [{"entry_id": item.entry_id, "title": item.title, "url": item.url, "published": item.raw.get("published"),
+                "updated": item.raw.get("updated"), "author": item.author, "tags": item.raw.get("tags", []),
+                "summary": item.summary} for item in result.items]
+    return {"requested_url": response.requested_url, "final_url": response.final_url,
+            "status_code": response.status_code, "content_type": response.content_type, "body": response.body,
+            "redirect_chain": response.redirect_chain, "headers": response.headers, "entries": entries,
+            "checkpoint_before": result.checkpoint_before, "checkpoint_after": result.checkpoint_after,
+            "not_modified": result.not_modified}
+
+
 def collect_feed(spec: SourceSpec, checkpoint: dict | None, *, fetch: Callable = polite_fetch) -> AdapterResult:
     before = dict(checkpoint or {})
     headers = {}

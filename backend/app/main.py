@@ -309,7 +309,8 @@ from backend.app.services.job_generator import generate
 from backend.app.services.scheduler_service import schedule
 from backend.app.services.source_health_service import record as record_source_health
 from backend.app.services.adapter_registry import ADAPTERS
-from backend.app.collectors.adapters.rss import collect as collect_rss
+from backend.app.collectors.adapters.rss import collect_polite as collect_rss
+from backend.app.collectors.types import CollectorError, RateLimited, RobotsDisallowed
 from backend.app.services.checkpoint_service import get as get_checkpoint, save as save_checkpoint
 from backend.app.services.evidence_service import evidence_lineage, integrity_status, preserve
 from backend.app.services.object_store import EvidenceIntegrityError, ObjectStore
@@ -480,13 +481,29 @@ def collect_rss_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depen
     ensure_plan_access(_job_plan(job, db), db, user)
     feed_url = job.payload.get("feed_url") or source.config.get("rss_url")
     if not feed_url: raise HTTPException(422, "No trusted RSS URL is configured for this source")
+    if not source.allowed_domains: raise HTTPException(422, "The source has no allowed domains")
+    source_id = source.id
+
+    def failed(status, health_error, http_status, detail, headers=None):
+        job.status = status; db.commit(); record_source_health(db, source_id, False, health_error)
+        raise HTTPException(http_status, detail, headers=headers)
+
     try:
         result = collect_rss(feed_url, source.allowed_domains, get_checkpoint(db, source.id))
+    except RobotsDisallowed:
+        failed("FAILED", "ROBOTS_BLOCKED", 403, "The source's robots.txt disallows this feed")
+    except RateLimited as exc:
+        failed("RETRY", "RATE_LIMITED", 503, "The source is rate limiting; retry later", {"Retry-After": str(exc.retry_after_s)})
+    except (CollectorError, ValueError) as exc:
+        failed("FAILED", f"{exc.__class__.__name__}: {exc}"[:500], 502, str(exc))
+    try:
+        if result.get("not_modified"):
+            save_checkpoint(db, source.id, result["checkpoint_after"]); job.status = "SUCCEEDED"; db.commit()
+            record_source_health(db, source_id, True)
+            return {"job_id": str(job.id), "status": "NOT_MODIFIED", "items_collected": 0}
         saved = preserve(db, job, source, result, object_store=ObjectStore()); save_checkpoint(db, source.id, result["checkpoint_after"])
-        job.status = "SUCCEEDED"; db.commit()
+        job.status = "SUCCEEDED"; db.commit(); record_source_health(db, source_id, True)
         return {"job_id": str(job.id), "status": "SUCCEEDED", "items_collected": len(result["entries"]), **saved}
-    except ValueError as exc:
-        job.status = "FAILED"; db.commit(); raise HTTPException(502, str(exc))
     except EvidenceIntegrityError:
         # A stored object for these bytes is corrupted: never reuse it, fail visibly (operations.md, "Corrupted object").
         db.rollback(); job = db.get(CollectionJob, job_id); job.status = "FAILED"; db.commit()
