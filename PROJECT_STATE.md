@@ -170,3 +170,11 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   `config/README.md` and survive `import_source_registry.py` rebuilds. Feed hosts are added to the exact-host
   allowlist only when they sit on an allowed domain.
 - The committed registry (237 entries) syncs cleanly into an Alembic-migrated database (test).
+
+## Forum adapters (2026-12-17, refs #68)
+
+- `hackernews` (Algolia `search_by_date`), `lemmy` (`/api/v3/post/list`) and `discourse` (`/latest.json`) on the
+  collector contract, sharing `adapters/_json_api.py` (conditional GET, 304, JSON shape errors → `InvalidFeed`).
+  Lemmy skips deleted/removed posts; Discourse skips pinned topics; no creator/poster details are kept.
+- Fixtures are real responses recorded once and trimmed (`tests/fixtures/feeds/`); live checks in
+  `tests/integration/test_forum_adapters_live.py` passed. lemmy.world asks `Crawl-delay: 60` (our default poll is 600 s).
