@@ -1,0 +1,167 @@
+# ISO2<TAB>comma-separated aliases and demonyms (in addition to the GeoNames country name). Hand-maintained for
+# TRINETRA. All-caps aliases of up to 4 letters (US, UK, UAE) match case-sensitively.
+AF	Afghan,Afghans
+AL	Albanian,Albanians
+DZ	Algerian,Algerians
+AO	Angolan,Angolans
+AR	Argentine,Argentinian,Argentinians,Argentines
+AM	Armenian,Armenians
+AU	Australian,Australians
+AT	Austrian,Austrians
+AZ	Azerbaijani,Azerbaijanis,Azeri,Azeris
+BH	Bahraini,Bahrainis
+BD	Bangladeshi,Bangladeshis
+BY	Belarusian,Belarusians
+BE	Belgian,Belgians
+BJ	Beninese
+BT	Bhutanese
+BO	Bolivian,Bolivians
+BA	Bosnian,Bosnians,Bosnia
+BW	Botswanan,Batswana
+BR	Brazilian,Brazilians
+BN	Bruneian
+BG	Bulgarian,Bulgarians
+BF	Burkinabe
+BI	Burundian,Burundians
+KH	Cambodian,Cambodians
+CM	Cameroonian,Cameroonians
+CA	Canadian,Canadians
+CF	Central African Republic,CAR
+TD	Chadian,Chadians
+CL	Chilean,Chileans
+CN	Chinese,PRC
+CO	Colombian,Colombians
+CD	DR Congo,DRC,Democratic Republic of Congo,Democratic Republic of the Congo,Congolese
+CG	Republic of Congo,Congo-Brazzaville
+CR	Costa Rican,Costa Ricans
+CI	Ivory Coast,Ivorian,Ivorians,Cote d'Ivoire
+HR	Croatian,Croatians,Croat,Croats
+CU	Cuban,Cubans
+CY	Cypriot,Cypriots
+CZ	Czech,Czechs,Czech Republic
+DK	Danish,Dane,Danes
+DJ	Djiboutian
+DO	Dominican Republic
+EC	Ecuadorian,Ecuadorians
+EG	Egyptian,Egyptians
+SV	Salvadoran,Salvadorans
+ER	Eritrean,Eritreans
+EE	Estonian,Estonians
+ET	Ethiopian,Ethiopians
+FJ	Fijian,Fijians
+FI	Finnish,Finn,Finns
+FR	French
+GA	Gabonese
+GM	Gambian,Gambians,Gambia
+GE	Georgian,Georgians
+DE	German,Germans
+GH	Ghanaian,Ghanaians
+GR	Greek,Greeks
+GT	Guatemalan,Guatemalans
+GN	Guinean,Guineans
+GY	Guyanese
+HT	Haitian,Haitians
+HN	Honduran,Hondurans
+HU	Hungarian,Hungarians
+IS	Icelandic,Icelander,Icelanders
+IN	Indian,Indians
+ID	Indonesian,Indonesians
+IR	Iranian,Iranians
+IQ	Iraqi,Iraqis
+IE	Irish
+IL	Israeli,Israelis
+IT	Italian,Italians
+JM	Jamaican,Jamaicans
+JP	Japanese
+JO	Jordanian,Jordanians
+KZ	Kazakh,Kazakhs,Kazakhstani
+KE	Kenyan,Kenyans
+KW	Kuwaiti,Kuwaitis
+KG	Kyrgyz
+LA	Laotian,Lao
+LV	Latvian,Latvians
+LB	Lebanese
+LS	Basotho
+LR	Liberian,Liberians
+LY	Libyan,Libyans
+LT	Lithuanian,Lithuanians
+LU	Luxembourgish
+MG	Malagasy
+MW	Malawian,Malawians
+MY	Malaysian,Malaysians
+MV	Maldivian,Maldivians
+ML	Malian,Malians
+MT	Maltese
+MR	Mauritanian,Mauritanians
+MU	Mauritian,Mauritians
+MX	Mexican,Mexicans
+MD	Moldovan,Moldovans
+MN	Mongolian,Mongolians
+ME	Montenegrin,Montenegrins
+MA	Moroccan,Moroccans
+MZ	Mozambican,Mozambicans
+MM	Burmese,Burma
+NA	Namibian,Namibians
+NP	Nepali,Nepalese
+NL	Dutch,Netherlands
+NZ	New Zealander,New Zealanders
+NI	Nicaraguan,Nicaraguans
+NE	Nigerien,Nigeriens
+NG	Nigerian,Nigerians
+KP	North Korean,North Koreans,DPRK
+MK	Macedonian,Macedonians
+NO	Norwegian,Norwegians
+OM	Omani,Omanis
+PK	Pakistani,Pakistanis
+PS	Palestinian,Palestinians,Palestine,West Bank,Gaza Strip
+PA	Panamanian,Panamanians
+PG	Papua New Guinean
+PY	Paraguayan,Paraguayans
+PE	Peruvian,Peruvians
+PH	Filipino,Filipinos,Philippine
+PL	Polish,Pole,Poles
+PT	Portuguese
+QA	Qatari,Qataris
+RO	Romanian,Romanians
+RU	Russian,Russians,Kremlin
+RW	Rwandan,Rwandans
+SA	Saudi,Saudis,Saudi Arabian
+SN	Senegalese
+RS	Serbian,Serbians,Serb,Serbs
+SL	Sierra Leonean
+SG	Singaporean,Singaporeans
+SK	Slovak,Slovaks,Slovakian
+SI	Slovenian,Slovenians,Slovene
+SO	Somali,Somalis
+ZA	South African,South Africans
+KR	South Korean,South Koreans
+SS	South Sudanese
+ES	Spanish,Spaniard,Spaniards
+LK	Sri Lankan,Sri Lankans
+SD	Sudanese
+SR	Surinamese
+SE	Swedish,Swede,Swedes
+CH	Swiss
+SY	Syrian,Syrians
+TW	Taiwanese
+TJ	Tajik,Tajiks
+TZ	Tanzanian,Tanzanians
+TH	Thai,Thais
+TL	Timorese,East Timor
+TG	Togolese
+TT	Trinidadian
+TN	Tunisian,Tunisians
+TR	Turkish,Turks,Turkiye,Türkiye
+TM	Turkmen
+UG	Ugandan,Ugandans
+UA	Ukrainian,Ukrainians
+AE	Emirati,Emiratis,UAE,United Arab Emirates
+GB	British,Briton,Britons,Britain,Great Britain,UK,U.K.,England,Scotland,Scottish,Wales,Welsh
+US	American,Americans,US,U.S.,USA,U.S.A.,United States of America
+UY	Uruguayan,Uruguayans
+UZ	Uzbek,Uzbeks
+VE	Venezuelan,Venezuelans
+VN	Vietnamese,Viet Nam
+YE	Yemeni,Yemenis
+ZM	Zambian,Zambians
+ZW	Zimbabwean,Zimbabweans

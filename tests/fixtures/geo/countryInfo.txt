@@ -1,0 +1,11 @@
+# GeoNames countryInfo (test subset)
+#ISO	ISO3	ISO-Numeric	fips	Country	Capital	Area(in sq km)	Population	Continent	tld	CurrencyCode	CurrencyName	Phone	Postal Code Format	Postal Code Regex	Languages	geonameid	neighbours	EquivalentFipsCode
+IN	IND	356	IN	India		1	1	AS							en	1269750		
+PK	PAK	586	PK	Pakistan		1	1	AS							en	1168579		
+FR	FRA	250	FR	France		1	1	AS							en	3017382		
+IT	ITA	380	IT	Italy		1	1	AS							en	3175395		
+AF	AFG	004	AF	Afghanistan		1	1	AS							en	1149361		
+PL	POL	616	PL	Poland		1	1	AS							en	798544		
+US	USA	840	US	United States		1	1	AS							en	6252001		
+BR	BRA	076	BR	Brazil		1	1	AS							en	3469034		
+HT	HTI	332	HA	Haiti		1	1	AS							en	3723988		
