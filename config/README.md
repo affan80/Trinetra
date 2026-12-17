@@ -16,7 +16,10 @@ the path the crawler reads.
 
 `python -m scripts.sync_sources [--registry PATH]` upserts every entry into the
 `sources` table by its `id` (stored as `registry_id`). It never deletes: an
-entry removed from the YAML is disabled. The whole file is validated first, and
+entry removed from the YAML is disabled. It never re-enables a source that is
+disabled in the database (by an operator or by the worker after a robots block);
+re-enable one on purpose with `--enable <id>`. Renaming an entry onto a name
+another source holds fails before anything is written. The whole file is validated first, and
 one bad entry means nothing is written.
 
 Optional per-entry fields (kept across `import_source_registry.py` rebuilds):
