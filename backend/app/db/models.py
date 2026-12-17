@@ -1,7 +1,7 @@
 import enum
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import JSON, Boolean, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, Enum, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy import event, inspect as sa_inspect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
@@ -265,6 +265,40 @@ class DuplicateClusterMember(Base):
     explanation: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     __table_args__ = (UniqueConstraint("cluster_id", "record_id"),)
+
+
+
+PLACEMENT_METHODS = ("FEED_COORDINATES", "DATELINE", "TITLE", "SUMMARY", "UNPLACED")
+PLACEMENT_PRECISIONS = ("EXACT", "CITY", "COUNTRY")
+
+
+class RecordPlacement(Base):
+    """Where a record sits on the map (live news map spec §7.3). Append-only: a better placement is a new row and
+    the newest one is shown, so earlier placements stay auditable and placer versions can be compared."""
+    __tablename__ = "record_placements"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
+    record_id: Mapped[str] = mapped_column(ForeignKey("canonical_records.record_id"))
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    place_name: Mapped[str | None] = mapped_column(String(200))
+    country_code: Mapped[str | None] = mapped_column(String(2))
+    geonames_id: Mapped[int | None] = mapped_column(Integer)
+    method: Mapped[str] = mapped_column(String(20))
+    precision: Mapped[str | None] = mapped_column(String(10))
+    evidence: Mapped[str] = mapped_column(String(200), default="")
+    placer_version: Mapped[str] = mapped_column(String(40))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    __table_args__ = (
+        Index("ix_record_placements_record_id_created_at", "record_id", "created_at"),
+        CheckConstraint("method IN ('FEED_COORDINATES', 'DATELINE', 'TITLE', 'SUMMARY', 'UNPLACED')",
+                        name="ck_record_placements_method"),
+        CheckConstraint("precision IS NULL OR precision IN ('EXACT', 'CITY', 'COUNTRY')",
+                        name="ck_record_placements_precision"),
+        CheckConstraint("(latitude IS NULL) = (longitude IS NULL)", name="ck_record_placements_point_complete"),
+        CheckConstraint("latitude IS NULL OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)",
+                        name="ck_record_placements_point_range"),
+        CheckConstraint("(method = 'UNPLACED') = (latitude IS NULL)", name="ck_record_placements_unplaced_has_no_point"),
+    )
 
 
 class RecordSimilarity(Base):

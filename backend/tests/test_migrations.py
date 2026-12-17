@@ -265,3 +265,74 @@ def test_0003_downgrade_refuses_while_planless_jobs_exist(database_url):
     with engine.connect() as connection:
         assert connection.execute(text("SELECT count(*) FROM collection_jobs")).scalar() == 1
     engine.dispose()
+
+
+PLACEMENT_COLUMNS = {"id", "record_id", "latitude", "longitude", "place_name", "country_code", "geonames_id", "method",
+                     "precision", "evidence", "placer_version", "created_at"}
+
+
+def _insert_record(connection, engine, record_id="rec-1"):
+    import uuid
+    hex_ = (lambda u: u.hex) if engine.dialect.name == "sqlite" else str
+    connection.execute(text("INSERT INTO canonical_records (id, record_id, evidence_id, record_type, title, plain_text, "
+                            "processing_quality, content_blocks, created_at) VALUES (:id, :rid, 'EV-1', 'text', '', '', "
+                            "'{}', '[]', CURRENT_TIMESTAMP)"), {"id": hex_(uuid.uuid4()), "rid": record_id})
+
+
+def _insert_placement(connection, engine, **values):
+    import uuid
+    hex_ = (lambda u: u.hex) if engine.dialect.name == "sqlite" else str
+    row = {"id": hex_(uuid.uuid4()), "record_id": "rec-1", "latitude": 34.08, "longitude": 74.8, "method": "DATELINE",
+           "precision": "CITY", "evidence": "SRINAGAR, Dec 17", "placer_version": "gazetteer-1", **values}
+    connection.execute(text("INSERT INTO record_placements (id, record_id, latitude, longitude, method, precision, "
+                            "evidence, placer_version, created_at) VALUES (:id, :record_id, :latitude, :longitude, "
+                            ":method, :precision, :evidence, :placer_version, CURRENT_TIMESTAMP)"), row)
+
+
+def test_0004_upgrade_downgrade(database_url):
+    config = _config()
+    command.upgrade(config, "0004_record_placements")
+    assert set(_columns(database_url, "record_placements")) == PLACEMENT_COLUMNS
+    engine = create_engine(database_url)
+    try:
+        indexes = {ix["name"]: ix["column_names"] for ix in inspect(engine).get_indexes("record_placements")}
+    finally:
+        engine.dispose()
+    assert indexes["ix_record_placements_record_id_created_at"] == ["record_id", "created_at"]
+    command.downgrade(config, "0003_worldwide_sources")
+    assert "record_placements" not in _tables(database_url)
+
+
+@pytest.mark.parametrize("values", [
+    {"method": "GUESSED"},
+    {"precision": "STREET"},
+    {"latitude": 91.0},
+    {"longitude": -181.0},
+    {"latitude": None},  # a point is both coordinates or neither
+    {"method": "UNPLACED"},  # UNPLACED carries no point
+])
+def test_0004_rejects_invalid_placements(database_url, values):
+    from sqlalchemy.exc import IntegrityError
+    command.upgrade(_config(), "0004_record_placements")
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            _insert_record(connection, engine)
+            _insert_placement(connection, engine)  # a valid row is accepted
+        with pytest.raises(IntegrityError):
+            with engine.begin() as connection:
+                _insert_placement(connection, engine, **values)
+    finally:
+        engine.dispose()
+
+
+def test_0004_accepts_unplaced_without_point(database_url):
+    command.upgrade(_config(), "0004_record_placements")
+    engine = create_engine(database_url)
+    try:
+        with engine.begin() as connection:
+            _insert_record(connection, engine)
+            _insert_placement(connection, engine, method="UNPLACED", precision=None, latitude=None, longitude=None,
+                              evidence="")
+    finally:
+        engine.dispose()

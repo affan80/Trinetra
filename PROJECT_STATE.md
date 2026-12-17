@@ -203,3 +203,16 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   the centroid of the largest polygon in `shapes_simplified_low` (`countryInfo.txt` has no coordinates).
   `geo/data/demonyms.tsv` holds TRINETRA's own aliases and demonyms.
 - **Pending:** the real `gazetteer.json.gz` + `SOURCE.md` (needs the three GeoNames files) and the NOTICE credit.
+
+## Placer and record placements (2026-12-17, refs #53; plan Task 8)
+
+- `backend/app/geo/placer.py`: pure `place(title, summary, feed_point, gaz) -> Placement`, `PLACER_VERSION =
+  "gazetteer-1"`. Rules in order: feed coordinates (EXACT) → all-caps dateline on summary then title ("SRINAGAR,",
+  "PORT-AU-PRINCE (AP) –", "KABUL -") → first city in title, then summary → first country (name, alias, demonym) in
+  title, then summary, at the country point (precision COUNTRY, method TITLE/SUMMARY) → UNPLACED. Same-name cities:
+  one in a country named in the text wins, else the largest. Evidence = span ± 40 chars, ≤ 200.
+- Gazetteer: `find_countries(text)` returns spans; a hyphenated word that does not match whole is tried part by part
+  ("India-Pakistan", "Israel-Hamas"), while "Port-au-Prince" still matches whole.
+- Table `record_placements` (Alembic `0004_record_placements`): append-only, index `(record_id, created_at)`, CHECKs
+  for method/precision values, complete and in-range points, and UNPLACED ⇔ no point. Tested on SQLite and Postgres 14.
+- **Next:** Task 8b accuracy fixture (needs the real gazetteer and live-collected headlines), Task 9 ingest.
