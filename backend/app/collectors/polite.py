@@ -89,7 +89,9 @@ def _header(response: FetchResult, name: str) -> str | None:
 
 
 def polite_fetch(url: str, allowed_domains: list[str], *, headers: dict | None = None,
-                 fetch: Callable = http_client.fetch, robots: RobotsCache = DEFAULT_ROBOTS) -> FetchResult:
+                 fetch: Callable | None = None, robots: RobotsCache | None = None) -> FetchResult:
+    fetch = fetch or http_client.fetch  # looked up per call, so the hardened client can be swapped in tests
+    robots = robots or DEFAULT_ROBOTS
     current, chain = url, []
     for _ in range(MAX_REDIRECTS + 1):  # redirects are followed here so robots.txt is checked on every hop
         if not robots.allowed(current, allowed_domains, fetch):
