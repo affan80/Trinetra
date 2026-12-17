@@ -1,0 +1,23 @@
+TRINETRA
+Copyright (C) 2026 TRINETRA contributors
+
+This program is free software: you can redistribute it and/or modify it under the terms of the
+GNU Affero General Public License as published by the Free Software Foundation, version 3
+(AGPL-3.0-only). See LICENSE. If you run a modified version of TRINETRA as a network service,
+you must offer its users the corresponding source code (AGPL-3.0 section 13).
+
+## Third-party code
+
+### Orodruin
+- Source: https://github.com/Dev-next-gen/orodruin
+- Commit: a8ae00997c6b5ae762ac91f6f72eaee86880ba64
+- Copyright (C) Léo Camus (NextGen Labs)
+- Licence: AGPL-3.0
+- Used for: live global sources, map layers, actor graph and analyst tools (epic #93).
+
+Every ported file starts with an `SPDX-License-Identifier: AGPL-3.0-only` line and a
+`Ported from orodruin@a8ae009:<upstream path>` line, and is listed below.
+`python scripts/check_ported_headers.py` verifies this.
+
+## Ported files
+<!-- One line per file: - <path in TRINETRA> <- <path in Orodruin> -->

@@ -146,6 +146,25 @@ Every PR that touches the backend, collectors, or frontend must keep these true:
 Found a vulnerability? **Do not open a public issue.** Contact the maintainers privately with the
 steps to reproduce it.
 
+### Licence and ported code
+
+TRINETRA is AGPL-3.0-only (see `LICENSE` and `NOTICE`). Contributions are accepted under the same licence.
+
+When you port a file from [Orodruin](https://github.com/Dev-next-gen/orodruin) (epic #93):
+
+- Copy it from the pinned commit in `NOTICE` (`a8ae009`), not from a later one, unless the PR updates the pin.
+- Start the file with these two comment lines (in the file's comment syntax):
+
+  ```text
+  SPDX-License-Identifier: AGPL-3.0-only
+  Ported from orodruin@a8ae009:<path in Orodruin>
+  ```
+
+- Add a line under `## Ported files` in `NOTICE`: `- <path in TRINETRA> <- <path in Orodruin>`.
+- Run `PYTHONPATH=. python scripts/check_ported_headers.py`. It is also run by `tests/test_licensing.py`.
+- Then bring the file up to this guide: the hardened HTTP client, authenticated endpoints, evidence and provenance,
+  Alembic, and tests first.
+
 ## 7. Repository hygiene
 
 Do **not** commit:

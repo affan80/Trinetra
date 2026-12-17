@@ -470,3 +470,12 @@ PROJECT_STATE.md is the compact source of truth for implementation milestones, s
 ## Contributing
 
 All pull requests target the **`dev`** branch; `main` only receives release and hotfix PRs. Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. It covers the branching model, branch naming, Conventional Commits, the required test and lint checks, the security checklist, and repository hygiene rules. Pull requests use the template in `.github/pull_request_template.md`.
+
+## License
+
+TRINETRA is licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0-only); see [LICENSE](LICENSE).
+You may use, study, modify and self-host it. If you run a modified version as a network service, you must offer its
+users the corresponding source code under the same licence.
+
+TRINETRA includes code ported from [Orodruin](https://github.com/Dev-next-gen/orodruin) (AGPL-3.0, © Léo Camus /
+NextGen Labs). [NOTICE](NOTICE) lists the pinned upstream commit and every ported file.
