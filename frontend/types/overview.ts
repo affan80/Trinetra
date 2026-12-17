@@ -119,6 +119,9 @@ export interface IncidentContext {
   watchlist: { id: string; title: string; objective: string; status: string; priority: string; created_at: string; updated_at: string };
   locations: (WatchlistLocation & { country: string; region: string; city: string })[];
   selected_location_id: string | null;
+  /** Records linked to the watchlist; `records` holds at most `records_limit` of them, newest first. */
+  records_total: number;
+  records_limit: number;
   records: (EvidenceRecord & {
     source_id: string | null;
     published_at: string | null;

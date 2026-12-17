@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
 from sqlalchemy import distinct, exists, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from backend.app.db.seed import DEMO_URI_PREFIX, demo_seed_enabled, seed_user_watchlist
 from backend.app.db.models import (
@@ -26,6 +26,9 @@ from backend.app.db.models import (
     WatchlistLocation,
     WatchlistStatus,
 )
+
+
+INCIDENT_RECORD_LIMIT = 200  # newest first; the response carries records_total so the UI can say what is not shown
 
 
 def _public_url(value: str | None) -> str | None:
@@ -52,9 +55,10 @@ def _demo_record_filter():
     """Hide records whose raw evidence is demo data, unless demo seeding is switched on. Rows are kept, not deleted."""
     if demo_seed_enabled():
         return ()
+    demo_raw = aliased(RawObject)  # its own alias, so it never correlates to a RawObject joined in the outer query
     return (~exists().where(
-        RawObject.evidence_id == CanonicalRecord.evidence_id,
-        RawObject.object_uri.startswith(DEMO_URI_PREFIX),
+        demo_raw.evidence_id == CanonicalRecord.evidence_id,
+        demo_raw.object_uri.startswith(DEMO_URI_PREFIX),
     ),)
 
 
@@ -128,17 +132,17 @@ def build_overview(db: Session, user) -> dict:
     ) or 0
 
     rows = db.execute(
-        select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status)
+        select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status, RawObject.object_uri)
         .outerjoin(Source, Source.id == CanonicalRecord.source_id)
         .outerjoin(RecordQuality, RecordQuality.record_id == CanonicalRecord.record_id)
+        .outerjoin(RawObject, RawObject.evidence_id == CanonicalRecord.evidence_id)  # evidence_id is unique: no fan-out
         .where(*record_filter)
         .order_by(CanonicalRecord.created_at.desc())
         .limit(40)
     ).all()
     records = []
-    for record, source_name, quality_score, quality_status in rows:
-        raw = db.scalar(select(RawObject).where(RawObject.evidence_id == record.evidence_id))
-        demo = bool(raw and raw.object_uri.startswith(DEMO_URI_PREFIX))
+    for record, source_name, quality_score, quality_status, object_uri in rows:
+        demo = bool(object_uri and object_uri.startswith(DEMO_URI_PREFIX))
         records.append({
             "id": record.record_id, "evidence_id": record.evidence_id,
             "title": record.title or record.canonical_url or "Untitled evidence",
@@ -241,20 +245,37 @@ def build_lineage(db: Session, record_id: str, user) -> dict | None:
 
 
 def build_incident(db: Session, watchlist: Watchlist, selected_location_id=None) -> dict:
-    locations = [db.get(Location, link.location_id) for link in watchlist.locations]
+    # A fixed number of queries whatever the record count (#118): joins for the per-record rows, IN batches for the rest.
+    locations = list(db.scalars(
+        select(Location).join(WatchlistLocation, WatchlistLocation.location_id == Location.id)
+        .where(WatchlistLocation.watchlist_id == watchlist.id).order_by(Location.name, Location.id)
+    ))
+    record_conditions = (CanonicalRecord.watchlist_id == watchlist.id, *_demo_record_filter())
+    records_total = _count(db, CanonicalRecord, *record_conditions)
     rows = db.execute(
-        select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status)
+        select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status, RawObject)
         .outerjoin(Source, Source.id == CanonicalRecord.source_id)
         .outerjoin(RecordQuality, RecordQuality.record_id == CanonicalRecord.record_id)
-        .where(CanonicalRecord.watchlist_id == watchlist.id, *_demo_record_filter())
-        .order_by(CanonicalRecord.created_at.desc())
+        .outerjoin(RawObject, RawObject.evidence_id == CanonicalRecord.evidence_id)  # evidence_id is unique: no fan-out
+        .where(*record_conditions)
+        .order_by(CanonicalRecord.created_at.desc(), CanonicalRecord.id)
+        .limit(INCIDENT_RECORD_LIMIT)
     ).all()
+    raw_ids = [raw.id for *_, raw in rows if raw is not None]
+    provenance_by_raw: dict = {}
+    for item in (db.scalars(select(CollectionProvenance).where(CollectionProvenance.raw_object_id.in_(raw_ids))
+                            .order_by(CollectionProvenance.observed_at)) if raw_ids else []):
+        provenance_by_raw.setdefault(item.raw_object_id, item)  # first observation, as the single-row lookup returned
+    clusters_by_record: dict[str, list] = {}
+    record_ids = [record.record_id for record, *_ in rows]
+    for item in (db.scalars(select(DuplicateClusterMember).where(DuplicateClusterMember.record_id.in_(record_ids))
+                            .order_by(DuplicateClusterMember.id)) if record_ids else []):
+        clusters_by_record.setdefault(item.record_id, []).append(item)
     records = []
-    for record, source_name, quality_score, quality_status in rows:
-        raw = db.scalar(select(RawObject).where(RawObject.evidence_id == record.evidence_id))
+    for record, source_name, quality_score, quality_status, raw in rows:
         demo = bool(raw and raw.object_uri.startswith(DEMO_URI_PREFIX))
-        provenance = db.scalar(select(CollectionProvenance).where(CollectionProvenance.raw_object_id == raw.id)) if raw else None
-        clusters = list(db.scalars(select(DuplicateClusterMember).where(DuplicateClusterMember.record_id == record.record_id)))
+        provenance = provenance_by_raw.get(raw.id) if raw else None
+        clusters = clusters_by_record.get(record.record_id, [])
         records.append({
             "id": record.record_id,
             "evidence_id": record.evidence_id,
@@ -312,8 +333,10 @@ def build_incident(db: Session, watchlist: Watchlist, selected_location_id=None)
             "id": str(location.id), "name": location.name, "country": location.country,
             "region": location.region, "city": location.city,
             "latitude": location.latitude, "longitude": location.longitude,
-        } for location in locations if location],
+        } for location in locations],
         "selected_location_id": str(selected_location_id) if selected_location_id else None,
         "records": records,
+        "records_total": records_total,
+        "records_limit": INCIDENT_RECORD_LIMIT,
         "timeline": timeline,
     }
