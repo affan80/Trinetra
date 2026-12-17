@@ -48,6 +48,11 @@ answered with entries (PR #91 baseline).
   a new placement row; the old one stays.
 - Worldwide items leaking watchlist-scoped records: the visibility change applies only to worldwide public items.
 
+- **No demo data by default** *(added 2026-12-17)*. The backend seeds demo sources and records at startup
+  (`seed_database_if_empty` in `main.py` lifespan) and a demo watchlist for every user who has none
+  (`_visible_watchlists` in `services/overview.py`). Both are switched off unless `TRINETRA_DEMO_SEED=true`. Existing
+  demo rows (raw `object_uri` starting `test://`) are excluded from product views, not deleted.
+
 ## 5. Constraints
 
 - **Project rules (CONTRIBUTING):** backend code in `backend/app/`; outbound HTTP only through
@@ -113,8 +118,9 @@ Four source kinds, all entries in `config/source_registry.yaml` with `scope: WOR
   count, error).
 - Conditional requests (ETag / Last-Modified) and per-source checkpoints reuse `checkpoint_service`. A `304` stores
   nothing new. An entry already stored for the same source (same entry id or canonical URL) is skipped.
-- **Dedup** (my call): keep the existing model. The same story from two sources is two canonical records grouped in a
-  `DuplicateCluster` by canonical URL. The map shows **one pin per cluster** (the representative record) and lists the
+- **Dedup** (my call): keep the existing model (`dedup_pipeline.process`). Two records with identical raw bytes or
+  identical normalised text (for example syndicated wire copy) are grouped in a `DuplicateCluster`. *(Amended: the
+  existing pipeline clusters by hash, not by canonical URL.)* The map shows **one pin per cluster** (the representative record) and lists the
   other sources in the popup. Worldwide records are **never clustered with watchlist-scoped records**, so neither
   scope leaks into the other.
 - **Relation to PR #91's stack** (my call): the backend worker takes over feed **polling** for `WORLDWIDE` sources.
@@ -216,10 +222,11 @@ The endpoint is pinned in the `/api/v1` OpenAPI snapshot (#41).
 ### 7.7 Evidence and storage per item
 
 - Each fetch stores one **feed snapshot** raw object, as now, with `adapter_type` set to the real adapter.
-- Each new entry gets **its own raw object**: the entry serialized as canonical JSON (sorted keys, UTF-8). It is linked
-  to the snapshot through a `DerivedArtefact` (`kind = FEED_ENTRY`, parent = the snapshot raw object, issue #45
-  lineage). The entry's canonical record points at the entry raw object, so each record has a distinct `raw_sha256`.
-  Exact-raw dedup therefore no longer marks every item of one fetch as a duplicate.
+- Each new entry is stored as **its own object**: the entry serialized as canonical JSON (sorted keys, UTF-8), saved as
+  a `DerivedArtefact` (`kind = FEED_ENTRY`) of the snapshot raw object (issue #45 lineage). *(Amended 2026-12-17: a
+  derived artefact always hangs off a raw object, so the entry is a derived artefact rather than a second raw object.)*
+  The entry's canonical record carries the artefact's SHA-256, so each record has a distinct hash, and exact-raw dedup
+  no longer marks every item of one fetch as a duplicate.
 - **Retention** (my call): unlimited, as for all evidence; nothing is deleted. Volume stays bounded because:
   - a `304` or an unchanged snapshot hash stores nothing new (the object store is content-addressed);
   - already-seen entries are skipped.
