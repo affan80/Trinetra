@@ -143,3 +143,9 @@ def test_default_chain_refuses_loopback():
     spec = SourceSpec(name="Local", adapter="rss", url="http://127.0.0.1/rss.xml", allowed_domains=[], options={})
     with pytest.raises(ValueError, match="blocked address"):
         rss.collect_feed(spec, None)
+
+
+def test_empty_challenge_response_is_invalid():
+    """A bot challenge (seen live: ReliefWeb answers 202 with an empty body) is reported, never parsed or bypassed."""
+    with pytest.raises(InvalidFeed):
+        rss.collect_feed(SPEC, None, fetch=_fetch(body=b"", status=202, content_type="text/html"))

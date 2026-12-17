@@ -80,6 +80,11 @@ def carry_over(records: list[dict], existing: list[dict], keys=CARRIED_KEYS) -> 
                 row[key] = list(value) if isinstance(value, list) else dict(value) if isinstance(value, dict) else value
     return records
 
+def keep_registry_only(records: list[dict], existing: list[dict]) -> list[dict]:
+    """Keep WORLDWIDE entries that exist only in the YAML (added by hand, with live verification), after the rebuild."""
+    ids = {row["id"] for row in records}
+    return records + [dict(row) for row in existing if row.get("scope") == "WORLDWIDE" and row.get("id") not in ids]
+
 def read_existing(output: Path) -> list[dict]:
     if not output.exists(): return []
     data = yaml.safe_load(output.read_text(encoding="utf-8")) or {}
@@ -91,7 +96,7 @@ def write_manifest(records: list[dict], output: Path) -> None:
 
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument("document", nargs="?", default="docs/source_registry.md"); parser.add_argument("--output", default="config/source_registry.yaml"); parser.add_argument("--seed", action="store_true")
-    args = parser.parse_args(); records, missing, parsed = parse_document(Path(args.document)); records = carry_over(records, read_existing(Path(args.output))); write_manifest(records, Path(args.output))
+    args = parser.parse_args(); records, missing, parsed = parse_document(Path(args.document)); existing = read_existing(Path(args.output)); records = keep_registry_only(carry_over(records, existing), existing); write_manifest(records, Path(args.output))
     print(f"Parsed: {parsed}"); print(f"Unique canonical sources: {len(records)}"); print(f"Duplicates merged: {max(0, parsed - len(records))}"); print(f"Invalid/missing URLs: {missing}")
     if args.seed:
         from backend.app.db.database import SessionLocal

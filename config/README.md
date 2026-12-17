@@ -29,6 +29,10 @@ Optional per-entry fields (kept across `import_source_registry.py` rebuilds):
 | `poll_interval_s` | `600` | seconds between polls, at least 60 |
 | `options` | `{}` | adapter options, merged into the source `config` |
 
+Entries with `scope: WORLDWIDE` that are not in `docs/source_registry.md` are
+kept when the YAML is rebuilt. Add a worldwide source only after
+`python -m scripts.verify_worldwide_sources` shows it delivering items.
+
 Every endpoint must be on `allowed_domains` (subdomains count). Its exact host
 is added to the stored allowlist, because the SSRF guard matches exact hosts.
 

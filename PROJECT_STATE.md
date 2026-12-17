@@ -178,3 +178,17 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   Lemmy skips deleted/removed posts; Discourse skips pinned topics; no creator/poster details are kept.
 - Fixtures are real responses recorded once and trimmed (`tests/fixtures/feeds/`); live checks in
   `tests/integration/test_forum_adapters_live.py` passed. lemmy.world asks `Crawl-delay: 60` (our default poll is 600 s).
+
+## 50+ verified worldwide sources (2026-12-17, refs #67 #68)
+
+- **62** distinct NEWS/BLOG/FORUM worldwide sources delivered items in a live run on 2026-12-17 (minimum 50):
+  46 new `SRC-WW-*` entries (news, blogs, Hacker News, two Lemmy communities, one Discourse forum) plus 17 existing
+  verified feeds switched to `scope: WORLDWIDE` (Naval News is class OTHER: polled, not counted).
+- Flow: `alembic upgrade head` → `python -m scripts.sync_sources` (283 sources) →
+  `python -m scripts.verify_worldwide_sources` (writes git-ignored `artifacts/worldwide_sources_<date>.json`,
+  exits 1 below 50). Opt-in live test: `TRINETRA_LIVE_SOURCES=1 pytest tests/integration/test_worldwide_live.py`.
+- Candidates that refused were dropped, never worked around: robots.txt (Times of Israel, Balkan Insight,
+  lemmy.ml), 403 (War on the Rocks, Atlantic Council), 429 (The Independent), a bot challenge (ReliefWeb),
+  TLS/connection resets (CNN, Long War Journal, Buenos Aires Times) and a 404 (UN News feed URL).
+- `import_source_registry.py` keeps YAML-only `WORLDWIDE` entries across rebuilds from `docs/source_registry.md`.
+- Fix: the RSS adapter raised `AttributeError` on an empty body (feedparser omits `version`); now `InvalidFeed`.

@@ -63,7 +63,7 @@ def collect_feed(spec: SourceSpec, checkpoint: dict | None, *, fetch: Callable =
     if response.status_code == 304:
         return AdapterResult(fetch=response, items=[], checkpoint_before=before, checkpoint_after=dict(before), not_modified=True)
     parsed = feedparser.parse(response.body)
-    if not parsed.version or (parsed.bozo and not parsed.entries):
+    if not parsed.get("version") or (parsed.get("bozo") and not parsed.entries):
         raise InvalidFeed(f"not an RSS/Atom feed ({response.content_type or 'unknown type'})")
     items = [item for item in (_item(entry) for entry in parsed.entries) if item]
     lower = {key.lower(): value for key, value in (response.headers or {}).items()}
