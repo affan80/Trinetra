@@ -433,23 +433,30 @@ def create_collection_plans(data: PlanCreate, db: Session = Depends(get_db), use
     audit(db, "COLLECTION_PLAN_CREATED", user, None, new={"profile_id": str(profile.id), "plans": result})
     return {"profile_id": str(profile.id), "plans": result}
 
+def _visible_plan_ids(user):
+    """Plans a non-admin may see: those of their own non-archived watchlists (the rule ensure_plan_access applies)."""
+    return (select(CollectionPlan.id)
+            .join(MonitoringProfile, MonitoringProfile.id == CollectionPlan.profile_id)
+            .join(Watchlist, Watchlist.id == MonitoringProfile.watchlist_id)
+            .where(Watchlist.created_by == user.id, Watchlist.status != WatchlistStatus.ARCHIVED))
+
 @app.get(settings.api_v1_prefix + "/collection-plans")
 def list_collection_plans(db: Session = Depends(get_db), user=Depends(current_user)):
-    plans = db.scalars(select(CollectionPlan).limit(100)).all()
-    return [{"id": str(p.id), "profile_id": str(p.profile_id), "source_id": str(p.source_id), "status": p.status, "policy": p.policy} for p in plans if user.role == Role.ADMIN or not _plan_hidden(p, db, user)]
+    query = select(CollectionPlan).order_by(CollectionPlan.created_at.desc())
+    if user.role != Role.ADMIN: query = query.where(CollectionPlan.id.in_(_visible_plan_ids(user)))  # before LIMIT
+    plans = db.scalars(query.limit(100)).all()
+    return [{"id": str(p.id), "profile_id": str(p.profile_id), "source_id": str(p.source_id), "status": p.status, "policy": p.policy} for p in plans]
 
 @app.get(settings.api_v1_prefix + "/collection-jobs")
 def list_collection_jobs(db: Session = Depends(get_db), user=Depends(current_user)):
-    jobs = db.scalars(select(CollectionJob).order_by(CollectionJob.created_at.desc()).limit(100)).all()
-    return [{"id": str(j.id), "plan_id": str(j.plan_id) if j.plan_id else None, "source_id": str(j.source_id), "query": j.query, "language": j.language, "fingerprint": j.fingerprint, "status": j.status, "attempts": j.attempts} for j in jobs if user.role == Role.ADMIN or not _plan_hidden(_job_plan(j, db), db, user)]
+    query = select(CollectionJob).order_by(CollectionJob.created_at.desc())
+    if user.role != Role.ADMIN: query = query.where(CollectionJob.plan_id.in_(_visible_plan_ids(user)))  # before LIMIT
+    jobs = db.scalars(query.limit(100)).all()
+    return [{"id": str(j.id), "plan_id": str(j.plan_id) if j.plan_id else None, "source_id": str(j.source_id), "query": j.query, "language": j.language, "fingerprint": j.fingerprint, "status": j.status, "attempts": j.attempts} for j in jobs]
 
 def _job_plan(job, db):
     """The job's plan, or None for a plan-less worldwide poll (which ensure_plan_access then treats as not found)."""
     return db.get(CollectionPlan, job.plan_id) if job.plan_id else None
-
-def _plan_hidden(plan, db, user):
-    try: ensure_plan_access(plan, db, user); return False
-    except HTTPException: return True
 
 @app.post(settings.api_v1_prefix + "/collection-jobs/{job_id}/dispatch")
 def dispatch_job(job_id: uuid.UUID, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
