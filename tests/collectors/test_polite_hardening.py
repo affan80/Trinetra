@@ -113,7 +113,7 @@ class _Handler(BaseHTTPRequestHandler):
 def local_server(monkeypatch):
     server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setattr(http_client, "resolve_public", lambda url, domains=None: "127.0.0.1")
+    monkeypatch.setattr(http_client, "vet", lambda url, domains=None: "127.0.0.1")  # pins the connection to the local server
     yield f"http://127.0.0.1:{server.server_address[1]}"
     server.shutdown()
 
