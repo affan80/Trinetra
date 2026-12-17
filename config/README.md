@@ -12,4 +12,24 @@ config/
 `discovery_queries` are kept across rebuilds. `SOURCE_REGISTRY_PATH` overrides
 the path the crawler reads.
 
+### Syncing sources into the database
+
+`python -m scripts.sync_sources [--registry PATH]` upserts every entry into the
+`sources` table by its `id` (stored as `registry_id`). It never deletes: an
+entry removed from the YAML is disabled. The whole file is validated first, and
+one bad entry means nothing is written.
+
+Optional per-entry fields (kept across `import_source_registry.py` rebuilds):
+
+| Field | Default | Meaning |
+|---|---|---|
+| `scope` | `WATCHLIST` | `WORLDWIDE` sources are polled continuously and shown to every signed-in user |
+| `adapter` | `preferred_adapter`, lower case | a key of `backend/app/collectors/registry.py` `ADAPTERS`; `WATCHLIST` sources may also use `web`, `http`, `api` |
+| `url` | first of `rss_urls` | the adapter endpoint (API adapters) |
+| `poll_interval_s` | `600` | seconds between polls, at least 60 |
+| `options` | `{}` | adapter options, merged into the source `config` |
+
+Every endpoint must be on `allowed_domains` (subdomains count). Its exact host
+is added to the stored allowlist, because the SSRF guard matches exact hosts.
+
 Package code should read these files through explicit paths or environment variables, not by assuming config lives inside `services/`.
