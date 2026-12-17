@@ -1,3 +1,5 @@
+import hashlib
+
 from sqlalchemy import select
 from backend.app.db.models import AuditLog, CanonicalRecord, DuplicateCluster, DuplicateClusterMember, DuplicateType, RecordFingerprint, RecordQuality, RecordSimilarity
 from backend.app.dedup.clusters.cluster_service import DECISION_VERSION, assign, find_cluster
@@ -39,16 +41,24 @@ def _upsert_fingerprint(db, value):
     else: row = RecordFingerprint(record_id=value.record_id, **values); db.add(row)
     db.flush(); return row
 
+EMPTY_TEXT_HASH = hashlib.sha256(b"").hexdigest()
+
+def _same_scope(record):
+    """Candidates come from the record's own scope only: the same watchlist, or both worldwide (no watchlist).
+    A worldwide item must never join, or reveal, a private watchlist's cluster."""
+    return CanonicalRecord.watchlist_id.is_(None) if record.watchlist_id is None else CanonicalRecord.watchlist_id == record.watchlist_id
+
 def _exact_candidate(db, record, fingerprint):
     if fingerprint.raw_sha256:
-        raw = select(CanonicalRecord).join(RecordFingerprint, RecordFingerprint.record_id == CanonicalRecord.record_id).where(CanonicalRecord.record_id != record.record_id, RecordFingerprint.raw_sha256 == fingerprint.raw_sha256).order_by(CanonicalRecord.created_at)
+        raw = select(CanonicalRecord).join(RecordFingerprint, RecordFingerprint.record_id == CanonicalRecord.record_id).where(CanonicalRecord.record_id != record.record_id, _same_scope(record), RecordFingerprint.raw_sha256 == fingerprint.raw_sha256).order_by(CanonicalRecord.created_at)
         if candidate := db.scalar(raw): return candidate
-    text = select(CanonicalRecord).join(RecordFingerprint, RecordFingerprint.record_id == CanonicalRecord.record_id).where(CanonicalRecord.record_id != record.record_id, RecordFingerprint.normalized_text_hash == fingerprint.normalized_text_hash).order_by(CanonicalRecord.created_at)
+    if fingerprint.normalized_text_hash == EMPTY_TEXT_HASH: return None  # no text is no evidence of sameness
+    text = select(CanonicalRecord).join(RecordFingerprint, RecordFingerprint.record_id == CanonicalRecord.record_id).where(CanonicalRecord.record_id != record.record_id, _same_scope(record), RecordFingerprint.normalized_text_hash == fingerprint.normalized_text_hash).order_by(CanonicalRecord.created_at)
     return db.scalar(text)
 
 def _same_url_changed_content(db, record):
     if not record.canonical_url: return None
-    return db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id != record.record_id, CanonicalRecord.canonical_url == record.canonical_url, CanonicalRecord.sha256 != record.sha256).order_by(CanonicalRecord.created_at))
+    return db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id != record.record_id, _same_scope(record), CanonicalRecord.canonical_url == record.canonical_url, CanonicalRecord.sha256 != record.sha256).order_by(CanonicalRecord.created_at))
 
 def _similarity(db, a, b, decision, signals, score):
     low, high = sorted((a, b)); exists = db.scalar(select(RecordSimilarity).where(RecordSimilarity.record_a_id == low, RecordSimilarity.record_b_id == high, RecordSimilarity.decision_version == DECISION_VERSION))

@@ -13,11 +13,13 @@ from backend.app.security.http_client import sha256
 logger = logging.getLogger(__name__)
 
 
-def preserve(db, job, source, result, *, object_store, collector_version="layer3-v0.1"):
+def preserve(db, job, source, result, *, object_store, collector_version="layer3-v0.1", adapter_type: str = "RSS"):
+    """Store fetched bytes as a raw object with provenance. ``adapter_type`` names the adapter that fetched them
+    (RSS, HACKERNEWS, LEMMY, ...). A worldwide job has no profile, so its evidence belongs to no watchlist."""
     value = result if isinstance(result, dict) else result.__dict__
     digest = sha256(value["body"])
     uri = object_store.put(value["body"], digest)
-    profile = db.get(MonitoringProfile, job.profile_id)
+    profile = db.get(MonitoringProfile, job.profile_id) if job.profile_id is not None else None
 
     evidence = RawObject(
         evidence_id="EV-" + uuid.uuid4().hex[:12].upper(),
@@ -27,7 +29,7 @@ def preserve(db, job, source, result, *, object_store, collector_version="layer3
         profile_version=profile.version if profile else None,
         source_url=value["requested_url"],
         final_url=value["final_url"],
-        adapter_type="RSS",
+        adapter_type=adapter_type,
         object_uri=uri,
         sha256=digest,
         content_type=value["content_type"],
@@ -46,12 +48,12 @@ def preserve(db, job, source, result, *, object_store, collector_version="layer3
         source_id=source.id,
         collector_id="trinetra-layer3",
         collector_version=collector_version,
-        adapter_type="RSS",
+        adapter_type=adapter_type,
         requested_url=value["requested_url"],
         final_url=value["final_url"],
         redirect_chain=value["redirect_chain"],
         http_headers_sanitized=value["headers"],
-        collection_method="rss",
+        collection_method=adapter_type.lower(),
         checkpoint_before=value["checkpoint_before"],
         checkpoint_after=value["checkpoint_after"],
     )
