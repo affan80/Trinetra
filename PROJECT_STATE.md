@@ -192,3 +192,14 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   TLS/connection resets (CNN, Long War Journal, Buenos Aires Times) and a 404 (UN News feed URL).
 - `import_source_registry.py` keeps YAML-only `WORLDWIDE` entries across rebuilds from `docs/source_registry.md`.
 - Fix: the RSS adapter raised `AttributeError` on an empty body (feedparser omits `version`); now `InvalidFeed`.
+
+## Gazetteer code (2026-12-17, refs #53)
+
+- `backend/app/geo/gazetteer.py`: `Place`, `Gazetteer.lookup/find_all/countries_in/country`, `load_gazetteer()`.
+  Whole words, longest first, proper nouns only (a match must start with a capital), stoplist
+  (`geo/data/stoplist.txt`) for cities, case-sensitive short all-caps aliases (US, UK, U.S.), possessive 's ignored.
+- `scripts/build_gazetteer.py` builds `geo/data/gazetteer.json.gz` from **hand-downloaded** GeoNames files
+  (download.geonames.org robots.txt disallows automated clients, so the script never downloads). Country points are
+  the centroid of the largest polygon in `shapes_simplified_low` (`countryInfo.txt` has no coordinates).
+  `geo/data/demonyms.tsv` holds TRINETRA's own aliases and demonyms.
+- **Pending:** the real `gazetteer.json.gz` + `SOURCE.md` (needs the three GeoNames files) and the NOTICE credit.

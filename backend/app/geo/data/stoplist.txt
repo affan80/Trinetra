@@ -1,0 +1,19 @@
+# Place names that are also common English words. Never matched as cities (country matching is unaffected).
+# One name per line, case-insensitive. Tuned against tests/fixtures/placement (live news map Task 8b).
+Nice
+Mobile
+Reading
+Split
+Bath
+Male
+Opportunity
+Independence
+Liberty
+Union
+Commerce
+Normal
+Enterprise
+Marina
+Florida
+Of
+Police
