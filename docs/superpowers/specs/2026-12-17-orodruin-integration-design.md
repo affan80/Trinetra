@@ -1,7 +1,7 @@
 # Integrating Orodruin into TRINETRA — issue redesign
 
 - **Date:** 2026-12-17
-- **Status:** Draft for product-owner approval
+- **Status:** Approved 2026-12-17. Raised as epic #93 with children #94–#103 (O1 = #94 … O10 = #103, in table order).
 - **Upstream:** [Dev-next-gen/orodruin](https://github.com/Dev-next-gen/orodruin) at commit
   `a8ae00997c6b5ae762ac91f6f72eaee86880ba64`, AGPL-3.0, © Léo Camus (NextGen Labs).
 
@@ -66,7 +66,7 @@ Parent of O1–O10. Links #15, #17, #19, #20, #14. Upstream commit pinned above.
 
 ## 6. Updates to existing issues
 
-Each listed issue gets a "Reuses Orodruin" section naming the child issue(s) and files above:
+Each listed issue (16 in total) gets a "Reuses Orodruin" section naming the child issue(s) and files above:
 
 #15, #67, #68 (O2, O3, O6) · #19, #53 (O2, O3, O4, O10) · #14, #44 (O9) · #17, #48 (O2, O5) · #49 (O5) · #50, #52 (O7) ·
 #20, #54, #55 (O8) · #9 (O1).
