@@ -229,3 +229,15 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   otherwise all share the empty-text fingerprint. `published_at` more than 1 h in the future is clamped to `now`.
 - Dedup: candidates only from the same scope (same watchlist, or both worldwide), and empty text never matches.
 - `preserve` takes `adapter_type` (default `RSS`) and tolerates plan-less jobs (no profile lookup).
+
+## Worldwide worker (2026-12-17, refs #67 #69; plan Task 10)
+
+- `backend/app/workers/worldwide.py`: `poll_due(db, *, now, fetch, object_store, gazetteer, max_polls=4, hosts, robots,
+  stop) -> [PollOutcome]`, `next_delay(source, status, retry_after_s)`, `HostGate`, `run_forever`, `main`.
+- Due = enabled, `WORLDWIDE`, contract adapter, `next_poll_at` unset or past. One poll per host per tick, and per host
+  no sooner than its robots.txt `Crawl-delay` (`RobotsCache.crawl_delay`). Each poll is a plan-less job; health,
+  `consecutive_failures`, checkpoint and `next_poll_at` are always updated; an unexpected error in one source is
+  recorded as FAILED and never stops the others.
+- Delays: OK/NOT_MODIFIED → interval; FAILED → interval, then from the 5th failure `interval·2^(n−4)` ≤ 21,600 s;
+  RATE_LIMITED → max(Retry-After, interval); ROBOTS_BLOCKED → 86,400 s.
+- Compose: `worldwide-worker` behind profile `worldwide`; exits 2 with a clear message until the gazetteer is built.

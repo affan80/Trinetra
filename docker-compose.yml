@@ -54,6 +54,21 @@ services:
       DATABASE_URL: postgresql+psycopg://trinetra:trinetra@postgres:5432/trinetra
     depends_on:
       postgres: {condition: service_healthy}
+  worldwide-worker:
+    # Continuous worldwide collection (live news map). Opt-in: it needs the GeoNames gazetteer data built first
+    # (backend/app/geo/data/gazetteer.json.gz) and refuses to start without it. Enable with --profile worldwide.
+    profiles: ["worldwide"]
+    image: trinetra-backend
+    command: ["python", "-m", "backend.app.workers.worldwide"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://trinetra:trinetra@postgres:5432/trinetra
+      RAW_OBJECT_ROOT: /var/lib/trinetra/raw
+    volumes: ["raw_data:/var/lib/trinetra/raw"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    depends_on:
+      postgres: {condition: service_healthy}
+      backend: {condition: service_started}
   collector:
     profiles: ["collection"]
     image: trinetra-backend
