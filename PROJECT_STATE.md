@@ -216,3 +216,16 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
 - Table `record_placements` (Alembic `0004_record_placements`): append-only, index `(record_id, created_at)`, CHECKs
   for method/precision values, complete and in-range points, and UNPLACED ⇔ no point. Tested on SQLite and Postgres 14.
 - **Next:** Task 8b accuracy fixture (needs the real gazetteer and live-collected headlines), Task 9 ingest.
+
+## Feed ingest (2026-12-17, refs #67 #69 #53; plan Task 9)
+
+- `backend/app/services/feed_ingest.py`: `ingest(db, job, source, result, *, object_store, gazetteer, now) ->
+  IngestSummary`. One raw object per poll (`preserve(..., adapter_type=<ADAPTER>)`), one `FEED_ENTRY` derived
+  artefact per item (`canonical_json(item.raw)`), one worldwide `CanonicalRecord` (`record_type="feed_item"`,
+  `watchlist_id` NULL), dedup, and a `RecordPlacement`.
+- Idempotent per source: `record_id = "FEED-" + sha256(source_id, entry_id)[:40]`, so a re-delivered entry (even with
+  an edited title) or an entry whose URL is already stored for the source is skipped.
+- `plain_text` = clean title + clean summary (HTML stripped, entities decoded): title-only forum items would
+  otherwise all share the empty-text fingerprint. `published_at` more than 1 h in the future is clamped to `now`.
+- Dedup: candidates only from the same scope (same watchlist, or both worldwide), and empty text never matches.
+- `preserve` takes `adapter_type` (default `RSS`) and tolerates plan-less jobs (no profile lookup).
