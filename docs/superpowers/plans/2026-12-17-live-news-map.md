@@ -16,6 +16,8 @@ pytest; Next.js 16 pages router, Leaflet, `node --test`.
 
 **Spec:** `docs/superpowers/specs/2026-12-17-live-news-map-design.md`
 
+> **Note (2026-12-17):** Orodruin integration (#93) changes two tasks. Task 6 (GDACS/USGS adapters) is delivered by #96 instead, and GDELT event points from #95 join the map as `FEED_COORDINATES`. Do not build Task 6 separately.
+
 ## Global Constraints
 
 - Every PR targets `dev`, squash-merged, Conventional Commit title; `Refs #67 #68 #69 #53` (not `Closes`) unless a PR fully meets an issue.
