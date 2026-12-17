@@ -1,0 +1,99 @@
+{
+ "hits": [
+  {
+   "_tags": [
+    "story",
+    "author_zdw",
+    "story_50931450"
+   ],
+   "author": "zdw",
+   "created_at": "2026-12-17T06:03:55Z",
+   "created_at_i": 1797487435,
+   "num_comments": 0,
+   "objectID": "50931450",
+   "points": 1,
+   "story_id": 50931450,
+   "title": "The Interactive Guide to Unicycling",
+   "updated_at": "2026-12-17T06:06:13Z",
+   "url": "https://vale.rocks/posts/unicycle-guide"
+  },
+  {
+   "_tags": [
+    "story",
+    "author_zenincognito",
+    "story_50931414"
+   ],
+   "author": "zenincognito",
+   "created_at": "2026-12-17T06:00:14Z",
+   "created_at_i": 1797487214,
+   "num_comments": 0,
+   "objectID": "50931414",
+   "points": 2,
+   "story_id": 50931414,
+   "title": "The Truth Is Paywalled but the Lies Are Free (2020)",
+   "updated_at": "2026-12-17T06:03:43Z",
+   "url": "https://www.currentaffairs.org/news/2020/08/the-truth-is-paywalled-but-the-lies-are-free"
+  },
+  {
+   "_tags": [
+    "story",
+    "author_austinallegro",
+    "story_50931409"
+   ],
+   "author": "austinallegro",
+   "created_at": "2026-12-17T05:59:38Z",
+   "created_at_i": 1797487178,
+   "num_comments": 0,
+   "objectID": "50931409",
+   "points": 1,
+   "story_id": 50931409,
+   "title": "Ireland 'extremely exposed' to risks of AI bubble – ESRI",
+   "updated_at": "2026-12-17T06:03:28Z",
+   "url": "https://www.rte.ie/news/business/2026/1217/1603158-esri-economy-ai-bubble/"
+  },
+  {
+   "_tags": [
+    "story",
+    "author_spreadr",
+    "story_50931389",
+    "show_hn"
+   ],
+   "author": "spreadr",
+   "children": [
+    50931391
+   ],
+   "created_at": "2026-12-17T05:57:23Z",
+   "created_at_i": 1797487043,
+   "num_comments": 0,
+   "objectID": "50931389",
+   "points": 2,
+   "story_id": 50931389,
+   "title": "Show HN: Deployz – Deploy your SaaS in your customers' AWS accounts",
+   "updated_at": "2026-12-17T06:05:13Z",
+   "url": "https://deployz.dev/"
+  },
+  {
+   "_tags": [
+    "story",
+    "author_johnnyApplePRNG",
+    "story_50931162",
+    "ask_hn"
+   ],
+   "author": "johnnyApplePRNG",
+   "children": [
+    50931172
+   ],
+   "created_at": "2026-12-17T05:30:25Z",
+   "created_at_i": 1797485425,
+   "num_comments": 1,
+   "objectID": "50931162",
+   "points": 2,
+   "story_id": 50931162,
+   "story_text": "I used to be doubtful about my programming skills.<p>Not anymore.<p>The rash of embarrassingly bad CVEs coming out lately is giving me delusions of programming grandeur.<p>I&#x27;ve never written code half as bad as almost the entire world, apparently.<p>And I am by no means an expert in any field.",
+   "title": "Tell HN: Watching all of the zero days hit gives me confidence",
+   "updated_at": "2026-12-17T05:32:13Z"
+  }
+ ],
+ "hitsPerPage": 50,
+ "page": 0
+}
