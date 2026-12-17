@@ -1,13 +1,12 @@
 """Read-only analyst overview assembled from the existing evidence tables."""
 
-import os
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
-from sqlalchemy import distinct, func, select
+from sqlalchemy import distinct, exists, func, select
 from sqlalchemy.orm import Session
 
-from backend.app.db.seed import seed_user_watchlist
+from backend.app.db.seed import DEMO_URI_PREFIX, demo_seed_enabled, seed_user_watchlist
 from backend.app.db.models import (
     AuditLog,
     CanonicalRecord,
@@ -41,7 +40,7 @@ def _count(db: Session, model, *conditions) -> int:
 
 
 def _visible_watchlists(db: Session, user) -> list[Watchlist]:
-    if os.getenv("TRINETRA_AUTO_SEED", "true").lower() == "true":
+    if demo_seed_enabled():
         seed_user_watchlist(db, user)
     query = select(Watchlist).where(Watchlist.status != WatchlistStatus.ARCHIVED).order_by(Watchlist.updated_at.desc())
     if user.role.value != "ADMIN":
@@ -49,16 +48,32 @@ def _visible_watchlists(db: Session, user) -> list[Watchlist]:
     return list(db.scalars(query))
 
 
+def _demo_record_filter():
+    """Hide records whose raw evidence is demo data, unless demo seeding is switched on. Rows are kept, not deleted."""
+    if demo_seed_enabled():
+        return ()
+    return (~exists().where(
+        RawObject.evidence_id == CanonicalRecord.evidence_id,
+        RawObject.object_uri.startswith(DEMO_URI_PREFIX),
+    ),)
+
+
+def _demo_raw_filter():
+    if demo_seed_enabled():
+        return ()
+    return (~RawObject.object_uri.startswith(DEMO_URI_PREFIX),)
+
+
 def _record_filter(user):
     if user.role.value == "ADMIN":
-        return ()
-    return (CanonicalRecord.watchlist_id.in_(_owned_watchlist_ids(user)),)
+        return _demo_record_filter()
+    return (CanonicalRecord.watchlist_id.in_(_owned_watchlist_ids(user)), *_demo_record_filter())
 
 
 def _raw_filter(user):
     if user.role.value == "ADMIN":
-        return ()
-    return (RawObject.watchlist_id.in_(_owned_watchlist_ids(user)),)
+        return _demo_raw_filter()
+    return (RawObject.watchlist_id.in_(_owned_watchlist_ids(user)), *_demo_raw_filter())
 
 
 def _job_filter(user):
@@ -97,7 +112,7 @@ def build_overview(db: Session, user) -> dict:
             func.count(CanonicalRecord.id),
             func.count(distinct(CanonicalRecord.source_id)),
         )
-        .where(CanonicalRecord.watchlist_id.in_([w.id for w in watchlists]))
+        .where(CanonicalRecord.watchlist_id.in_([w.id for w in watchlists]), *_demo_record_filter())
         .group_by(CanonicalRecord.watchlist_id)
     ).all()} if watchlists else {}
 
@@ -123,7 +138,7 @@ def build_overview(db: Session, user) -> dict:
     records = []
     for record, source_name, quality_score, quality_status in rows:
         raw = db.scalar(select(RawObject).where(RawObject.evidence_id == record.evidence_id))
-        demo = bool(raw and raw.object_uri.startswith("test://"))
+        demo = bool(raw and raw.object_uri.startswith(DEMO_URI_PREFIX))
         records.append({
             "id": record.record_id, "evidence_id": record.evidence_id,
             "title": record.title or record.canonical_url or "Untitled evidence",
@@ -231,13 +246,13 @@ def build_incident(db: Session, watchlist: Watchlist, selected_location_id=None)
         select(CanonicalRecord, Source.name, RecordQuality.quality_score, RecordQuality.status)
         .outerjoin(Source, Source.id == CanonicalRecord.source_id)
         .outerjoin(RecordQuality, RecordQuality.record_id == CanonicalRecord.record_id)
-        .where(CanonicalRecord.watchlist_id == watchlist.id)
+        .where(CanonicalRecord.watchlist_id == watchlist.id, *_demo_record_filter())
         .order_by(CanonicalRecord.created_at.desc())
     ).all()
     records = []
     for record, source_name, quality_score, quality_status in rows:
         raw = db.scalar(select(RawObject).where(RawObject.evidence_id == record.evidence_id))
-        demo = bool(raw and raw.object_uri.startswith("test://"))
+        demo = bool(raw and raw.object_uri.startswith(DEMO_URI_PREFIX))
         provenance = db.scalar(select(CollectionProvenance).where(CollectionProvenance.raw_object_id == raw.id)) if raw else None
         clusters = list(db.scalars(select(DuplicateClusterMember).where(DuplicateClusterMember.record_id == record.record_id)))
         records.append({

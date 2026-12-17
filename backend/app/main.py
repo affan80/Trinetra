@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 from backend.app.core.config import settings
 from backend.app.core.security import bearer, create_access_token, decode_access_token, hash_password, verify_password
 from backend.app.db.database import Base, SessionLocal, engine, get_db
-from backend.app.db.seed import seed_database_if_empty
+from backend.app.db.seed import demo_seed_enabled, seed_database_if_empty
 from backend.app.db.models import *
 from backend.app.schemas import LoginIn, RegisterIn, WatchlistIn, WatchlistPatch
 from backend.app.services.monitoring_profile_builder import build
@@ -23,7 +23,7 @@ from backend.app.services.requirement_parser import parse_watchlist
 async def lifespan(_app: FastAPI):
     if settings.auto_create_schema:
         Base.metadata.create_all(engine)
-    if os.getenv("TESTING", "false").lower() != "true":
+    if demo_seed_enabled() and os.getenv("TESTING", "false").lower() != "true":
         with SessionLocal() as db:
             seed_database_if_empty(db)
     yield

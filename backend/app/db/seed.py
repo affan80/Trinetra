@@ -1,5 +1,6 @@
-"""Database seeder to populate initial demo intelligence data for Trinetra V1."""
+"""Demo data seeder. Off unless TRINETRA_DEMO_SEED=true: product paths never write synthetic evidence by default."""
 
+import os
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import select
@@ -11,6 +12,13 @@ from backend.app.db.models import (
     CanonicalRecord, RecordQuality, QualityStatus, DuplicateCluster,
     DuplicateClusterMember, DuplicateType, ClusterStatus, SourceHealth, CollectorWorker
 )
+
+DEMO_URI_PREFIX = "test://"
+
+
+def demo_seed_enabled() -> bool:
+    return os.getenv("TRINETRA_DEMO_SEED", "false").strip().lower() == "true"
+
 
 def seed_database_if_empty(db: Session):
     existing_source = db.scalar(select(Source))
@@ -69,7 +77,7 @@ def seed_database_if_empty(db: Session):
                 evidence_id=f"raw-{uuid.uuid4().hex[:8]}", job_id=job.id, source_id=source.id, watchlist_id=w.id,
                 source_url="https://www.aljazeera.com/news/infrastructure-monitoring",
                 final_url="https://www.aljazeera.com/news/infrastructure-monitoring",
-                adapter_type="rss", object_uri=f"test://{uuid.uuid4().hex[:8]}", sha256=uuid.uuid4().hex * 2,
+                adapter_type="rss", object_uri=f"{DEMO_URI_PREFIX}{uuid.uuid4().hex[:8]}", sha256=uuid.uuid4().hex * 2,
                 content_type="text/html", content_length=1542, http_status=200, collector_version="v1"
             )
             db.add(raw)
@@ -140,7 +148,7 @@ def seed_user_watchlist(db: Session, user):
             evidence_id=f"raw-{uuid.uuid4().hex[:8]}", job_id=job.id, source_id=source.id, watchlist_id=watchlist.id,
             source_url="https://www.aljazeera.com/news/infrastructure-monitoring",
             final_url="https://www.aljazeera.com/news/infrastructure-monitoring",
-            adapter_type="rss", object_uri=f"test://{uuid.uuid4().hex[:8]}", sha256=uuid.uuid4().hex * 2,
+            adapter_type="rss", object_uri=f"{DEMO_URI_PREFIX}{uuid.uuid4().hex[:8]}", sha256=uuid.uuid4().hex * 2,
             content_type="text/html", content_length=1542, http_status=200, collector_version="v1"
         )
         db.add(raw)

@@ -21,7 +21,7 @@ from scripts import audit_source_registry
 
 
 def test_overview_is_live_and_private(tmp_path, monkeypatch):
-    monkeypatch.setenv("TRINETRA_AUTO_SEED", "false")
+    monkeypatch.delenv("TRINETRA_DEMO_SEED", raising=False)
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(engine)
 
