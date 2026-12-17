@@ -5,6 +5,10 @@
 
 - Upserts by `registry_id` (the YAML `id`). A database source with the same name and no registry id is adopted.
 - Never deletes. A source whose id has left the YAML is disabled.
+- Never re-enables: a source disabled in the database (by an operator, or by the worker after a robots block or
+  repeated refusals) stays disabled even if the YAML says `enabled: true`. Re-enable on purpose with `--enable ID`.
+- Name conflicts (an entry renamed onto a name another row holds) fail before anything is written; swaps within the
+  YAML are fine.
 - Validates the whole file first; one bad entry means nothing is written. Errors name the entry id.
 
 Registry fields read here, all optional except `id` and `name`:
@@ -45,6 +49,7 @@ class SyncReport:
     created: int
     updated: int
     unchanged: int
+    kept_disabled: int = 0  # sources the YAML would enable but that stay disabled (also counted above)
 
 
 def _values(entry: dict) -> dict:
@@ -108,26 +113,51 @@ def _load(registry_path: Path) -> dict[str, dict]:
     return planned
 
 
-def sync(db: Session, registry_path: Path) -> SyncReport:
-    planned = _load(registry_path)  # validate everything before touching the database
-    created = updated = unchanged = 0
-    by_registry = {s.registry_id: s for s in db.scalars(select(Source).where(Source.registry_id.is_not(None)))}
+def sync(db: Session, registry_path: Path, *, enable: set[str] | frozenset[str] = frozenset()) -> SyncReport:
+    planned = _load(registry_path)  # validate the file before touching the database
+    sources = list(db.scalars(select(Source)))
+    by_registry = {s.registry_id: s for s in sources if s.registry_id}
+    by_name = {s.name: s for s in sources}
+
+    targets: dict[str, Source | None] = {}
     for registry_id, values in planned.items():
-        source = by_registry.get(registry_id)
-        if source is None:
-            source = db.scalar(select(Source).where(Source.name == values["name"]))
-            if source is not None and source.registry_id not in (None, registry_id):
-                raise ValueError(f"registry entry {registry_id}: name {values['name']!r} belongs to {source.registry_id}")
+        row = by_registry.get(registry_id)
+        if row is None:
+            holder = by_name.get(values["name"])
+            row = holder if holder is not None and holder.registry_id is None else None  # adopt an unregistered row
+        targets[registry_id] = row
+    moving = {id(row) for row in targets.values() if row is not None}
+    for registry_id, values in planned.items():  # every name conflict is found before any write
+        holder = by_name.get(values["name"])
+        if holder is not None and holder is not targets[registry_id] and id(holder) not in moving:
+            owner = holder.registry_id or "an unregistered source"
+            raise ValueError(f"registry entry {registry_id}: name {values['name']!r} is already held by {owner}")
+
+    renamed = [(row, planned[rid]["name"]) for rid, row in targets.items() if row is not None and row.name != planned[rid]["name"]]
+    for row, _ in renamed:  # two steps, so swapping names inside the YAML never trips the unique index
+        row.name = f"__sync_rename__{row.id}"
+    db.flush()
+    for row, name in renamed:
+        row.name = name
+
+    created = updated = unchanged = kept_disabled = 0
+    renamed_rows = {id(row) for row, _ in renamed}
+    for registry_id, values in planned.items():
+        source = targets[registry_id]
         if source is None:
             db.add(Source(registry_id=registry_id, **values))
             created += 1
             continue
-        changes = {key: value for key, value in values.items() if getattr(source, key) != value}
+        values = dict(values)
+        if values["enabled"] and not source.enabled and registry_id not in enable:
+            values["enabled"] = False
+            kept_disabled += 1
+        changes = {key: value for key, value in values.items() if key != "name" and getattr(source, key) != value}
         if source.registry_id != registry_id:
             changes["registry_id"] = registry_id
         for key, value in changes.items():
             setattr(source, key, value)
-        if changes:
+        if changes or id(source) in renamed_rows:
             updated += 1
         else:
             unchanged += 1
@@ -140,20 +170,23 @@ def sync(db: Session, registry_path: Path) -> SyncReport:
         else:
             unchanged += 1
     db.commit()
-    return SyncReport(created=created, updated=updated, unchanged=unchanged)
+    return SyncReport(created=created, updated=updated, unchanged=unchanged, kept_disabled=kept_disabled)
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--registry", default=str(DEFAULT_REGISTRY))
+    parser.add_argument("--enable", action="append", default=[], metavar="ID",
+                        help="re-enable this registry id even though it is disabled in the database (repeatable)")
     args = parser.parse_args(argv)
     with SessionLocal() as db:
         try:
-            report = sync(db, Path(args.registry))
+            report = sync(db, Path(args.registry), enable=set(args.enable))
         except ValueError as error:
             print(f"sync_sources: {error}", file=sys.stderr)
             return 1
-    print(f"created={report.created} updated={report.updated} unchanged={report.unchanged}")
+    print(f"created={report.created} updated={report.updated} unchanged={report.unchanged} "
+          f"kept_disabled={report.kept_disabled}")
     return 0
 
 
