@@ -26,7 +26,7 @@ import httpx
 from sqlalchemy import select
 
 from backend.app.collectors import polite
-from backend.app.collectors.registry import ADAPTERS, POST_INGEST
+from backend.app.collectors.registry import ADAPTERS, POST_INGEST, configured
 from backend.app.collectors.types import CollectorError, RateLimited, RobotsDisallowed, SourceSpec
 from backend.app.db.models import CollectionJob, Source
 from backend.app.geo.gazetteer import DEFAULT_PATH, Gazetteer, load_gazetteer
@@ -89,9 +89,11 @@ def _host(source: Source) -> str:
 
 
 def due_sources(db, now: datetime) -> list[Source]:
+    """Enabled worldwide sources due now whose adapter exists and is configured (e.g. FIRMS needs FIRMS_MAP_KEY)."""
+    adapters = sorted(name for name in ADAPTERS if configured(name))
     return list(db.scalars(
         select(Source)
-        .where(Source.enabled.is_(True), Source.scope == "WORLDWIDE", Source.adapter_name.in_(sorted(ADAPTERS)),
+        .where(Source.enabled.is_(True), Source.scope == "WORLDWIDE", Source.adapter_name.in_(adapters),
                (Source.next_poll_at.is_(None)) | (Source.next_poll_at <= now))
         .order_by(Source.next_poll_at.is_(None).desc(), Source.next_poll_at, Source.name)
     ))

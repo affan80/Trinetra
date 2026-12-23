@@ -288,6 +288,32 @@ class GdeltActor(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+class FireDetection(Base):
+    """One NASA FIRMS active-fire detection (#96). Derived from the FIRMS CSV preserved as raw evidence
+    (``evidence_id``); ``detection_key`` (place to 4 decimals, time, satellite) makes a re-polled day add nothing.
+    Detections are measurements, not reports, so they are not canonical records."""
+    __tablename__ = "fire_detections"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
+    detection_key: Mapped[str] = mapped_column(String(80), unique=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("sources.id"), index=True)
+    evidence_id: Mapped[str] = mapped_column(ForeignKey("raw_objects.evidence_id"), index=True)
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    acquired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    satellite: Mapped[str] = mapped_column(String(10))
+    instrument: Mapped[str | None] = mapped_column(String(10))
+    confidence: Mapped[str | None] = mapped_column(String(10))
+    brightness: Mapped[float | None] = mapped_column(Float)
+    frp: Mapped[float | None] = mapped_column(Float)
+    daynight: Mapped[str | None] = mapped_column(String(1))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    __table_args__ = (
+        CheckConstraint("latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180", name="ck_fire_detections_point"),
+        CheckConstraint("confidence IS NULL OR confidence IN ('low', 'nominal', 'high')",
+                        name="ck_fire_detections_confidence"),
+    )
+
+
 class GdeltEvent(Base):
     """One GDELT 2.0 event (#95), keyed by GLOBALEVENTID so a slice ingested twice adds nothing. ``record_id`` is the
     canonical record of the article the event was coded from; the record carries evidence, visibility and the pin."""

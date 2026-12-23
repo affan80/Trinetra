@@ -266,3 +266,24 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
 - `gdelt.backfill(spec, hours)` walks back 15 minutes per slice and records failed slices instead of stopping.
 - Registry: `SRC-WW-GDELT-EVENTS` (`PUBLIC_DATABASE`, so it does not count toward the 50 news/blog/forum sources).
 - Recorded slice `tests/fixtures/gdelt/20261223064500.export.CSV.zip`: 912 events, 161 articles, 151 actors.
+
+## Hazard layers (2026-12-23, #96, ported from Orodruin)
+
+- Four worldwide `ALERT` sources, ported from Orodruin `a8ae009` (`api/quakes.py`, `ingest/gdacs.py`, `api/eonet.py`,
+  `ingest/firms.py`). They replace the GDACS and USGS adapters planned in the live news map plan (Tasks 6/6b).
+  - `usgs`: the M2.5+ past-day GeoJSON, every 5 min. One record per quake at its epicentre (EXACT); the magnitude,
+    depth and PAGER alert are in the summary.
+  - `gdacs`: the EVENTS4APP JSON, every 10 min. One record per episode (`{type}{event}-{episode}`), so a raised alert
+    is new evidence. Green/Orange/Red is in the title. Dates are UTC.
+  - `eonet`: open events, every 30 min. One record per position (`{id}@{date}`): a storm that moves gets a new pin.
+    Points are EXACT; polygon centres are CITY. The URL carries `#{id}@{date}` because sources are shared.
+  - `firms`: VIIRS NOAA-20, world, past day, every hour. Needs `FIRMS_MAP_KEY`. Without it `due_sources` skips the
+    source: no job, no request, no failure. The key fills `{MAP_KEY}` per request and is redacted from the evidence's
+    URLs, the redirect chain and error messages.
+- FIRMS detections are not records (tens of thousands a day). The CSV is kept as evidence. Each detection is a row of
+  `fire_detections` (Alembic `0007_fire_detections`) with its `evidence_id`, keyed so a re-polled day adds nothing. Rows
+  are pruned 14 days before the newest detection. `GET /api/v1/hazards/fires` lists them.
+- Recorded fixtures: `tests/fixtures/hazards/` (see its README). Suomi-NPP's keyless file was empty on 2026-12-23,
+  which is why the source uses NOAA-20.
+- `/news/map` now also accepts `source_class=PUBLIC_DATABASE` (GDELT).
+

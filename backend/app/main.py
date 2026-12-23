@@ -183,6 +183,19 @@ def get_news_map(since: datetime | None = None, bbox: str | None = None, source_
                     cursor=cursor, placed=placed)
 
 
+@app.get(settings.api_v1_prefix + "/hazards/fires")
+def get_fire_detections(since: datetime | None = None, bbox: str | None = None,
+                        confidence: str | None = Query(None, pattern=r"^(low|nominal|high)$"),
+                        limit: int = Query(2000, ge=1, le=10000), db: Session = Depends(get_db),
+                        user=Depends(current_user)):
+    """NASA FIRMS fire detections newest first (#96), EXACT points. ``confidence`` is the minimum kept.
+    Everyone sees detections from WORLDWIDE sources. Detections are kept for 14 days."""
+    from backend.app.services.fire_detections import list_fires
+    since = since or datetime.now(timezone.utc) - timedelta(hours=24)
+    since = since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since
+    return {"items": list_fires(db, user, since=since, bbox=_parse_bbox(bbox), confidence=confidence, limit=limit)}
+
+
 @app.get(settings.api_v1_prefix + "/gdelt/events")
 def get_gdelt_events(since: datetime | None = None, root_code: str | None = Query(None, pattern=r"^\d{1,2}$"),
                      quad_class: int | None = Query(None, ge=1, le=4), country: str | None = Query(None, pattern=r"^[A-Za-z]{2}$"),

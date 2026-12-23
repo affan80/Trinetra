@@ -126,3 +126,20 @@ def test_headers_passed_to_target_only():
     robots_call, feed_call = fetch.calls
     assert "If-None-Match" not in robots_call[1]
     assert feed_call[1]["If-None-Match"] == '"v1"'
+
+
+def test_max_bytes_reaches_the_target_fetch_only():
+    """#96: FIRMS' world CSV is larger than the client's 10 MB default, so the adapter raises the cap for its target."""
+    fetch = StubFetch()
+    seen = []
+
+    def recording(url, allowed_domains, **kwargs):
+        seen.append((url, kwargs.get("max_bytes")))
+        return fetch(url, allowed_domains, **kwargs)
+
+    polite_fetch(FEED, ["news.example.org"], fetch=recording, robots=RobotsCache(), max_bytes=50_000_000)
+    from backend.app.collectors.polite import ROBOTS_MAX_BYTES
+    assert seen == [("https://news.example.org/robots.txt", ROBOTS_MAX_BYTES), (FEED, 50_000_000)]
+    seen.clear()
+    polite_fetch(FEED, ["news.example.org"], fetch=recording, robots=RobotsCache())
+    assert seen[-1] == (FEED, None)  # no cap given: the client's default applies
