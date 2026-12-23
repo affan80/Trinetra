@@ -61,6 +61,7 @@ class FeedItem:
     # ActionGeo points are city or region centroids, not exact positions (#95).
     point_precision: str = "EXACT"
     point_name: str | None = None
+    alert_level: str | None = None  # green | yellow | orange | red, from the provider (#102)
 
 
 @dataclass

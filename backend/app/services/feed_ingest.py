@@ -133,7 +133,8 @@ def ingest(db, job, source, result: AdapterResult, *, object_store, gazetteer: G
             record_id=record_id, evidence_id=snapshot.evidence_id, source_id=source.id, watchlist_id=None,
             record_type="feed_item", canonical_url=item.url, title=title, plain_text=plain_text,
             published_at=_published(item, now), retrieved_at=now, sha256=artefact.sha256,
-            processing_quality={"entry_id": item.entry_id, "artefact_id": artefact.artefact_id},
+            processing_quality={"entry_id": item.entry_id, "artefact_id": artefact.artefact_id,
+                                **({"alert_level": item.alert_level} if item.alert_level else {})},
             content_blocks=[{"type": "paragraph", "text": summary}] if summary else [],
         ))
         # Place before dedup: dedup commits, and the record must never be committed without its placement.

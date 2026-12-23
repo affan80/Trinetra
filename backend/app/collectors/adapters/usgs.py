@@ -58,6 +58,7 @@ def _items(data) -> list[FeedItem]:
             point=(float(coordinates[1]), float(coordinates[0])),
             point_precision="EXACT",
             point_name=props.get("place") or None,
+            alert_level=(props.get("alert") or "").lower() or None,
             raw={"id": entry_id, "geometry": {"type": "Point", "coordinates": coordinates[:3]},
                  "properties": {key: props.get(key) for key in RAW_PROPERTIES if key in props}},
         ))

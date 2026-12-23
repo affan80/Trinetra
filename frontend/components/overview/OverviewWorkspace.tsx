@@ -8,6 +8,8 @@ import { PipelineHealth } from "@/components/pipeline/PipelineHealth";
 import { AppShell } from "@/components/shell/AppShell";
 import { OperationalTimeline } from "@/components/timeline/OperationalTimeline";
 import { OperationalMetrics } from "@/components/overview/OperationalMetrics";
+import { AlertTicker } from "@/components/overview/AlertTicker";
+import { HotspotsPanel } from "@/components/overview/HotspotsPanel";
 import { getLineage, getOverview, getSourceAudit, getSourceOutputs } from "@/lib/api";
 import { measureFrames, measureMode, report, runId, runPanScript, spikeEnabled } from "@/lib/spikeReport";
 import { signOut as signOutSession } from "@/lib/session";
@@ -135,6 +137,7 @@ export function OverviewWorkspace() {
         <div><span className="eyebrow">OPERATIONAL WORKSPACE / OVERVIEW</span><h1>Intelligence overview</h1></div>
         <div className="heading-note">LIVE DATABASE <span className="heading-dot" /> {overview ? "CONNECTED" : "CONNECTING"}</div>
       </div>
+      <AlertTicker token={token} />
       <OperationalMetrics metrics={overview?.metrics ?? null} />
       <div className="primary-grid">
         <OperationalMap watchlists={overview?.watchlists ?? []} selectedId={selectedWatchlistId} />
@@ -145,6 +148,7 @@ export function OverviewWorkspace() {
         <SourceLineageGraph lineage={lineage?.record.id === selectedRecordId ? lineage : null} selectedRecord={selectedRecord} error={lineageError} />
         <OperationalTimeline entries={overview?.timeline ?? []} generatedAt={overview?.generated_at ?? null} />
         <PipelineHealth pipeline={overview?.pipeline ?? null} sources={overview?.sources ?? []} audit={audit} />
+        <HotspotsPanel token={token} />
       </div>
     </AppShell>
   );
