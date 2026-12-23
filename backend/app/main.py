@@ -1,6 +1,7 @@
 import uuid
 import json
 import os
+from datetime import datetime, timedelta, timezone
 import re
 from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
@@ -180,6 +181,19 @@ def get_news_map(since: datetime | None = None, bbox: str | None = None, source_
         except ValueError: raise HTTPException(422, "invalid cursor")
     return news_map(db, user, since=since, bbox=_parse_bbox(bbox), source_classes=source_class, limit=limit,
                     cursor=cursor, placed=placed)
+
+
+@app.get(settings.api_v1_prefix + "/gdelt/events")
+def get_gdelt_events(since: datetime | None = None, root_code: str | None = Query(None, pattern=r"^\d{1,2}$"),
+                     quad_class: int | None = Query(None, ge=1, le=4), country: str | None = Query(None, pattern=r"^[A-Za-z]{2}$"),
+                     actor: str | None = Query(None, max_length=100), bbox: str | None = None,
+                     limit: int = Query(200, ge=1, le=1000), db: Session = Depends(get_db), user=Depends(current_user)):
+    """GDELT events newest first (#95). Visible to everyone when collected from a WORLDWIDE source."""
+    from backend.app.services.gdelt_events import list_events
+    since = since or datetime.now(timezone.utc) - timedelta(hours=24)
+    since = since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since
+    return {"items": list_events(db, user, since=since, root_code=root_code, quad_class=quad_class, country=country,
+                                 actor=actor, bbox=_parse_bbox(bbox), limit=limit)}
 
 
 @app.get(settings.api_v1_prefix + "/overview/lineage/{record_id}")

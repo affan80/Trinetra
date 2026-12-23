@@ -5991,3 +5991,26 @@ sources:
   scope: WORLDWIDE
   adapter: rss
   url: https://gbhackers.com/feed/
+- id: SRC-WW-GDELT-EVENTS
+  name: GDELT 2.0 events
+  sector:
+  - EVENTS
+  source_class: PUBLIC_DATABASE
+  base_url: https://www.gdeltproject.org/
+  allowed_domains:
+  - data.gdeltproject.org
+  enabled: true
+  preferred_adapter: API
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: gdelt
+  url: http://data.gdeltproject.org/gdeltv2/lastupdate.txt
+  poll_interval_s: 900
+  terms: GDELT data is free for any use with citation (https://www.gdeltproject.org/about.html#termsofuse); robots.txt checked on every fetch (404 on 2026-12-23); one 15-minute export slice per poll.

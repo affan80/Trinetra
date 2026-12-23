@@ -82,12 +82,17 @@ def _dateline(gaz: Gazetteer, text: str) -> tuple[str, int, int] | None:
     return None
 
 
-def place(title: str, summary: str, feed_point: tuple[float, float] | None, gaz: Gazetteer) -> Placement:
+def place(title: str, summary: str, feed_point: tuple[float, float] | None, gaz: Gazetteer, *,
+          point_precision: str = "EXACT", point_name: str | None = None) -> Placement:
+    """``point_precision`` and ``point_name`` describe ``feed_point`` as the source does (EXACT, CITY or COUNTRY)."""
     title, summary = title or "", summary or ""
     if feed_point is not None:
+        if point_precision not in ("EXACT", "CITY", "COUNTRY"):
+            raise ValueError(f"unknown point precision {point_precision!r}")
         latitude, longitude = feed_point
-        return Placement(float(latitude), float(longitude), None, None, None, "FEED_COORDINATES", "EXACT",
-                         f"feed coordinates {latitude}, {longitude}"[:EVIDENCE_MAX])
+        evidence = f"source location '{point_name}'" if point_name else f"feed coordinates {latitude}, {longitude}"
+        return Placement(float(latitude), float(longitude), point_name[:200] if point_name else None, None, None,
+                         "FEED_COORDINATES", point_precision, evidence[:EVIDENCE_MAX])
 
     countries = gaz.countries_in(f"{title}\n{summary}")
     for text in (summary, title):

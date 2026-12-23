@@ -253,3 +253,16 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   the world feeds already polled). Orodruin lists France 24 (AR) twice.
 - Refused: Al-Monitor (HTTP 403) and Times of Israel (robots.txt disallows our agent).
 - Orodruin's in-request feed fetching is not ported; the worldwide worker collects these feeds.
+
+## GDELT 2.0 events (2026-12-23, #95, ported from Orodruin)
+
+- Adapter `gdelt` (`backend/app/collectors/adapters/gdelt.py`): polls `lastupdate.txt` every 900 s, downloads the
+  listed export ZIP through the polite hardened fetch (robots.txt, 10 MB cap), checks its MD5 against the listing,
+  refuses archives over 100 MB uncompressed, and parses the 61-column TSV. One item per article (`SOURCEURL`), placed
+  at the ActionGeo point of its most-mentioned event (`FEED_COORDINATES`; precision CITY for city types 3/4, COUNTRY for
+  country and first-order region types 1/2/5). The export slice is the raw evidence; each article a record and pin.
+- Every event and its actors are stored in `gdelt_events` / `gdelt_actors` (Alembic `0006_gdelt_events`), keyed by
+  GLOBALEVENTID, so a slice ingested twice adds nothing. `GET /api/v1/gdelt/events` lists them with CAMEO labels.
+- `gdelt.backfill(spec, hours)` walks back 15 minutes per slice and records failed slices instead of stopping.
+- Registry: `SRC-WW-GDELT-EVENTS` (`PUBLIC_DATABASE`, so it does not count toward the 50 news/blog/forum sources).
+- Recorded slice `tests/fixtures/gdelt/20261223064500.export.CSV.zip`: 912 events, 161 articles, 151 actors.

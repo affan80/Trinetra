@@ -26,7 +26,7 @@ import httpx
 from sqlalchemy import select
 
 from backend.app.collectors import polite
-from backend.app.collectors.registry import ADAPTERS
+from backend.app.collectors.registry import ADAPTERS, POST_INGEST
 from backend.app.collectors.types import CollectorError, RateLimited, RobotsDisallowed, SourceSpec
 from backend.app.db.models import CollectionJob, Source
 from backend.app.geo.gazetteer import DEFAULT_PATH, Gazetteer, load_gazetteer
@@ -112,6 +112,8 @@ def poll_source(db, source: Source, *, now: datetime, fetch: Callable, object_st
         spec = SourceSpec.from_source(source)
         result = ADAPTERS[source.adapter_name](spec, checkpoint_service.get(db, source_id), fetch=fetch)
         summary = ingest(db, job, source, result, object_store=object_store, gazetteer=gazetteer, now=now)
+        if source.adapter_name in POST_INGEST:
+            POST_INGEST[source.adapter_name](db, source, result)
         checkpoint_service.save(db, source_id, result.checkpoint_after)
         status, new_records = ("NOT_MODIFIED" if result.not_modified else "OK"), summary.new_records
     except RobotsDisallowed as exc:

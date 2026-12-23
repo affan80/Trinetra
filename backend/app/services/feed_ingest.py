@@ -137,7 +137,8 @@ def ingest(db, job, source, result: AdapterResult, *, object_store, gazetteer: G
             content_blocks=[{"type": "paragraph", "text": summary}] if summary else [],
         ))
         # Place before dedup: dedup commits, and the record must never be committed without its placement.
-        placement = place(title, summary, item.point, gazetteer)
+        placement = place(title, summary, item.point, gazetteer, point_precision=item.point_precision,
+                          point_name=item.point_name)
         db.flush()
         db.add(RecordPlacement(record_id=record_id, latitude=placement.latitude, longitude=placement.longitude,
                                place_name=placement.place_name, country_code=placement.country_code,
