@@ -6014,3 +6014,96 @@ sources:
   url: http://data.gdeltproject.org/gdeltv2/lastupdate.txt
   poll_interval_s: 900
   terms: GDELT data is free for any use with citation (https://www.gdeltproject.org/about.html#termsofuse); robots.txt checked on every fetch (404 on 2026-12-23); one 15-minute export slice per poll.
+# Hazard layers (#96; ported from Orodruin a8ae009). Exact points from the providers' own coordinates. Polled
+# no faster than each updates: USGS every minute, GDACS every few minutes, EONET and FIRMS more slowly.
+# FIRMS needs FIRMS_MAP_KEY in the environment (free: https://firms.modaps.eosdis.nasa.gov/api/map_key/);
+# without it the worker never polls the source. {MAP_KEY} is filled in per request and never stored.
+- id: SRC-WW-USGS-EARTHQUAKES
+  name: USGS earthquakes (M2.5+, past day)
+  sector:
+  - ALERT
+  source_class: ALERT
+  base_url: https://earthquake.usgs.gov/
+  allowed_domains:
+  - earthquake.usgs.gov
+  enabled: true
+  preferred_adapter: API
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: HIGH
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: usgs
+  url: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson
+  poll_interval_s: 300
+- id: SRC-WW-GDACS
+  name: GDACS disaster alerts
+  sector:
+  - ALERT
+  source_class: ALERT
+  base_url: https://www.gdacs.org/
+  allowed_domains:
+  - www.gdacs.org
+  - gdacs.org
+  enabled: true
+  preferred_adapter: API
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: HIGH
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: gdacs
+  url: https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP
+  poll_interval_s: 600
+- id: SRC-WW-NASA-EONET
+  name: NASA EONET natural events
+  sector:
+  - ALERT
+  source_class: ALERT
+  base_url: https://eonet.gsfc.nasa.gov/
+  allowed_domains:
+  - eonet.gsfc.nasa.gov
+  enabled: true
+  preferred_adapter: API
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: eonet
+  url: https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=500
+  poll_interval_s: 1800
+- id: SRC-WW-NASA-FIRMS
+  name: NASA FIRMS active fires (VIIRS NOAA-20)
+  sector:
+  - ALERT
+  source_class: ALERT
+  base_url: https://firms.modaps.eosdis.nasa.gov/
+  allowed_domains:
+  - firms.modaps.eosdis.nasa.gov
+  enabled: true
+  preferred_adapter: API
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: API_KEY
+  scope: WORLDWIDE
+  adapter: firms
+  url: https://firms.modaps.eosdis.nasa.gov/api/area/csv/{MAP_KEY}/VIIRS_NOAA20_NRT/world/1
+  poll_interval_s: 3600

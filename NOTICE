@@ -24,3 +24,8 @@ Every ported file starts with an `SPDX-License-Identifier: AGPL-3.0-only` line a
 - backend/app/collectors/adapters/gdelt.py <- backend/app/ingest/gdelt.py
 - backend/app/collectors/cameo.py <- backend/app/cameo.py
 - backend/app/services/gdelt_events.py <- backend/app/api/events.py
+- backend/app/collectors/adapters/usgs.py <- backend/app/api/quakes.py
+- backend/app/collectors/adapters/gdacs.py <- backend/app/ingest/gdacs.py
+- backend/app/collectors/adapters/eonet.py <- backend/app/api/eonet.py
+- backend/app/collectors/adapters/firms.py <- backend/app/ingest/firms.py
+- backend/app/services/fire_detections.py <- backend/app/ingest/firms.py

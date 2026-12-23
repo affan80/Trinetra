@@ -98,14 +98,17 @@ def _header(response: FetchResult, name: str) -> str | None:
 
 
 def polite_fetch(url: str, allowed_domains: list[str], *, headers: dict | None = None,
-                 fetch: Callable | None = None, robots: RobotsCache | None = None) -> FetchResult:
+                 fetch: Callable | None = None, robots: RobotsCache | None = None,
+                 max_bytes: int | None = None) -> FetchResult:
+    """GET ``url`` politely. ``max_bytes`` raises or lowers the client's response cap for the target (not robots.txt)."""
     fetch = fetch or http_client.fetch  # looked up per call, so the hardened client can be swapped in tests
     robots = robots or DEFAULT_ROBOTS
     current, chain = url, []
     for _ in range(MAX_REDIRECTS + 1):  # redirects are followed here so robots.txt is checked on every hop
         if not robots.allowed(current, allowed_domains, fetch):
             raise RobotsDisallowed(current)
-        response = fetch(current, allowed_domains, headers=headers, follow_redirects=False)
+        limit = {} if max_bytes is None else {"max_bytes": max_bytes}
+        response = fetch(current, allowed_domains, headers=headers, follow_redirects=False, **limit)
         location = _header(response, "location")
         if response.status_code in (301, 302, 303, 307, 308) and location:
             chain.append(current)

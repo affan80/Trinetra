@@ -35,6 +35,10 @@ class RateLimited(CollectorError):
         self.retry_after_s = retry_after_s
 
 
+class NotConfigured(CollectorError):
+    """The adapter needs configuration the deployment has not given it, such as an API key in the environment."""
+
+
 class HttpError(CollectorError):
     """Any other HTTP status >= 400."""
 

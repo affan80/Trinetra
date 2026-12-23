@@ -1,0 +1,2463 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "bbox": [
+    -80.3572,
+    7.406,
+    -80.3572,
+    7.406
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -80.3572,
+     7.406
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583930,
+    "episodeid": 1754000,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Panama",
+    "description": "Earthquake in Panama",
+    "htmldescription": "Green M 4.7 Earthquake in Panama at: 23 Dec 2026 00:45:13.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583930&episodeid=1754000",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583930&episodeid=1754000&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583930"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Panama",
+    "fromdate": "2026-12-23T00:45:13",
+    "todate": "2026-12-23T00:45:13",
+    "datemodified": "2026-12-23T05:24:22",
+    "iso3": "PAN",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "PA",
+      "iso3": "PAN",
+      "countryname": "Panama"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.7,
+     "severitytext": "Magnitude 4.7M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -66.1691,
+    -22.3661,
+    -66.1691,
+    -22.3661
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -66.1691,
+     -22.3661
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583919,
+    "episodeid": 1753998,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Argentina",
+    "description": "Earthquake in Argentina",
+    "htmldescription": "Green M 4.7 Earthquake in Argentina at: 23 Dec 2026 00:05:05.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583919&episodeid=1753998",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583919&episodeid=1753998&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583919"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Argentina",
+    "fromdate": "2026-12-23T00:05:05",
+    "todate": "2026-12-23T00:05:05",
+    "datemodified": "2026-12-23T05:10:25",
+    "iso3": "ARG",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "AR",
+      "iso3": "ARG",
+      "countryname": "Argentina"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.7,
+     "severitytext": "Magnitude 4.7M, Depth:266.679km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -172.1082,
+    -17.2391,
+    -172.1082,
+    -17.2391
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -172.1082,
+     -17.2391
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583902,
+    "episodeid": 1753948,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Tonga Islands Region",
+    "description": "Earthquake in Tonga Islands Region",
+    "htmldescription": "Green M 5.2 Earthquake in Tonga Islands Region at: 22 Dec 2026 20:21:08.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583902&episodeid=1753948",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583902&episodeid=1753948&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583902"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Tonga Islands Region",
+    "fromdate": "2026-12-22T20:21:08",
+    "todate": "2026-12-22T20:21:08",
+    "datemodified": "2026-12-22T20:45:28",
+    "iso3": "",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [],
+    "severitydata": {
+     "severity": 5.2,
+     "severitytext": "Magnitude 5.2M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -78.6952,
+    3.902,
+    -78.6952,
+    3.902
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -78.6952,
+     3.902
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583905,
+    "episodeid": 1753952,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in South Of Panama",
+    "description": "Earthquake in South Of Panama",
+    "htmldescription": "Green M 4.7 Earthquake in South Of Panama at: 22 Dec 2026 19:55:01.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583905&episodeid=1753952",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583905&episodeid=1753952&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583905"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Of Panama",
+    "fromdate": "2026-12-22T19:55:01",
+    "todate": "2026-12-22T19:55:01",
+    "datemodified": "2026-12-22T21:05:04",
+    "iso3": "",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [],
+    "severitydata": {
+     "severity": 4.7,
+     "severitytext": "Magnitude 4.7M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -148.0,
+    -11.6,
+    -148.0,
+    -11.6
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -148.0,
+     -11.6
+    ]
+   },
+   "properties": {
+    "eventtype": "TC",
+    "eventid": 1001357,
+    "episodeid": 2,
+    "eventname": "ZITA-26",
+    "glide": "",
+    "name": "Tropical Cyclone ZITA-26",
+    "description": "Tropical Cyclone ZITA-26",
+    "htmldescription": "Green Tropical Cyclone ZITA-26 in French Polynesia from: 22 Dec 2026  to: 22 Dec 2026 .",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/TC.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=TC&eventid=1001357&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1001357&episodeid=2&eventtype=TC",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=TC&eventid=1001357"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 1.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "French Polynesia",
+    "fromdate": "2026-12-22T06:00:00",
+    "todate": "2026-12-22T18:00:00",
+    "datemodified": "2026-12-23T05:05:01",
+    "iso3": "PYF",
+    "source": "JTWC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "countryonland": "",
+    "affectedcountries": [
+     {
+      "iso2": "PF",
+      "iso3": "PYF",
+      "countryname": "French Polynesia"
+     }
+    ],
+    "severitydata": {
+     "severity": 129.6288,
+     "severitytext": "Tropical Storm (maximum wind speed of 130 km/h)",
+     "severityunit": "km/h"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -17.7905,
+    64.6137,
+    -17.7905,
+    64.6137
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -17.7905,
+     64.6137
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583886,
+    "episodeid": 1753931,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Iceland",
+    "description": "Earthquake in Iceland",
+    "htmldescription": "Green M 5.4 Earthquake in Iceland at: 22 Dec 2026 17:43:31.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583886&episodeid=1753931",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583886&episodeid=1753931&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583886"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.01,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Iceland",
+    "fromdate": "2026-12-22T17:43:31",
+    "todate": "2026-12-22T17:43:31",
+    "datemodified": "2026-12-22T19:47:43",
+    "iso3": "ISL",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "IS",
+      "iso3": "ISL",
+      "countryname": "Iceland"
+     }
+    ],
+    "severitydata": {
+     "severity": 5.4,
+     "severitytext": "Magnitude 5.4M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    67.6018,
+    -1.3491,
+    67.6018,
+    -1.3491
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     67.6018,
+     -1.3491
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583885,
+    "episodeid": 1753929,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Carlsberg Ridge",
+    "description": "Earthquake in Carlsberg Ridge",
+    "htmldescription": "Green M 4.6 Earthquake in Carlsberg Ridge at: 22 Dec 2026 16:37:59.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583885&episodeid=1753929",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583885&episodeid=1753929&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583885"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Carlsberg Ridge",
+    "fromdate": "2026-12-22T16:37:59",
+    "todate": "2026-12-22T16:37:59",
+    "datemodified": "2026-12-22T17:29:22",
+    "iso3": "",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [],
+    "severitydata": {
+     "severity": 4.6,
+     "severitytext": "Magnitude 4.6M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -3.8537,
+    37.0406,
+    -3.8537,
+    37.0406
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -3.8537,
+     37.0406
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583879,
+    "episodeid": 1753927,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Spain",
+    "description": "Earthquake in Spain",
+    "htmldescription": "Green M 4.8 Earthquake in Spain at: 22 Dec 2026 16:32:35.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583879&episodeid=1753927",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583879&episodeid=1753927&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583879"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Spain",
+    "fromdate": "2026-12-22T16:32:35",
+    "todate": "2026-12-22T16:32:35",
+    "datemodified": "2026-12-22T17:18:45",
+    "iso3": "ESP",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "ES",
+      "iso3": "ESP",
+      "countryname": "Spain"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.8,
+     "severitytext": "Magnitude 4.8M, Depth:7.412km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    149.3026,
+    -6.5535,
+    149.3026,
+    -6.5535
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     149.3026,
+     -6.5535
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583873,
+    "episodeid": 1753914,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Papua New Guinea",
+    "description": "Earthquake in Papua New Guinea",
+    "htmldescription": "Green M 4.5 Earthquake in Papua New Guinea at: 22 Dec 2026 15:00:29.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583873&episodeid=1753914",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583873&episodeid=1753914&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583873"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Papua New Guinea",
+    "fromdate": "2026-12-22T15:00:29",
+    "todate": "2026-12-22T15:00:29",
+    "datemodified": "2026-12-22T15:56:42",
+    "iso3": "PNG",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "PG",
+      "iso3": "PNG",
+      "countryname": "Papua New Guinea"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.5,
+     "severitytext": "Magnitude 4.5M, Depth:68.056km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    165.4691,
+    55.5117,
+    165.4691,
+    55.5117
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     165.4691,
+     55.5117
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583838,
+    "episodeid": 1753878,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Russia",
+    "description": "Earthquake in Russia",
+    "htmldescription": "Green M 4.5 Earthquake in Russia at: 22 Dec 2026 11:33:18.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583838&episodeid=1753878",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583838&episodeid=1753878&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583838"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Russia",
+    "fromdate": "2026-12-22T11:33:18",
+    "todate": "2026-12-22T11:33:18",
+    "datemodified": "2026-12-22T12:40:04",
+    "iso3": "RUS",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "RU",
+      "iso3": "RUS",
+      "countryname": "Russia"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.5,
+     "severitytext": "Magnitude 4.5M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    104.4741,
+    -6.0516,
+    104.4741,
+    -6.0516
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     104.4741,
+     -6.0516
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583826,
+    "episodeid": 1753865,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Indonesia",
+    "description": "Earthquake in Indonesia",
+    "htmldescription": "Green M 5 Earthquake in Indonesia at: 22 Dec 2026 09:30:13.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583826&episodeid=1753865",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583826&episodeid=1753865&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583826"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Indonesia",
+    "fromdate": "2026-12-22T09:30:13",
+    "todate": "2026-12-22T09:30:13",
+    "datemodified": "2026-12-22T10:10:23",
+    "iso3": "IDN",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "ID",
+      "iso3": "IDN",
+      "countryname": "Indonesia"
+     }
+    ],
+    "severitydata": {
+     "severity": 5.0,
+     "severitytext": "Magnitude 5M, Depth:30.82km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -94.242,
+    36.055,
+    -94.242,
+    36.055
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -94.242,
+     36.055
+    ]
+   },
+   "properties": {
+    "eventtype": "DR",
+    "eventid": 1018546,
+    "episodeid": 24,
+    "eventname": "Central USA-2026",
+    "glide": "",
+    "name": "Drought in United States",
+    "description": "Drought in United States",
+    "htmldescription": "Green Drought in United States from: 21 Aug 2025  to: 22 Dec 2026 .",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/DR.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/DR.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=DR&eventid=1018546&episodeid=24",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1018546&episodeid=24&eventtype=DR",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=DR&eventid=1018546"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.25,
+    "istemporary": "false",
+    "iscurrent": "false",
+    "country": "United States",
+    "fromdate": "2025-08-21T00:00:00",
+    "todate": "2026-12-22T08:38:11",
+    "datemodified": "2026-12-22T08:38:11",
+    "iso3": "USA",
+    "source": "GDO",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "US",
+      "iso3": "USA",
+      "countryname": "United States"
+     }
+    ],
+    "severitydata": {
+     "severity": 80372.0,
+     "severitytext": "Minor impact for agricultural drought in 80372 km2",
+     "severityunit": "km2"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -73.5616,
+    -38.9123,
+    -73.5616,
+    -38.9123
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.5616,
+     -38.9123
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583802,
+    "episodeid": 1753842,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Chile",
+    "description": "Earthquake in Chile",
+    "htmldescription": "Green M 4.9 Earthquake in Chile at: 22 Dec 2026 05:42:50.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583802&episodeid=1753842",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583802&episodeid=1753842&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583802"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Chile",
+    "fromdate": "2026-12-22T05:42:50",
+    "todate": "2026-12-22T05:42:50",
+    "datemodified": "2026-12-22T06:23:07",
+    "iso3": "CHL",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CL",
+      "iso3": "CHL",
+      "countryname": "Chile"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.9,
+     "severitytext": "Magnitude 4.9M, Depth:34.867km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -173.463,
+    -18.7536,
+    -173.463,
+    -18.7536
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -173.463,
+     -18.7536
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583793,
+    "episodeid": 1753829,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Tonga",
+    "description": "Earthquake in Tonga",
+    "htmldescription": "Green M 4.7 Earthquake in Tonga at: 22 Dec 2026 03:46:50.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583793&episodeid=1753829",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583793&episodeid=1753829&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583793"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Tonga",
+    "fromdate": "2026-12-22T03:46:50",
+    "todate": "2026-12-22T03:46:50",
+    "datemodified": "2026-12-22T04:27:11",
+    "iso3": "TON",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "TO",
+      "iso3": "TON",
+      "countryname": "Tonga"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.7,
+     "severitytext": "Magnitude 4.7M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -73.7341,
+    -38.8972,
+    -73.7341,
+    -38.8972
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -73.7341,
+     -38.8972
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583782,
+    "episodeid": 1753831,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Chile",
+    "description": "Earthquake in Chile",
+    "htmldescription": "Green M 4.5 Earthquake in Chile at: 22 Dec 2026 02:20:41.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583782&episodeid=1753831",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583782&episodeid=1753831&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583782"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Chile",
+    "fromdate": "2026-12-22T02:20:41",
+    "todate": "2026-12-22T02:20:41",
+    "datemodified": "2026-12-22T04:30:43",
+    "iso3": "CHL",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CL",
+      "iso3": "CHL",
+      "countryname": "Chile"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.5,
+     "severitytext": "Magnitude 4.5M, Depth:32.091km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    160.2466,
+    51.8132,
+    160.2466,
+    51.8132
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     160.2466,
+     51.8132
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583767,
+    "episodeid": 1753801,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Off East Coast Of Kamchatka",
+    "description": "Earthquake in Off East Coast Of Kamchatka",
+    "htmldescription": "Green M 4.9 Earthquake in Off East Coast Of Kamchatka at: 22 Dec 2026 01:16:19.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583767&episodeid=1753801",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583767&episodeid=1753801&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583767"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Off East Coast Of Kamchatka",
+    "fromdate": "2026-12-22T01:16:19",
+    "todate": "2026-12-22T01:16:19",
+    "datemodified": "2026-12-22T01:32:45",
+    "iso3": "",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [],
+    "severitydata": {
+     "severity": 4.9,
+     "severitytext": "Magnitude 4.9M, Depth:23.278km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    9.96,
+    44.1132,
+    9.96,
+    44.1132
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     9.96,
+     44.1132
+    ]
+   },
+   "properties": {
+    "eventtype": "FL",
+    "eventid": 1104328,
+    "episodeid": 5,
+    "eventname": "",
+    "glide": "",
+    "name": "Flood in Italy",
+    "description": "Flood in Italy",
+    "htmldescription": "Green Flood in Italy from: 17 Dec 2026 01 to: 22 Dec 2026 01.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104328&episodeid=5",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1104328&episodeid=5&eventtype=FL",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104328"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Italy",
+    "fromdate": "2026-12-17T01:00:00",
+    "todate": "2026-12-22T01:00:00",
+    "datemodified": "2026-12-23T00:27:13",
+    "iso3": "ITA",
+    "source": "GLOFAS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "IT",
+      "iso3": "ITA",
+      "countryname": "Italy"
+     }
+    ],
+    "severitydata": {
+     "severity": 0.0,
+     "severitytext": "Magnitude 0 ",
+     "severityunit": ""
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    15.2291,
+    -4.4557,
+    15.2291,
+    -4.4557
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     15.2291,
+     -4.4557
+    ]
+   },
+   "properties": {
+    "eventtype": "FL",
+    "eventid": 1104329,
+    "episodeid": 1,
+    "eventname": "",
+    "glide": "",
+    "name": "Flood in Democratic Republic of Congo",
+    "description": "Flood in Democratic Republic of Congo",
+    "htmldescription": "Green Flood in Democratic Republic of Congo from: 20 Dec 2026 01 to: 22 Dec 2026 01.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104329&episodeid=1",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1104329&episodeid=1&eventtype=FL",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104329"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Democratic Republic of Congo",
+    "fromdate": "2026-12-20T01:00:00",
+    "todate": "2026-12-22T01:00:00",
+    "datemodified": "2026-12-22T10:04:30",
+    "iso3": "COD",
+    "source": "GLOFAS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CD",
+      "iso3": "COD",
+      "countryname": "Democratic Republic of Congo"
+     }
+    ],
+    "severitydata": {
+     "severity": 0.0,
+     "severitytext": "Magnitude 0 ",
+     "severityunit": ""
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    100.6133,
+    -0.5828,
+    100.6133,
+    -0.5828
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     100.6133,
+     -0.5828
+    ]
+   },
+   "properties": {
+    "eventtype": "FL",
+    "eventid": 1104253,
+    "episodeid": 156,
+    "eventname": "",
+    "glide": "",
+    "name": "Flood in Indonesia",
+    "description": "Flood in Indonesia",
+    "htmldescription": "Green Flood in Indonesia from: 24 Oct 2026 01 to: 22 Dec 2026 01.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/FL.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=FL&eventid=1104253&episodeid=156",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1104253&episodeid=156&eventtype=FL",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=FL&eventid=1104253"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Indonesia",
+    "fromdate": "2026-10-24T01:00:00",
+    "todate": "2026-12-22T01:00:00",
+    "datemodified": "2026-12-22T07:14:08",
+    "iso3": "IDN",
+    "source": "GLOFAS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "ID",
+      "iso3": "IDN",
+      "countryname": "Indonesia"
+     }
+    ],
+    "severitydata": {
+     "severity": 0.0,
+     "severitytext": "Magnitude 0 ",
+     "severityunit": ""
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    130.447,
+    -5.3599,
+    130.447,
+    -5.3599
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     130.447,
+     -5.3599
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583809,
+    "episodeid": 1753967,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in Indonesia",
+    "description": "Earthquake in Indonesia",
+    "htmldescription": "Green M 4.6 Earthquake in Indonesia at: 22 Dec 2026 00:48:58.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583809&episodeid=1753967",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583809&episodeid=1753967&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583809"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Indonesia",
+    "fromdate": "2026-12-22T00:48:58",
+    "todate": "2026-12-22T00:48:58",
+    "datemodified": "2026-12-22T23:44:43",
+    "iso3": "IDN",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "ID",
+      "iso3": "IDN",
+      "countryname": "Indonesia"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.6,
+     "severitytext": "Magnitude 4.6M, Depth:100.951km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    93.6104,
+    32.3849,
+    93.6104,
+    32.3849
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     93.6104,
+     32.3849
+    ]
+   },
+   "properties": {
+    "eventtype": "EQ",
+    "eventid": 1583762,
+    "episodeid": 1753966,
+    "eventname": "",
+    "glide": "",
+    "name": "Earthquake in China",
+    "description": "Earthquake in China",
+    "htmldescription": "Green M 4.5 Earthquake in China at: 22 Dec 2026 00:13:16.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/EQ.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=EQ&eventid=1583762&episodeid=1753966",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1583762&episodeid=1753966&eventtype=EQ",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=EQ&eventid=1583762"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.0,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "China",
+    "fromdate": "2026-12-22T00:13:16",
+    "todate": "2026-12-22T00:13:16",
+    "datemodified": "2026-12-22T23:33:23",
+    "iso3": "CHN",
+    "source": "NEIC",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CN",
+      "iso3": "CHN",
+      "countryname": "China"
+     }
+    ],
+    "severitydata": {
+     "severity": 4.5,
+     "severitytext": "Magnitude 4.5M, Depth:10km",
+     "severityunit": "M"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -63.4344,
+    -40.4747,
+    -63.4344,
+    -40.4747
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -63.4344,
+     -40.4747
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034721,
+    "episodeid": 1,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Argentina",
+    "description": "Forest fires in Argentina",
+    "htmldescription": "Green Forest fires in Argentina from: 22 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034721&episodeid=1",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034721&episodeid=1&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034721"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Argentina",
+    "fromdate": "2026-12-22T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:00:27",
+    "iso3": "ARG",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "AR",
+      "iso3": "ARG",
+      "countryname": "Argentina"
+     }
+    ],
+    "severitydata": {
+     "severity": 5477.0,
+     "severitytext": "Green impact for forestfire in 5477 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    32.628,
+    9.5816,
+    32.628,
+    9.5816
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     32.628,
+     9.5816
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034687,
+    "episodeid": 3,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 20 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034687&episodeid=3",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034687&episodeid=3&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034687"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-20T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:00:54",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 7744.0,
+     "severitytext": "Green impact for forestfire in 7744 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    24.4149,
+    7.5313,
+    24.4149,
+    7.5313
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.4149,
+     7.5313
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034703,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic",
+    "description": "Forest fires in Central African Republic",
+    "htmldescription": "Green Forest fires in Central African Republic from: 20 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034703&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034703&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034703"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic",
+    "fromdate": "2026-12-20T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:00:39",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 8058.0,
+     "severitytext": "Green impact for forestfire in 8058 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    -12.8493,
+    13.2575,
+    -12.8493,
+    13.2575
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -12.8493,
+     13.2575
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034626,
+    "episodeid": 9,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Senegal",
+    "description": "Forest fires in Senegal",
+    "htmldescription": "Green Forest fires in Senegal from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034626&episodeid=9",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034626&episodeid=9&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034626"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Senegal",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:39",
+    "iso3": "SEN",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SN",
+      "iso3": "SEN",
+      "countryname": "Senegal"
+     }
+    ],
+    "severitydata": {
+     "severity": 13544.0,
+     "severitytext": "Green impact for forestfire in 13544 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    26.5345,
+    6.094,
+    26.5345,
+    6.094
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.5345,
+     6.094
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034643,
+    "episodeid": 10,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan, Central African Republic",
+    "description": "Forest fires in South Sudan, Central African Republic",
+    "htmldescription": "Green Forest fires in South Sudan, Central African Republic from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034643&episodeid=10",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034643&episodeid=10&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034643"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan, Central African Republic",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:49",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     },
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 9150.0,
+     "severitytext": "Green impact for forestfire in 9150 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    28.6371,
+    5.7133,
+    28.6371,
+    5.7133
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.6371,
+     5.7133
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034644,
+    "episodeid": 10,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034644&episodeid=10",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034644&episodeid=10&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034644"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:27",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 17656.0,
+     "severitytext": "Green impact for forestfire in 17656 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    24.3593,
+    7.6337,
+    24.3593,
+    7.6337
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     24.3593,
+     7.6337
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034645,
+    "episodeid": 10,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic",
+    "description": "Forest fires in Central African Republic",
+    "htmldescription": "Green Forest fires in Central African Republic from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034645&episodeid=10",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034645&episodeid=10&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034645"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:02",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 14793.0,
+     "severitytext": "Green impact for forestfire in 14793 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    28.7197,
+    5.1788,
+    28.7197,
+    5.1788
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.7197,
+     5.1788
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034668,
+    "episodeid": 6,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034668&episodeid=6",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034668&episodeid=6&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034668"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:19",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 6178.0,
+     "severitytext": "Green impact for forestfire in 6178 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    22.87,
+    8.5781,
+    22.87,
+    8.5781
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     22.87,
+     8.5781
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034691,
+    "episodeid": 4,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic",
+    "description": "Forest fires in Central African Republic",
+    "htmldescription": "Green Forest fires in Central African Republic from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034691&episodeid=4",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034691&episodeid=4&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034691"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:31",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 11316.0,
+     "severitytext": "Green impact for forestfire in 11316 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    20.1256,
+    7.9518,
+    20.1256,
+    7.9518
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     20.1256,
+     7.9518
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034692,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic",
+    "description": "Forest fires in Central African Republic",
+    "htmldescription": "Green Forest fires in Central African Republic from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034692&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034692&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034692"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:22",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 6169.0,
+     "severitytext": "Green impact for forestfire in 6169 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    31.8677,
+    5.8111,
+    31.8677,
+    5.8111
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.8677,
+     5.8111
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034704,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034704&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034704&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034704"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:35",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 5630.0,
+     "severitytext": "Green impact for forestfire in 5630 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    31.315,
+    9.169,
+    31.315,
+    9.169
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     31.315,
+     9.169
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034705,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034705&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034705&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034705"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:14",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 6522.0,
+     "severitytext": "Green impact for forestfire in 6522 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    26.9323,
+    6.0537,
+    26.9323,
+    6.0537
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.9323,
+     6.0537
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034706,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan, Central African Republic",
+    "description": "Forest fires in South Sudan, Central African Republic",
+    "htmldescription": "Green Forest fires in South Sudan, Central African Republic from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034706&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034706&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034706"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan, Central African Republic",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:06",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     },
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 6613.0,
+     "severitytext": "Green impact for forestfire in 6613 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    20.4081,
+    7.3391,
+    20.4081,
+    7.3391
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     20.4081,
+     7.3391
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034707,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic",
+    "description": "Forest fires in Central African Republic",
+    "htmldescription": "Green Forest fires in Central African Republic from: 17 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034707&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034707&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034707"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic",
+    "fromdate": "2026-12-17T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:02:11",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 5232.0,
+     "severitytext": "Green impact for forestfire in 5232 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    26.3963,
+    7.0116,
+    26.3963,
+    7.0116
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.3963,
+     7.0116
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034689,
+    "episodeid": 3,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 18 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034689&episodeid=3",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034689&episodeid=3&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034689"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-18T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:46",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 6007.0,
+     "severitytext": "Green impact for forestfire in 6007 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    26.0594,
+    6.7368,
+    26.0594,
+    6.7368
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     26.0594,
+     6.7368
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034690,
+    "episodeid": 3,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan, Central African Republic",
+    "description": "Forest fires in South Sudan, Central African Republic",
+    "htmldescription": "Green Forest fires in South Sudan, Central African Republic from: 18 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034690&episodeid=3",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034690&episodeid=3&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034690"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan, Central African Republic",
+    "fromdate": "2026-12-18T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:39",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     },
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 8365.0,
+     "severitytext": "Green impact for forestfire in 8365 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    28.3403,
+    6.0294,
+    28.3403,
+    6.0294
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     28.3403,
+     6.0294
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034642,
+    "episodeid": 11,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in South Sudan",
+    "description": "Forest fires in South Sudan",
+    "htmldescription": "Green Forest fires in South Sudan from: 19 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034642&episodeid=11",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034642&episodeid=11&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034642"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "South Sudan",
+    "fromdate": "2026-12-19T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:28",
+    "iso3": "SSD",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "SS",
+      "iso3": "SSD",
+      "countryname": "South Sudan"
+     }
+    ],
+    "severitydata": {
+     "severity": 11413.0,
+     "severitytext": "Green impact for forestfire in 11413 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    22.9701,
+    8.2942,
+    22.9701,
+    8.2942
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     22.9701,
+     8.2942
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034688,
+    "episodeid": 3,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic",
+    "description": "Forest fires in Central African Republic",
+    "htmldescription": "Green Forest fires in Central African Republic from: 19 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034688&episodeid=3",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034688&episodeid=3&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034688"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic",
+    "fromdate": "2026-12-19T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:24",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     }
+    ],
+    "severitydata": {
+     "severity": 6262.0,
+     "severitytext": "Green impact for forestfire in 6262 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    18.1845,
+    8.1355,
+    18.1845,
+    8.1355
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     18.1845,
+     8.1355
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034717,
+    "episodeid": 1,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Central African Republic, Chad",
+    "description": "Forest fires in Central African Republic, Chad",
+    "htmldescription": "Green Forest fires in Central African Republic, Chad from: 19 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034717&episodeid=1",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034717&episodeid=1&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034717"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Central African Republic, Chad",
+    "fromdate": "2026-12-19T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:17",
+    "iso3": "CAF",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CF",
+      "iso3": "CAF",
+      "countryname": "Central African Republic"
+     },
+     {
+      "iso2": "TD",
+      "iso3": "TCD",
+      "countryname": "Chad"
+     }
+    ],
+    "severitydata": {
+     "severity": 5191.0,
+     "severitytext": "Green impact for forestfire in 5191 ha",
+     "severityunit": "ha"
+    }
+   }
+  },
+  {
+   "type": "Feature",
+   "bbox": [
+    13.1028,
+    7.8406,
+    13.1028,
+    7.8406
+   ],
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     13.1028,
+     7.8406
+    ]
+   },
+   "properties": {
+    "eventtype": "WF",
+    "eventid": 1034718,
+    "episodeid": 2,
+    "eventname": "",
+    "glide": "",
+    "name": "Forest fires in Cameroon",
+    "description": "Forest fires in Cameroon",
+    "htmldescription": "Green Forest fires in Cameroon from: 19 Dec 2026 to: 22 Dec 2026.",
+    "icon": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "iconoverall": "https://www.gdacs.org/images/gdacs_icons/maps/Green/WF.png",
+    "url": {
+     "geometry": "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry?eventtype=WF&eventid=1034718&episodeid=2",
+     "report": "https://www.gdacs.org/report.aspx?eventid=1034718&episodeid=2&eventtype=WF",
+     "details": "https://www.gdacs.org/gdacsapi/api/events/geteventdata?eventtype=WF&eventid=1034718"
+    },
+    "alertlevel": "Green",
+    "alertscore": 1,
+    "episodealertlevel": "Green",
+    "episodealertscore": 0.5,
+    "istemporary": "false",
+    "iscurrent": "true",
+    "country": "Cameroon",
+    "fromdate": "2026-12-19T00:00:00",
+    "todate": "2026-12-22T00:00:00",
+    "datemodified": "2026-12-23T00:01:11",
+    "iso3": "CMR",
+    "source": "GWIS",
+    "sourceid": "",
+    "polygonlabel": "Centroid",
+    "Class": "Point_Centroid",
+    "affectedcountries": [
+     {
+      "iso2": "CM",
+      "iso3": "CMR",
+      "countryname": "Cameroon"
+     }
+    ],
+    "severitydata": {
+     "severity": 5950.0,
+     "severitytext": "Green impact for forestfire in 5950 ha",
+     "severityunit": "ha"
+    }
+   }
+  }
+ ],
+ "bbox": null
+}

@@ -203,6 +203,15 @@ GDELT events (#95; any signed-in role, newest first):
 GET /gdelt/events?since=&root_code=&quad_class=&country=&actor=&bbox=w,s,e,n&limit=
 ~~~
 
+Hazard layers (#96): USGS earthquakes, GDACS alerts and NASA EONET events arrive as records with EXACT pins on
+`/news/map` (`source_class=ALERT`). NASA FIRMS fire detections are listed separately (any signed-in role, newest first,
+kept 14 days; `confidence` is the minimum kept). FIRMS needs `FIRMS_MAP_KEY` in the environment; without it the worker
+never polls FIRMS.
+
+~~~text
+GET /hazards/fires?since=&bbox=w,s,e,n&confidence=low|nominal|high&limit=
+~~~
+
 Layer 2 collection control:
 
 ~~~text

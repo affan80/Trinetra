@@ -19,8 +19,9 @@ from backend.app.db.models import CanonicalRecord, DuplicateCluster, DuplicateCl
 from backend.app.schemas import SOURCE_CLASSES
 from backend.app.services.overview import _public_url, _record_filter
 
-# Registry classes beyond the API's source-create set: alerts (GDACS/USGS, #96) and the registry's catch-all.
-MAP_SOURCE_CLASSES = frozenset(SOURCE_CLASSES | {"ALERT", "OTHER"})
+# Registry classes beyond the API's source-create set: hazard alerts (USGS, GDACS, EONET, FIRMS; #96), public
+# databases (GDELT, #95) and the registry's catch-all.
+MAP_SOURCE_CLASSES = frozenset(SOURCE_CLASSES | {"ALERT", "PUBLIC_DATABASE", "OTHER"})
 
 
 def encode_cursor(effective: datetime, record_id: str) -> str:
