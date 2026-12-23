@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Main window, app origin only: exactly the five bridge commands. No plugin permissions, no remote URLs.",
+  "local": true,
+  "windows": ["main"],
+  "permissions": [
+    "allow-token-get",
+    "allow-token-set",
+    "allow-token-clear",
+    "allow-open-evidence-file",
+    "allow-app-info"
+  ]
+}

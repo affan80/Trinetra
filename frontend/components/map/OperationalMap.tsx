@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { MapPin } from "lucide-react";
 import type { SourceMap, WatchlistSummary } from "@/types/overview";
-import { getSourceMap, tokenKey } from "@/lib/api";
+import { getSourceMap } from "@/lib/api";
+import { useSessionToken } from "@/lib/useSessionToken";
 
 const LeafletMap = dynamic(() => import("@/components/map/LeafletMap"), { ssr: false });
 export type MapStyle = "dark" | "street" | "satellite";
@@ -15,15 +16,15 @@ export function OperationalMap({ watchlists, selectedId, selectedLocationId }: P
   const router = useRouter();
   const [style, setStyle] = useState<MapStyle>("dark");
   const [reports, setReports] = useState<SourceMap | null>(null);
+  const { token } = useSessionToken();
   useEffect(() => {
-    const token = sessionStorage.getItem(tokenKey);
     if (!token) return;
     let active = true;
     const refresh = () => getSourceMap(token).then(value => { if (active) setReports(value); }).catch(() => {});
     refresh();
     const timer = window.setInterval(refresh, 30000);
     return () => { active = false; window.clearInterval(timer); };
-  }, []);
+  }, [token]);
   const markers = watchlists.flatMap(watchlist => watchlist.locations
     .filter(location => location.latitude !== null && location.longitude !== null)
     .map(location => ({ ...location, watchlist })));

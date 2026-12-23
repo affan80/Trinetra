@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { getOverview, getSourceAudit, getSourceOutputs, tokenKey } from "@/lib/api";
+import { getOverview, getSourceAudit, getSourceOutputs } from "@/lib/api";
+import { useSessionToken } from "@/lib/useSessionToken";
 import type { Overview, RawCollectionPage, SourceAudit } from "@/types/overview";
 import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
 
@@ -19,10 +20,11 @@ export default function Graph() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
+  const { token, loaded } = useSessionToken();
   const query = useMemo(() => new URLSearchParams({ type, source, q: search, page: String(page), size: "30" }).toString(), [type, source, search, page]);
 
   useEffect(() => {
-    const token = sessionStorage.getItem(tokenKey);
+    if (!loaded) return;
     if (!token) { queueMicrotask(() => setReady(true)); return; }
     let active = true;
     let timer = 0;
@@ -39,7 +41,7 @@ export default function Graph() {
     };
     void update();
     return () => { active = false; window.clearTimeout(timer); };
-  }, [query]);
+  }, [query, token, loaded]);
 
   const selected = outputs.items.find(item => item.id === selectedId) ?? outputs.items[0] ?? null;
   const pages = Math.max(1, Math.ceil(outputs.total / outputs.size));
@@ -51,7 +53,7 @@ export default function Graph() {
   return <main className="management-page graph-page"><div className="management-bar"><Link href="/"><ArrowLeft size={15} /> Back to Overview</Link><strong>TRINETRA / SOURCE GRAPH</strong></div>
     <div className="management-content"><span className="eyebrow">UNVALIDATED COLLECTION / PROVENANCE</span><h1>Source graph</h1><p>Explore what each site yielded. A feed entry is a collected claim, not a verified real-world event. Open an incident workspace for validated evidence and its lineage.</p>
       {error && <div className="form-error" role="alert">{error}</div>}
-      {!ready ? <p>Loading graph…</p> : !sessionStorage.getItem(tokenKey) ? <p>Sign in on the <Link href="/">Overview</Link> to view the graph.</p> : <>
+      {!ready ? <p>Loading graph…</p> : !token ? <p>Sign in on the <Link href="/">Overview</Link> to view the graph.</p> : <>
         <div className="audit-summary"><div><span>SCANNED SITES</span><strong>{audit?.summary.completed ?? "—"} / {audit?.summary.total ?? "—"}</strong></div><div><span>RSS ENTRIES</span><strong>{audit?.summary.rss_entries ?? "—"}</strong></div><div><span>FAILED / BLOCKED / FORBIDDEN</span><strong>{audit ? `${audit.summary.failed} / ${audit.summary.blocked} / ${audit.summary.forbidden}` : "—"}</strong></div><div><span>CANONICAL RECORDS</span><strong>{overview?.metrics.canonical_records ?? "—"}</strong></div></div>
         <section className="graph-incidents"><h2>Incident workspaces</h2><div className="graph-watchlists">{overview?.watchlists.map(item => <Link key={item.id} href={`/incidents/${encodeURIComponent(item.id)}`}><strong>{item.title}</strong><span>{item.priority} priority · {item.record_count} validated records · {item.locations.length} locations</span><small>Open incident graph →</small></Link>)}{!overview?.watchlists.length && <p>No watchlists are available.</p>}</div></section>
         <div className="audit-toolbar"><h2>Collection lineage</h2><span className="mono">{outputs.total} {type === "RSS_ENTRY" ? "RSS ENTRIES" : "SOURCE ATTEMPTS"}</span></div>

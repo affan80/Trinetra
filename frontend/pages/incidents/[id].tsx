@@ -4,7 +4,10 @@ import { useRouter } from "next/router";
 import { ArrowLeft, ArrowUpRight, GitBranch } from "lucide-react";
 import { OperationalMap } from "@/components/map/OperationalMap";
 import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
-import { getIncident, tokenKey } from "@/lib/api";
+import { getIncident } from "@/lib/api";
+import { report, runId, spikeEnabled } from "@/lib/spikeReport";
+import { tokenStore } from "@/lib/tokenStore";
+import { incidentIdFromLocation, isDesktop } from "@/lib/desktop";
 import type { IncidentContext } from "@/types/overview";
 import { recordCountLabel } from "@/lib/recordCount";
 
@@ -12,7 +15,9 @@ const when = (value: string | null) => value ? new Date(value).toISOString().rep
 
 export default function IncidentWorkspace() {
   const router = useRouter();
-  const id = typeof router.query.id === "string" ? router.query.id : "";
+  const queryId = typeof router.query.id === "string" ? router.query.id : "";
+  // In the static desktop export every incident URL is served by the "_" page; read the real id from the URL.
+  const id = isDesktop && queryId === "_" && router.isReady ? incidentIdFromLocation(window.location.pathname) ?? "" : queryId;
   const locationId = typeof router.query.location === "string" ? router.query.location : null;
   const [incident, setIncident] = useState<IncidentContext | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -20,11 +25,13 @@ export default function IncidentWorkspace() {
 
   useEffect(() => {
     if (!router.isReady || !id) return;
-    const token = sessionStorage.getItem(tokenKey);
-    if (!token) { queueMicrotask(() => setError("Sign in on the Overview to open this workspace.")); return; }
     let active = true;
-    getIncident(id, token, locationId).then(data => {
+    tokenStore.get().then(token => {
+      if (!token) throw new Error("Sign in on the Overview to open this workspace.");
+      return getIncident(id, token, locationId);
+    }).then(data => {
       if (active) { setIncident(data); setSelectedId(current => data.records.some(record => record.id === current) ? current : data.records[0]?.id ?? null); setError(""); }
+      if (active && spikeEnabled) void report("perf", runId(), { event: "interactive", page: "incident", id: data.watchlist.id, t_ms: Date.now() });
     }).catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Incident workspace unavailable"); });
     return () => { active = false; };
   }, [id, locationId, router.isReady]);

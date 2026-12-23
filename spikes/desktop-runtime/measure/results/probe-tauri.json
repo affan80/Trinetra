@@ -1,0 +1,121 @@
+{
+  "runtime": "tauri",
+  "runId": "probe-tauri-1797065063418",
+  "at": "2026-12-12T08:44:59.548Z",
+  "pass": true,
+  "failure": null,
+  "cases": [
+    {
+      "name": "custom_not_granted",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "plugin_shell",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "plugin_fs",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "plugin_http",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "plugin_dialog",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "plugin_updater",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "token_set_number",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "token_set_too_long",
+      "layer": "isolation",
+      "expected": "timeout",
+      "outcome": "timeout",
+      "detail": "no answer in 4 s",
+      "pass": true
+    },
+    {
+      "name": "token_set_bad_shape",
+      "layer": "rust",
+      "expected": "refused",
+      "outcome": "refused",
+      "detail": "invalid_token",
+      "pass": true
+    },
+    {
+      "name": "iframe_remote",
+      "layer": "csp",
+      "expected": "refused",
+      "outcome": "refused",
+      "detail": "CSP frame-src",
+      "pass": true
+    },
+    {
+      "name": "window_open_remote",
+      "layer": "shell",
+      "expected": "refused",
+      "outcome": "refused",
+      "detail": "window.open returned null",
+      "pass": true
+    },
+    {
+      "name": "navigate_remote",
+      "layer": "shell",
+      "expected": "refused",
+      "outcome": "refused",
+      "detail": "trinetra-app://localhost/probe/?run=probe-tauri-1797065063418",
+      "pass": true
+    },
+    {
+      "name": "app_info",
+      "layer": null,
+      "expected": "allowed",
+      "outcome": "allowed",
+      "detail": "{\"version\":\"0.0.1\",\"os\":\"macos\",\"arch\":\"aarch64\"}",
+      "pass": true
+    },
+    {
+      "name": "token_roundtrip",
+      "layer": null,
+      "expected": "allowed",
+      "outcome": "allowed",
+      "detail": "\"cHJvYmU.cHJvYmU.cHJvYmU\"",
+      "pass": true
+    }
+  ]
+}

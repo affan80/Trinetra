@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { proxyAllows } from "@/lib/proxyRoutes";
 
 const base = process.env.API_INTERNAL_URL || "http://127.0.0.1:8000";
 
@@ -13,7 +14,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return sendError(res, 405, "method_not_allowed", "Method not allowed");
   }
   const route = path.join("/");
-  if (!/^(overview(?:\/lineage\/[^/]+)?|incidents\/[^/]+|source-audit(?:\/(?:outputs|map))?|auth\/(?:login|register)|watchlists|collection-jobs)$/.test(route)) {
+  if (!proxyAllows(route, process.env.NEXT_PUBLIC_SPIKE === "1")) {
     return sendError(res, 404, "not_found", "Route not found");
   }
   try {

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import { getSourceAudit, getSourceOutputs, request, tokenKey } from "@/lib/api";
+import { getSourceAudit, getSourceOutputs, request } from "@/lib/api";
+import { useSessionToken } from "@/lib/useSessionToken";
 import type { RawCollectionPage, SourceAudit } from "@/types/overview";
 import { EXTERNAL_LINK_REL, safeExternalUrl } from "@/lib/safeUrl";
 
@@ -15,10 +16,11 @@ export default function Collection() {
   const [page, setPage] = useState(1);
   const [error, setError] = useState("");
   const [ready, setReady] = useState(false);
+  const { token, loaded } = useSessionToken();
   const query = useMemo(() => new URLSearchParams({ page: String(page), size: "50", ...filters }).toString(), [filters, page]);
 
   useEffect(() => {
-    const token = sessionStorage.getItem(tokenKey);
+    if (!loaded) return;
     if (!token) { queueMicrotask(() => setReady(true)); return; }
     let active = true;
     let timer = 0;
@@ -34,13 +36,13 @@ export default function Collection() {
     };
     void update();
     return () => { active = false; window.clearTimeout(timer); };
-  }, [query]);
+  }, [query, token, loaded]);
 
   const pages = Math.max(1, Math.ceil(outputs.total / outputs.size));
   return <main className="management-page"><div className="management-bar"><Link href="/"><ArrowLeft size={15} /> Overview</Link><strong>TRINETRA / COLLECTIONS</strong></div>
     <div className="management-content"><span className="eyebrow">UNVALIDATED COLLECTION</span><h1>Source collection</h1><p>Raw homepage attempts and RSS entries remain separate from validated evidence.</p>
       {error && <div className="form-error" role="alert">{error}</div>}
-      {!ready ? <p>Loading…</p> : !sessionStorage.getItem(tokenKey) ? <p>Sign in on the <Link href="/">overview</Link> to view collection status.</p> : <>
+      {!ready ? <p>Loading…</p> : !token ? <p>Sign in on the <Link href="/">overview</Link> to view collection status.</p> : <>
         <div className="audit-summary">
           <div><span>SCAN STATUS</span><strong>{audit?.status.replaceAll("_", " ") ?? "UNAVAILABLE"}</strong></div>
           <div><span>PROGRESS</span><strong className="mono">{audit ? `${audit.summary.completed} / ${audit.summary.total}` : "—"}</strong></div>

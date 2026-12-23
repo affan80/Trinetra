@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { LoginPanel } from "@/components/auth/LoginPanel";
 import { RecentEvidenceTable } from "@/components/evidence/RecentEvidenceTable";
 import { SourceLineageGraph } from "@/components/graph/SourceLineageGraph";
@@ -8,7 +8,10 @@ import { PipelineHealth } from "@/components/pipeline/PipelineHealth";
 import { AppShell } from "@/components/shell/AppShell";
 import { OperationalTimeline } from "@/components/timeline/OperationalTimeline";
 import { OperationalMetrics } from "@/components/overview/OperationalMetrics";
-import { getLineage, getOverview, getSourceAudit, getSourceOutputs, tokenKey } from "@/lib/api";
+import { getLineage, getOverview, getSourceAudit, getSourceOutputs } from "@/lib/api";
+import { measureFrames, measureMode, report, runId, runPanScript, spikeEnabled } from "@/lib/spikeReport";
+import { signOut as signOutSession } from "@/lib/session";
+import { tokenStore } from "@/lib/tokenStore";
 import type { Lineage, Overview, RawCollectionOutput, SourceAudit } from "@/types/overview";
 
 export function OverviewWorkspace() {
@@ -24,9 +27,12 @@ export function OverviewWorkspace() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const tokenRef = useRef<string | null>(null);
+  useEffect(() => { tokenRef.current = token; }, [token]);
   useEffect(() => {
-    const pending = window.setTimeout(() => setToken(sessionStorage.getItem(tokenKey)), 0);
-    return () => window.clearTimeout(pending);
+    let active = true;
+    void tokenStore.get().then(value => { if (active) setToken(value); }).catch(() => { if (active) setToken(null); });
+    return () => { active = false; };
   }, []);
 
   const refresh = useCallback(async () => {
@@ -34,7 +40,7 @@ export function OverviewWorkspace() {
     setLoading(true);
     try {
       const data = await getOverview(token);
-      if (sessionStorage.getItem(tokenKey) !== token) return;
+      if (tokenRef.current !== token) return;
       setOverview(data);
       setSelectedWatchlistId(current => current && data.watchlists.some(item => item.id === current)
         ? current : data.watchlists[0]?.id ?? null);
@@ -44,7 +50,7 @@ export function OverviewWorkspace() {
     } catch (cause) {
       setOverview(null);
       if (cause instanceof Error && /401|Authentication|token/i.test(cause.message)) {
-        sessionStorage.removeItem(tokenKey);
+        void tokenStore.clear();
         setToken(null);
       }
       setError(cause instanceof Error ? cause.message : "Overview unavailable");
@@ -81,17 +87,33 @@ export function OverviewWorkspace() {
     return () => { current = false; };
   }, [selectedRecordId, token]);
 
+  // Spike #32: report "interactive" once overview data and the first map tiles are on screen.
+  const interactiveReported = useRef(false);
+  useEffect(() => {
+    if (!spikeEnabled || !overview || interactiveReported.current) return;
+    const done = () => {
+      if (interactiveReported.current) return;
+      interactiveReported.current = true;
+      void report("perf", runId(), { event: "interactive", page: "overview", t_ms: Date.now() })
+        .then(() => (measureMode() === "pan" ? measureFrames("pan", runPanScript) : undefined));
+    };
+    if ((window as unknown as { __trinetraTilesLoaded?: boolean }).__trinetraTilesLoaded) done();
+    else window.addEventListener("trinetra:tiles-loaded", done, { once: true });
+    return () => window.removeEventListener("trinetra:tiles-loaded", done);
+  }, [overview]);
+
   function signOut() {
-    sessionStorage.removeItem(tokenKey);
-    setToken(null);
-    setOverview(null);
-    setAudit(null);
-    setLineage(null);
+    void signOutSession(tokenStore).then(failure => {
+      if (failure) { setError(failure); return; }
+      setToken(null);
+      setOverview(null);
+      setAudit(null);
+      setLineage(null);
+    });
   }
 
   if (!token) return <LoginPanel onAuthenticated={value => {
-    sessionStorage.setItem(tokenKey, value);
-    setToken(value);
+    void tokenStore.set(value).then(() => setToken(value)).catch(() => setError("Could not store the session token"));
   }} />;
 
   const selectedWatchlist = overview?.watchlists.find(item => item.id === selectedWatchlistId) ?? null;

@@ -1,0 +1,16 @@
+{
+  "name": "trinetra-spike-tauri",
+  "private": true,
+  "version": "0.0.1",
+  "description": "Throwaway Tauri 2 desktop runtime spike (#32)",
+  "scripts": {
+    "tauri": "tauri",
+    "build": "tauri build --bundles app"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "~2.13.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "~2.13.0"
+  }
+}

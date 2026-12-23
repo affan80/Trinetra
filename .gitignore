@@ -59,6 +59,8 @@ eggs/
 lib/
 # frontend/lib holds app source (API client), not Python build output
 !frontend/lib/
+# spike #32 measurement helpers (run-app, stats), imported by the committed scripts
+!spikes/desktop-runtime/scripts/lib/
 lib64/
 parts/
 sdist/

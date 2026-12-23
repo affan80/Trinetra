@@ -1,0 +1,17 @@
+{
+  "name": "trinetra-spike-electron",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Spike #32: hardened Electron baseline around the static export (throwaway).",
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "test": "node --test \"test/*.test.mjs\"",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "@electron/fuses": "2.1.3",
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0"
+  }
+}
