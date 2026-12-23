@@ -8,6 +8,7 @@ import { cpSync, existsSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { isMain } from "./lib/entry.mjs";
 import { APPS, runApp } from "./lib/run-app.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -21,13 +22,15 @@ export const EXPECTATIONS = {
   interrupt: [{ version: "0.0.1", outcome: "failed-download", stillRunning: true }, { version: "0.0.1", outcome: "installed" }, { version: "0.0.2", outcome: "none" }],
 };
 
+// The app's failure kind (update.rs failure_kind) decides the outcome, so an install or other failure can never
+// pass as the interrupted download that interrupt mode expects (#121 item 6).
+const FAILURE_OUTCOMES = { signature: "rejected-signature", download: "failed-download", install: "failed-install" };
+
 /** Maps an update result report to one of the expectation outcomes. */
 export function classify(result) {
   if (result.outcome === "installed") return "installed";
   if (result.outcome === "none") return "none";
-  const message = String(result.error ?? "").toLowerCase();
-  if (message.includes("signature")) return "rejected-signature";
-  return "failed-download";
+  return FAILURE_OUTCOMES[result.kind] ?? "failed-other";
 }
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -74,4 +77,4 @@ async function main() {
   process.exit(summary.pass ? 0 : 1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) await main();
+if (isMain(import.meta.url, process.argv[1])) await main();

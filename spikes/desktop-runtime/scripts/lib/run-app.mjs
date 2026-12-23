@@ -23,11 +23,15 @@ export function reportPath() {
   return file;
 }
 
-/** Reads the report records appended after `offset`. */
+/** Reads the report records appended after `offset`. Only newline-terminated lines count, because the backend may be
+ * mid-write on the last one, and a line that is not JSON is skipped rather than failing the run (#121 item 7). */
 export function readReports(offset = 0) {
   const file = reportPath();
   if (!existsSync(file)) return [];
-  return readFileSync(file).subarray(offset).toString("utf8").split("\n").filter(Boolean).map(line => JSON.parse(line));
+  const text = readFileSync(file).subarray(offset).toString("utf8");
+  return text.slice(0, text.lastIndexOf("\n") + 1).split("\n").filter(Boolean).flatMap(line => {
+    try { return [JSON.parse(line)]; } catch { return []; }
+  });
 }
 
 /** Removes every keychain item of the spike service. A rebuilt unsigned app cannot read an item the previous build made
