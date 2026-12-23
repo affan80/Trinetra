@@ -212,6 +212,16 @@ never polls FIRMS.
 GET /hazards/fires?since=&bbox=w,s,e,n&confidence=low|nominal|high&limit=
 ~~~
 
+Command center read models (#102; any signed-in role). Hotspots are scored grid cells of recent GDELT events,
+reinforced by FIRMS fires (formula `hotspots-v1`, documented in `backend/app/services/hotspots.py`). The alert feed
+lists GDELT material conflicts, red and orange GDACS/USGS alerts, and fires of 100 MW or more, most severe and newest
+first, paged with `offset`. The overview shows both: a live alert ticker and a hotspots panel.
+
+~~~text
+GET /hotspots?window_hours=48&cell=2&limit=12&include_fires=true
+GET /alerts?hours=24&limit=40&offset=0
+~~~
+
 Layer 2 collection control:
 
 ~~~text

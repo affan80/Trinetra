@@ -4,7 +4,7 @@ import test from "node:test";
 import { proxyAllows } from "./proxyRoutes.ts";
 
 const PRODUCT = ["overview", "overview/lineage/rec-1", "incidents/abc", "source-audit", "source-audit/outputs",
-  "source-audit/map", "auth/login", "auth/register", "watchlists", "collection-jobs"];
+  "source-audit/map", "auth/login", "auth/register", "watchlists", "collection-jobs", "alerts", "hotspots"];
 
 test("product routes are forwarded with or without the spike flag", () => {
   for (const route of PRODUCT) {
@@ -21,7 +21,7 @@ test("spike routes are forwarded only with the spike flag", () => {
 });
 
 test("other routes are refused", () => {
-  for (const route of ["sources", "spike/other", "spike", "overview/lineage/a/b", "auth/admin", "../etc"]) {
+  for (const route of ["sources", "spike/other", "spike", "overview/lineage/a/b", "auth/admin", "../etc", "alerts/x", "hotspotsx"]) {
     assert.equal(proxyAllows(route, true), false, route);
   }
 });

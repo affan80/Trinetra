@@ -29,3 +29,6 @@ Every ported file starts with an `SPDX-License-Identifier: AGPL-3.0-only` line a
 - backend/app/collectors/adapters/eonet.py <- backend/app/api/eonet.py
 - backend/app/collectors/adapters/firms.py <- backend/app/ingest/firms.py
 - backend/app/services/fire_detections.py <- backend/app/ingest/firms.py
+- backend/app/services/hotspots.py <- backend/app/api/hotspots.py
+- backend/app/services/alerts.py <- backend/app/api/alerts.py
+- frontend/components/overview/AlertTicker.tsx <- frontend/src/NewsTicker.jsx

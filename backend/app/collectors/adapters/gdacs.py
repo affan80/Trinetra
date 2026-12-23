@@ -44,6 +44,7 @@ def _items(data) -> list[FeedItem]:
             point=(float(coordinates[1]), float(coordinates[0])),
             point_precision="EXACT",
             point_name=(props.get("country") or "").strip() or None,
+            alert_level=level.lower() or None,
             raw={key: props.get(key) for key in RAW_PROPERTIES if key in props} | {"coordinates": coordinates[:2]},
         ))
     return items

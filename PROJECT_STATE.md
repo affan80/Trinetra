@@ -287,3 +287,21 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
   which is why the source uses NOAA-20.
 - `/news/map` now also accepts `source_class=PUBLIC_DATABASE` (GDELT).
 
+## Hotspots and the alert feed (2026-12-23, #102, ported from Orodruin)
+
+- `GET /api/v1/hotspots`: ported from `api/hotspots.py`. The formula `hotspots-v1` is documented in the service:
+  - Events are weighted by quad class (5 / 2 / 1 / 0.6), times `1 + min(mentions, 30) / 30`, in cells of `cell`
+    degrees.
+  - Fires add `0.3 + min(frp, 100) / 100`, only to cells that already have events.
+  - Ties are ordered by latitude, then longitude.
+- `GET /api/v1/alerts`: ported from `api/alerts.py`.
+  - What it lists: GDELT material conflicts (severity 5/4/3 by mentions), GDACS and USGS records at red (5) or orange
+    (4), and FIRMS fires of 100 MW or more (3).
+  - Order and paging: by severity, newest first, then kind and id; paged with `offset` (at most 1000).
+  - Visibility is filtered in SQL, and only http(s) links are returned.
+  - Orodruin's emergency-aircraft alerts wait for #97.
+- `FeedItem.alert_level` (GDACS level, USGS PAGER) is stored in `processing_quality.alert_level`.
+- Overview (#44): `AlertTicker` (ported from `NewsTicker.jsx`; typed, links only through `safeExternalUrl`, #77) and
+  `HotspotsPanel`. The web proxy forwards `alerts` and `hotspots`. The frontend `tsconfig` allows `.ts` import paths,
+  so `lib/` modules can import each other under both Node's test runner and Next.
+

@@ -183,6 +183,24 @@ def get_news_map(since: datetime | None = None, bbox: str | None = None, source_
                     cursor=cursor, placed=placed)
 
 
+@app.get(settings.api_v1_prefix + "/hotspots")
+def get_hotspots(window_hours: int = Query(48, ge=1, le=720), cell: float = Query(2.0, ge=0.5, le=10.0),
+                 limit: int = Query(12, ge=1, le=50), include_fires: bool = True,
+                 db: Session = Depends(get_db), user=Depends(current_user)):
+    """Threat hotspots (#102): scored grid cells of recent GDELT events, reinforced by fires. Formula hotspots-v1,
+    documented in backend/app/services/hotspots.py."""
+    from backend.app.services.hotspots import hotspots
+    return hotspots(db, user, window_hours=window_hours, cell=cell, limit=limit, include_fires=include_fires)
+
+
+@app.get(settings.api_v1_prefix + "/alerts")
+def get_alerts(hours: int = Query(24, ge=1, le=168), limit: int = Query(40, ge=1, le=100),
+               offset: int = Query(0, ge=0, le=1000), db: Session = Depends(get_db), user=Depends(current_user)):
+    """The alert feed (#102): conflicts, red/orange disasters and intense fires, most severe and newest first."""
+    from backend.app.services.alerts import alert_feed
+    return alert_feed(db, user, hours=hours, limit=limit, offset=offset)
+
+
 @app.get(settings.api_v1_prefix + "/hazards/fires")
 def get_fire_detections(since: datetime | None = None, bbox: str | None = None,
                         confidence: str | None = Query(None, pattern=r"^(low|nominal|high)$"),

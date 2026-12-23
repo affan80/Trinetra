@@ -231,3 +231,11 @@ def test_news_map_accepts_every_registry_source_class():
     from backend.app.services.news_map import MAP_SOURCE_CLASSES
     sources = yaml.safe_load((ROOT / "config" / "source_registry.yaml").read_text())["sources"]
     assert {s.get("source_class", "OTHER") for s in sources if s.get("scope") == "WORLDWIDE"} <= MAP_SOURCE_CLASSES
+
+
+def test_ingest_keeps_the_alert_level_on_the_record(env):
+    engine, poll = env
+    poll("gdacs")
+    with Session(engine) as db:
+        levels = {r.processing_quality.get("alert_level") for r in db.scalars(select(CanonicalRecord))}
+    assert levels == {"green"}

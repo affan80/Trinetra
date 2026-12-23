@@ -254,3 +254,12 @@ def test_firms_header_only_body_is_a_quiet_day(monkeypatch):
     header = VIIRS.decode().splitlines()[0].encode() + b"\n"
     result = firms.collect(spec("firms", FIRMS_URL, ["firms.modaps.eosdis.nasa.gov"]), {}, fetch=stub(header, "text/csv"))
     assert firms.parse_detections(result.fetch.body) == []
+
+
+def test_alert_levels_are_normalised_for_the_alert_feed():
+    """#102 reads alert_level (green/yellow/orange/red) from the record; GDACS and USGS PAGER both set it."""
+    gdacs_item = collect(gdacs, GDACS_URL, ["www.gdacs.org"], GDACS_BODY).items[0]
+    assert gdacs_item.alert_level == "green"
+    quakes = {i.entry_id: i for i in collect(usgs, USGS_URL, ["earthquake.usgs.gov"], USGS_BODY).items}
+    assert (quakes["us7000u7xj"].alert_level, quakes["nc75482696"].alert_level) == ("green", None)
+    assert collect(eonet, EONET_URL, ["eonet.gsfc.nasa.gov"], EONET_BODY).items[0].alert_level is None
