@@ -10,6 +10,7 @@ import { OperationalTimeline } from "@/components/timeline/OperationalTimeline";
 import { OperationalMetrics } from "@/components/overview/OperationalMetrics";
 import { getLineage, getOverview, getSourceAudit, getSourceOutputs } from "@/lib/api";
 import { measureFrames, measureMode, report, runId, runPanScript, spikeEnabled } from "@/lib/spikeReport";
+import { signOut as signOutSession } from "@/lib/session";
 import { tokenStore } from "@/lib/tokenStore";
 import type { Lineage, Overview, RawCollectionOutput, SourceAudit } from "@/types/overview";
 
@@ -102,11 +103,13 @@ export function OverviewWorkspace() {
   }, [overview]);
 
   function signOut() {
-    void tokenStore.clear();
-    setToken(null);
-    setOverview(null);
-    setAudit(null);
-    setLineage(null);
+    void signOutSession(tokenStore).then(failure => {
+      if (failure) { setError(failure); return; }
+      setToken(null);
+      setOverview(null);
+      setAudit(null);
+      setLineage(null);
+    });
   }
 
   if (!token) return <LoginPanel onAuthenticated={value => {

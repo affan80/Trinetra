@@ -2,7 +2,8 @@ import { FormEvent, useState } from "react";
 import { useRouter } from "next/router";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { request, tokenKey } from "@/lib/api";
+import { request } from "@/lib/api";
+import { tokenStore } from "@/lib/tokenStore";
 
 export default function NewWatchlist() {
   const router = useRouter();
@@ -17,7 +18,7 @@ export default function NewWatchlist() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const token = sessionStorage.getItem(tokenKey);
+    const token = await tokenStore.get().catch(() => null);
     if (!token) { setError("Sign in from the overview first."); return; }
     if ((latitude && !longitude) || (!latitude && longitude) || ((latitude || longitude) && !locationName)) {
       setError("Enter a location name and both coordinates, or leave all three blank.");
