@@ -23,7 +23,7 @@ def process(db, record_id: str, actor_id=None) -> dict:
         cluster = assign(db, record, "ORIGINAL", 1.0, "new_cluster", {"reason": "no exact raw or normalized text match"})
         result = _annotation(record, quality, fingerprint, cluster, "ORIGINAL", True)
     db.commit()
-    if actor_id: db.add(AuditLog(event_type="DUPLICATE_DETECTED", user_id=actor_id, new_value={"record_id": record_id, "cluster_id": str(result["cluster_id"]), "relationship": result["relationship"]})); db.commit()
+    if actor_id: db.add(AuditLog(event_type="DUPLICATE_DETECTED", user_id=actor_id, new_value={"record_id": record_id, "cluster_id": str(result["cluster_id"]), "relationship": result["duplicate_relationship"]})); db.commit()
     return result
 
 def _upsert_quality(db, record_id, result):
