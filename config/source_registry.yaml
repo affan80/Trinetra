@@ -5639,3 +5639,355 @@ sources:
   scope: WORLDWIDE
   adapter: discourse
   url: https://community.openstreetmap.org/latest.json
+# Orodruin news feeds (#99; orodruin@a8ae009:backend/app/api/news.py FEEDS), each verified live with
+# scripts/verify_feeds.py on 2026-12-23. Refused: Al-Monitor (HTTP 403), Times of Israel (robots.txt).
+- id: SRC-WW-LE-MONDE
+  name: Le Monde
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.lemonde.fr/
+  allowed_domains:
+  - lemonde.fr
+  - www.lemonde.fr
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - fr
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.lemonde.fr/rss/une.xml
+- id: SRC-WW-RFI
+  name: RFI
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.rfi.fr/
+  allowed_domains:
+  - rfi.fr
+  - www.rfi.fr
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - fr
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.rfi.fr/fr/rss
+- id: SRC-WW-RFI-MOYEN-ORIENT
+  name: RFI Moyen-Orient
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.rfi.fr/
+  allowed_domains:
+  - rfi.fr
+  - www.rfi.fr
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - fr
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.rfi.fr/fr/moyen-orient/rss
+- id: SRC-WW-RFI-AFRIQUE
+  name: RFI Afrique
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.rfi.fr/
+  allowed_domains:
+  - rfi.fr
+  - www.rfi.fr
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - fr
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.rfi.fr/fr/afrique/rss
+- id: SRC-WW-FRANCE24-FR
+  name: France 24 (FR)
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.france24.com/
+  allowed_domains:
+  - france24.com
+  - www.france24.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - fr
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.france24.com/fr/rss
+- id: SRC-WW-FRANCE24-AR
+  name: France 24 (AR)
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.france24.com/
+  allowed_domains:
+  - france24.com
+  - www.france24.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - ar
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.france24.com/ar/rss
+- id: SRC-WW-EURONEWS-FR
+  name: Euronews (FR)
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://fr.euronews.com/
+  allowed_domains:
+  - fr.euronews.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - fr
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://fr.euronews.com/rss
+- id: SRC-WW-ANADOLU-AGENCY
+  name: Anadolu Agency
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.aa.com.tr/
+  allowed_domains:
+  - aa.com.tr
+  - www.aa.com.tr
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.aa.com.tr/en/rss/default?cat=live
+- id: SRC-WW-JERUSALEM-POST
+  name: Jerusalem Post
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.jpost.com/
+  allowed_domains:
+  - jpost.com
+  - www.jpost.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.jpost.com/rss/rssfeedsheadlines.aspx
+- id: SRC-WW-AL-JAZEERA-ARABIC
+  name: Al Jazeera Arabic
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.aljazeera.net/
+  allowed_domains:
+  - aljazeera.net
+  - www.aljazeera.net
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - ar
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.aljazeera.net/aljazeerarss/a7c186be-1baa-4bd4-9d80-a84db769f779/73d0e1b4-532f-45ef-b135-bfdff8b8cab9
+- id: SRC-WW-SKY-NEWS-ARABIA
+  name: Sky News Arabia
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.skynewsarabia.com/
+  allowed_domains:
+  - skynewsarabia.com
+  - www.skynewsarabia.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - ar
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.skynewsarabia.com/rss
+- id: SRC-WW-THE-HACKER-NEWS
+  name: The Hacker News
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://feeds.feedburner.com/
+  allowed_domains:
+  - feeds.feedburner.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://feeds.feedburner.com/TheHackersNews
+- id: SRC-WW-DARK-READING
+  name: Dark Reading
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.darkreading.com/
+  allowed_domains:
+  - darkreading.com
+  - www.darkreading.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.darkreading.com/rss.xml
+- id: SRC-WW-SECURITYWEEK
+  name: SecurityWeek
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.securityweek.com/
+  allowed_domains:
+  - securityweek.com
+  - www.securityweek.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.securityweek.com/feed/
+- id: SRC-WW-INFOSECURITY-MAGAZINE
+  name: Infosecurity Magazine
+  sector:
+  - NEWS
+  source_class: NEWS
+  base_url: https://www.infosecurity-magazine.com/
+  allowed_domains:
+  - infosecurity-magazine.com
+  - www.infosecurity-magazine.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://www.infosecurity-magazine.com/rss/news/
+- id: SRC-WW-GBHACKERS
+  name: GBHackers
+  sector:
+  - BLOG
+  source_class: BLOG
+  base_url: https://gbhackers.com/
+  allowed_domains:
+  - gbhackers.com
+  - www.gbhackers.com
+  enabled: true
+  preferred_adapter: RSS
+  fallback_adapter: NONE
+  language:
+  - en
+  country: []
+  priority: MEDIUM
+  discover_rss: false
+  robots_policy: CHECK
+  auth_type: NONE
+  scope: WORLDWIDE
+  adapter: rss
+  url: https://gbhackers.com/feed/

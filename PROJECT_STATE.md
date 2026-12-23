@@ -241,3 +241,15 @@ The registry has no Reddit, Telegram or other social sources yet (pieces 2–4 o
 - Delays: OK/NOT_MODIFIED → interval; FAILED → interval, then from the 5th failure `interval·2^(n−4)` ≤ 21,600 s;
   RATE_LIMITED → max(Retry-After, interval); ROBOTS_BLOCKED → 86,400 s.
 - Compose: `worldwide-worker` behind profile `worldwide`; exits 2 with a clear message until the gazetteer is built.
+
+## Orodruin news feeds (2026-12-23, #99)
+
+- 16 of Orodruin's feeds (`orodruin@a8ae009:backend/app/api/news.py` `FEEDS`) added as WORLDWIDE RSS sources, each
+  verified live with `scripts/verify_feeds.py` on 2026-12-23: Le Monde, RFI (+ Moyen-Orient, Afrique), France 24 FR
+  and AR, Euronews FR, Anadolu Agency, Jerusalem Post, Al Jazeera Arabic, Sky News Arabia, The Hacker News, Dark
+  Reading, SecurityWeek, Infosecurity Magazine, GBHackers. Language recorded per source (fr, ar, en).
+- Merged, not duplicated: 13 feeds already in the registry (Al Jazeera, BBC World, France 24 EN, DW, Guardian, NYT
+  World, Middle East Eye, Arab News, BleepingComputer, Krebs, The Record; BBC and Guardian Middle East are sections of
+  the world feeds already polled). Orodruin lists France 24 (AR) twice.
+- Refused: Al-Monitor (HTTP 403) and Times of Israel (robots.txt disallows our agent).
+- Orodruin's in-request feed fetching is not ported; the worldwide worker collects these feeds.
