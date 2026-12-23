@@ -166,3 +166,26 @@ def test_report_without_sink_is_unavailable(engine, monkeypatch):
     client = TestClient(make_app(engine))
     res = client.post("/api/v1/spike/report", json={"kind": "perf", "run_id": "r", "payload": {}})
     assert res.status_code == 503
+
+
+@pytest.mark.parametrize("content_type", ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x", None])
+def test_report_requires_json_content_type(engine, tmp_path, monkeypatch, content_type):
+    """A cross-site POST with a CORS-simple content type must not reach the sink (#121 item 1)."""
+    path = tmp_path / "r.jsonl"
+    monkeypatch.setenv("SPIKE_REPORT_PATH", str(path))
+    client = TestClient(make_app(engine))
+    body = json.dumps({"kind": "perf", "run_id": "forged", "payload": {}})
+    headers = {"Content-Type": content_type} if content_type else {}
+    res = client.post("/api/v1/spike/report", content=body, headers=headers)
+    assert res.status_code == 415
+    assert not path.exists()
+
+
+def test_report_accepts_json_with_charset(engine, tmp_path, monkeypatch):
+    path = tmp_path / "r.jsonl"
+    monkeypatch.setenv("SPIKE_REPORT_PATH", str(path))
+    client = TestClient(make_app(engine))
+    body = json.dumps({"kind": "perf", "run_id": "r1", "payload": {}})
+    res = client.post("/api/v1/spike/report", content=body, headers={"Content-Type": "application/json; charset=utf-8"})
+    assert res.status_code == 204
+    assert len(path.read_text().splitlines()) == 1

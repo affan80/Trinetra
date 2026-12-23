@@ -56,6 +56,10 @@ def install_spike(app: FastAPI) -> None:
         path = os.getenv("SPIKE_REPORT_PATH")
         if not path:
             raise HTTPException(503, "SPIKE_REPORT_PATH is not set")
+        # Only JSON: any other type is a CORS "simple" request a cross-site page can send without a preflight (#121).
+        media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+        if media_type != "application/json":
+            raise HTTPException(415, "Content-Type must be application/json")
         declared = request.headers.get("content-length")
         if declared and declared.isdigit() and int(declared) > MAX_REPORT_BYTES:
             raise HTTPException(413, "Report too large")
