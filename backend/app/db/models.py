@@ -1,7 +1,7 @@
 import enum
 import uuid
 from datetime import datetime, timezone
-from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, Enum, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, BigInteger, Boolean, CheckConstraint, DateTime, Enum, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
 from sqlalchemy import event, func, inspect as sa_inspect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
@@ -275,6 +275,48 @@ class DuplicateClusterMember(Base):
 
 PLACEMENT_METHODS = ("FEED_COORDINATES", "DATELINE", "TITLE", "SUMMARY", "UNPLACED")
 PLACEMENT_PRECISIONS = ("EXACT", "CITY", "COUNTRY")
+
+
+class GdeltActor(Base):
+    """An actor named in GDELT events (#95). ``code`` is GDELT's actor code, or the name when the code is blank."""
+    __tablename__ = "gdelt_actors"
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
+    code: Mapped[str] = mapped_column(String(120), unique=True)
+    name: Mapped[str] = mapped_column(String(255))
+    country_code: Mapped[str | None] = mapped_column(String(3))
+    type_code: Mapped[str | None] = mapped_column(String(3))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class GdeltEvent(Base):
+    """One GDELT 2.0 event (#95), keyed by GLOBALEVENTID so a slice ingested twice adds nothing. ``record_id`` is the
+    canonical record of the article the event was coded from; the record carries evidence, visibility and the pin."""
+    __tablename__ = "gdelt_events"
+    global_event_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=False)
+    record_id: Mapped[str | None] = mapped_column(ForeignKey("canonical_records.record_id"), index=True)
+    source_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("sources.id"))
+    sqldate: Mapped[int | None] = mapped_column(Integer)
+    date_added: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), index=True)
+    event_code: Mapped[str | None] = mapped_column(String(8))
+    event_base_code: Mapped[str | None] = mapped_column(String(8))
+    event_root_code: Mapped[str | None] = mapped_column(String(4))
+    quad_class: Mapped[int | None] = mapped_column(Integer)
+    goldstein: Mapped[float | None] = mapped_column(Float)
+    avg_tone: Mapped[float | None] = mapped_column(Float)
+    num_mentions: Mapped[int | None] = mapped_column(Integer)
+    num_sources: Mapped[int | None] = mapped_column(Integer)
+    num_articles: Mapped[int | None] = mapped_column(Integer)
+    actor1_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("gdelt_actors.id"), index=True)
+    actor2_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("gdelt_actors.id"), index=True)
+    geo_type: Mapped[int | None] = mapped_column(Integer)
+    geo_fullname: Mapped[str | None] = mapped_column(String(255))
+    geo_country: Mapped[str | None] = mapped_column(String(2))
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    source_url: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+    actor1 = relationship("GdeltActor", foreign_keys=[actor1_id])
+    actor2 = relationship("GdeltActor", foreign_keys=[actor2_id])
 
 
 class RecordPlacement(Base):

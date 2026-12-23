@@ -151,3 +151,15 @@ def test_every_placement_kind_stores_as_a_record_placement(gaz, title, summary, 
         row = db.scalar(select(RecordPlacement))
         assert (row.method, row.precision, row.latitude, row.place_name, row.placer_version) == (
             placement.method, placement.precision, placement.latitude, placement.place_name, "gazetteer-1")
+
+
+def test_feed_point_keeps_the_source_precision_and_place_name(gaz):
+    """GDELT ActionGeo points are city or country centroids, not exact positions (#95)."""
+    placement = place("Assault in Kabul", "", (34.5, 69.2), gaz, point_precision="CITY", point_name="Kabul, Kabul, Afghanistan")
+    assert (placement.method, placement.precision, placement.place_name) == ("FEED_COORDINATES", "CITY", "Kabul, Kabul, Afghanistan")
+    assert placement.evidence == "source location 'Kabul, Kabul, Afghanistan'"
+
+
+def test_feed_point_rejects_unknown_precision(gaz):
+    with pytest.raises(ValueError):
+        place("t", "", (1.0, 2.0), gaz, point_precision="STREET")

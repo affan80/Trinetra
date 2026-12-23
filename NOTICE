@@ -21,3 +21,6 @@ Every ported file starts with an `SPDX-License-Identifier: AGPL-3.0-only` line a
 
 ## Ported files
 <!-- One line per file: - <path in TRINETRA> <- <path in Orodruin> -->
+- backend/app/collectors/adapters/gdelt.py <- backend/app/ingest/gdelt.py
+- backend/app/collectors/cameo.py <- backend/app/cameo.py
+- backend/app/services/gdelt_events.py <- backend/app/api/events.py

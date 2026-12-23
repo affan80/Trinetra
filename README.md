@@ -197,6 +197,12 @@ GET    /watchlists/{id}/monitoring-profile
 GET    /watchlists/{id}/audit
 ~~~
 
+GDELT events (#95; any signed-in role, newest first):
+
+~~~text
+GET /gdelt/events?since=&root_code=&quad_class=&country=&actor=&bbox=w,s,e,n&limit=
+~~~
+
 Layer 2 collection control:
 
 ~~~text

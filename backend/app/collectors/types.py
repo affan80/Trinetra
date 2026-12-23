@@ -53,6 +53,10 @@ class FeedItem:
     author: str | None
     point: tuple[float, float] | None  # (lat, lon), only when the source itself supplies coordinates
     raw: dict = field(default_factory=dict)  # JSON-serialisable source fields, preserved as evidence
+    # How precise the source says `point` is (EXACT, CITY or COUNTRY), and the place it names, if any. GDELT's
+    # ActionGeo points are city or region centroids, not exact positions (#95).
+    point_precision: str = "EXACT"
+    point_name: str | None = None
 
 
 @dataclass
