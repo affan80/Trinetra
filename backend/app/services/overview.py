@@ -3,9 +3,10 @@
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
-from sqlalchemy import distinct, exists, func, select
+from sqlalchemy import distinct, exists, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
+from backend.app.services.visibility import worldwide_raw_clause, worldwide_record_clause
 from backend.app.db.seed import DEMO_URI_PREFIX, demo_seed_enabled, seed_user_watchlist
 from backend.app.db.models import (
     AuditLog,
@@ -71,13 +72,13 @@ def _demo_raw_filter():
 def _record_filter(user):
     if user.role.value == "ADMIN":
         return _demo_record_filter()
-    return (CanonicalRecord.watchlist_id.in_(_owned_watchlist_ids(user)), *_demo_record_filter())
+    return (or_(CanonicalRecord.watchlist_id.in_(_owned_watchlist_ids(user)), worldwide_record_clause()), *_demo_record_filter())
 
 
 def _raw_filter(user):
     if user.role.value == "ADMIN":
         return _demo_raw_filter()
-    return (RawObject.watchlist_id.in_(_owned_watchlist_ids(user)), *_demo_raw_filter())
+    return (or_(RawObject.watchlist_id.in_(_owned_watchlist_ids(user)), worldwide_raw_clause()), *_demo_raw_filter())
 
 
 def _job_filter(user):

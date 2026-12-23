@@ -18,6 +18,7 @@ from backend.app.schemas import LoginIn, RegisterIn, WatchlistIn, WatchlistPatch
 from backend.app.services.monitoring_profile_builder import build
 from backend.app.services.query_expander import expand
 from backend.app.services.requirement_parser import parse_watchlist
+from backend.app.services.visibility import is_worldwide
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -184,7 +185,7 @@ def find_watchlist(wid, db, user=None):
 def ensure_record_access(record, db, user):
     if not record: raise HTTPException(404, "Record not found")
     if record.watchlist_id: find_watchlist(record.watchlist_id, db, user)
-    elif user.role != Role.ADMIN: raise HTTPException(404, "Record not found")
+    elif user.role != Role.ADMIN and not is_worldwide(db, record): raise HTTPException(404, "Record not found")
     return record
 
 def ensure_plan_access(plan, db, user):
@@ -321,11 +322,12 @@ def get_object_store():
 
 
 def _visible_evidence(raw, db, user):
-    """Evidence follows its watchlist's visibility; evidence with no watchlist is ADMIN-only (as for records)."""
+    """Evidence follows its watchlist's visibility. Evidence with no watchlist is visible to everyone when its source is
+    WORLDWIDE, and is otherwise ADMIN-only (as for records)."""
     if raw.watchlist_id:
         try: find_watchlist(raw.watchlist_id, db, user); return True
         except HTTPException: return False
-    return user.role == Role.ADMIN
+    return user.role == Role.ADMIN or is_worldwide(db, raw)
 
 
 def _find_evidence(evidence_id, db, user):
