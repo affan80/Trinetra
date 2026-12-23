@@ -2,6 +2,7 @@ import uuid
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
@@ -18,6 +19,7 @@ from backend.app.schemas import LoginIn, RegisterIn, WatchlistIn, WatchlistPatch
 from backend.app.services.monitoring_profile_builder import build
 from backend.app.services.query_expander import expand
 from backend.app.services.requirement_parser import parse_watchlist
+from backend.app.services.visibility import is_worldwide
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
@@ -149,6 +151,37 @@ def source_audit_map(user=Depends(current_user)):
     return {"items": items, "total_entries": total, "unmapped_entries": total - len(items)}
 
 
+NEWS_MAP_MAX_WINDOW = timedelta(days=7, minutes=5)  # 7 days, plus slack for the client's clock and request time
+
+
+def _parse_bbox(value: str | None):
+    if value is None: return None
+    try: west, south, east, north = (float(part) for part in value.split(","))
+    except ValueError: raise HTTPException(422, "bbox must be four numbers: west,south,east,north")
+    if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+        raise HTTPException(422, "bbox must satisfy -180 <= west < east <= 180 and -90 <= south < north <= 90")
+    return west, south, east, north
+
+
+@app.get(settings.api_v1_prefix + "/news/map")
+def get_news_map(since: datetime | None = None, bbox: str | None = None, source_class: list[str] | None = Query(None),
+                 limit: int = Query(1000, ge=1, le=2000), cursor: str | None = None, placed: bool = True,
+                 db: Session = Depends(get_db), user=Depends(current_user)):
+    """Placed worldwide and permitted records for the live news map, newest first (spec §7.5)."""
+    from backend.app.services.news_map import MAP_SOURCE_CLASSES, decode_cursor, news_map
+    now = datetime.now(timezone.utc)
+    since = (since or now - timedelta(hours=24))
+    since = since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since
+    if since < now - NEWS_MAP_MAX_WINDOW: raise HTTPException(422, "since must be within the last 7 days")
+    unknown = sorted(set(source_class or []) - MAP_SOURCE_CLASSES)
+    if unknown: raise HTTPException(422, f"unknown source_class: {', '.join(unknown)}")
+    if cursor:
+        try: decode_cursor(cursor)
+        except ValueError: raise HTTPException(422, "invalid cursor")
+    return news_map(db, user, since=since, bbox=_parse_bbox(bbox), source_classes=source_class, limit=limit,
+                    cursor=cursor, placed=placed)
+
+
 @app.get(settings.api_v1_prefix + "/overview/lineage/{record_id}")
 def overview_lineage(record_id: str, db: Session = Depends(get_db), user=Depends(current_user)):
     from backend.app.services.overview import build_lineage
@@ -181,10 +214,14 @@ def find_watchlist(wid, db, user=None):
     if user and user.role != Role.ADMIN and w.created_by != user.id: raise HTTPException(404, "Watchlist not found")
     return w
 
-def ensure_record_access(record, db, user):
+def ensure_record_access(record, db, user, *, write=False):
+    """Watchlist records follow their watchlist. A record with no watchlist is ADMIN-only, except that everyone may
+    read a worldwide public one; changing it (``write``) stays ADMIN-only, because it is shared by every user."""
     if not record: raise HTTPException(404, "Record not found")
     if record.watchlist_id: find_watchlist(record.watchlist_id, db, user)
-    elif user.role != Role.ADMIN: raise HTTPException(404, "Record not found")
+    elif user.role != Role.ADMIN:
+        if not is_worldwide(db, record): raise HTTPException(404, "Record not found")
+        if write: raise HTTPException(403, "Worldwide records are changed by an administrator")
     return record
 
 def ensure_plan_access(plan, db, user):
@@ -321,11 +358,12 @@ def get_object_store():
 
 
 def _visible_evidence(raw, db, user):
-    """Evidence follows its watchlist's visibility; evidence with no watchlist is ADMIN-only (as for records)."""
+    """Evidence follows its watchlist's visibility. Evidence with no watchlist is visible to everyone when its source is
+    WORLDWIDE, and is otherwise ADMIN-only (as for records)."""
     if raw.watchlist_id:
         try: find_watchlist(raw.watchlist_id, db, user); return True
         except HTTPException: return False
-    return user.role == Role.ADMIN
+    return user.role == Role.ADMIN or is_worldwide(db, raw)
 
 
 def _find_evidence(evidence_id, db, user):
@@ -345,6 +383,8 @@ def evidence_detail(evidence_id: str, db: Session = Depends(get_db), user=Depend
 def evidence_integrity(evidence_id: str, db: Session = Depends(get_db), user=Depends(current_user), store: ObjectStore = Depends(get_object_store)):
     """Re-hash the stored original and its derivatives against their recorded SHA-256."""
     raw = _find_evidence(evidence_id, db, user)
+    if raw.watchlist_id is None and user.role != Role.ADMIN:  # re-hashing shared evidence is an administrator's job
+        raise HTTPException(403, "Integrity checks of worldwide evidence are run by an administrator")
     derivatives = db.scalars(select(DerivedArtefact).where(DerivedArtefact.raw_object_id == raw.id).order_by(DerivedArtefact.created_at, DerivedArtefact.id)).all()
     return {"evidence_id": raw.evidence_id, "status": integrity_status(store, raw.object_uri, raw.sha256),
             "derivatives": [{"artefact_id": d.artefact_id, "status": integrity_status(store, d.object_uri, d.sha256)} for d in derivatives]}
@@ -352,7 +392,7 @@ from backend.app.dedup.services.dedup_pipeline import process as process_dedup
 
 @app.post(settings.api_v1_prefix + "/records/{record_id}/deduplicate")
 def deduplicate_record(record_id: str, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
-    ensure_record_access(db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id == record_id)), db, user)
+    ensure_record_access(db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id == record_id)), db, user, write=True)
     try: return process_dedup(db, record_id, user.id)
     except ValueError as exc: raise HTTPException(404, str(exc))
 

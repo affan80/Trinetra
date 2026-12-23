@@ -2,7 +2,7 @@ import enum
 import uuid
 from datetime import datetime, timezone
 from sqlalchemy import JSON, Boolean, CheckConstraint, DateTime, Enum, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
-from sqlalchemy import event, inspect as sa_inspect
+from sqlalchemy import event, func, inspect as sa_inspect
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from backend.app.db.database import Base
 from backend.app.db.enums import EntityType, KeywordKind, Priority, Role, WatchlistStatus
@@ -240,11 +240,16 @@ class RecordFingerprint(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
 
 
+# The live news map's newest-first order and keyset cursor (Alembic 0005).
+Index("ix_canonical_records_effective_time",
+      func.coalesce(CanonicalRecord.published_at, CanonicalRecord.retrieved_at).desc(), CanonicalRecord.record_id.desc())
+
+
 class DuplicateCluster(Base):
     __tablename__ = "duplicate_clusters"
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
     cluster_type: Mapped[str] = mapped_column(String(40))
-    representative_record_id: Mapped[str] = mapped_column(ForeignKey("canonical_records.record_id"))
+    representative_record_id: Mapped[str] = mapped_column(ForeignKey("canonical_records.record_id"), index=True)
     member_count: Mapped[int] = mapped_column(Integer, default=0)
     status: Mapped[ClusterStatus] = mapped_column(Enum(ClusterStatus), default=ClusterStatus.ACTIVE)
     version: Mapped[int] = mapped_column(Integer, default=1)
@@ -257,7 +262,7 @@ class DuplicateClusterMember(Base):
     __tablename__ = "duplicate_cluster_members"
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uid)
     cluster_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("duplicate_clusters.id"))
-    record_id: Mapped[str] = mapped_column(ForeignKey("canonical_records.record_id"))
+    record_id: Mapped[str] = mapped_column(ForeignKey("canonical_records.record_id"), index=True)
     relationship_type: Mapped[str] = mapped_column(String(40))
     similarity_score: Mapped[float] = mapped_column(Float, default=1.0)
     detection_method: Mapped[str] = mapped_column(String(60))

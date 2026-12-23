@@ -3,9 +3,10 @@
 from datetime import datetime, timedelta, timezone
 from urllib.parse import urlsplit
 
-from sqlalchemy import distinct, exists, func, select
+from sqlalchemy import distinct, exists, func, or_, select
 from sqlalchemy.orm import Session, aliased
 
+from backend.app.services.visibility import worldwide_raw_clause, worldwide_record_clause
 from backend.app.db.seed import DEMO_URI_PREFIX, demo_seed_enabled, seed_user_watchlist
 from backend.app.db.models import (
     AuditLog,
@@ -51,13 +52,13 @@ def _visible_watchlists(db: Session, user) -> list[Watchlist]:
     return list(db.scalars(query))
 
 
-def _demo_record_filter():
+def _demo_record_filter(record=CanonicalRecord):
     """Hide records whose raw evidence is demo data, unless demo seeding is switched on. Rows are kept, not deleted."""
     if demo_seed_enabled():
         return ()
     demo_raw = aliased(RawObject)  # its own alias, so it never correlates to a RawObject joined in the outer query
     return (~exists().where(
-        demo_raw.evidence_id == CanonicalRecord.evidence_id,
+        demo_raw.evidence_id == record.evidence_id,
         demo_raw.object_uri.startswith(DEMO_URI_PREFIX),
     ),)
 
@@ -68,16 +69,18 @@ def _demo_raw_filter():
     return (~RawObject.object_uri.startswith(DEMO_URI_PREFIX),)
 
 
-def _record_filter(user):
+def _record_filter(user, record=CanonicalRecord):
+    """The records ``user`` may see. ``record`` may be an alias of CanonicalRecord."""
     if user.role.value == "ADMIN":
-        return _demo_record_filter()
-    return (CanonicalRecord.watchlist_id.in_(_owned_watchlist_ids(user)), *_demo_record_filter())
+        return _demo_record_filter(record)
+    return (or_(record.watchlist_id.in_(_owned_watchlist_ids(user)), worldwide_record_clause(record)),
+            *_demo_record_filter(record))
 
 
 def _raw_filter(user):
     if user.role.value == "ADMIN":
         return _demo_raw_filter()
-    return (RawObject.watchlist_id.in_(_owned_watchlist_ids(user)), *_demo_raw_filter())
+    return (or_(RawObject.watchlist_id.in_(_owned_watchlist_ids(user)), worldwide_raw_clause()), *_demo_raw_filter())
 
 
 def _job_filter(user):
