@@ -174,3 +174,18 @@ def test_worldwide_cluster_members_visible(env, role):
     members = client.get(f"/api/v1/duplicate-clusters/{cluster_id}/members", headers=headers)
     assert members.status_code == 200
     assert [m["record_id"] for m in members.json()["members"]] == [record_id]
+
+
+@pytest.mark.parametrize("role", [Role.ANALYST, Role.VIEWER])
+def test_worldwide_record_is_read_only_for_non_admins(env, role):
+    """Review finding 3: reading a worldwide record does not grant deduplicate or integrity re-hashing."""
+    client, user, record, _, count_quality = env
+    record_id, evidence_id, _ = record("ww-write")
+    _, headers = user(role)
+    before = count_quality()
+    assert client.post(f"/api/v1/records/{record_id}/deduplicate", headers=headers).status_code == 403
+    assert count_quality() == before
+    assert client.get(f"/api/v1/evidence/{evidence_id}/integrity", headers=headers).status_code == 403
+    _, admin = user(Role.ADMIN)
+    assert client.post(f"/api/v1/records/{record_id}/deduplicate", headers=admin).status_code == 200
+    assert client.get(f"/api/v1/evidence/{evidence_id}/integrity", headers=admin).status_code == 200

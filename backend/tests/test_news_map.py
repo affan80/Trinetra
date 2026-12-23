@@ -217,3 +217,37 @@ def test_non_http_url_dropped(env):
     viewer, _ = headers()
     assert client.get("/api/v1/news/map", headers=viewer).json()["items"][0]["url"] is None
 
+
+
+def test_flipping_one_source_keeps_another_sources_copy_on_the_map(env):
+    """Review finding 2: a hidden representative must not hide the visible copies of its story."""
+    client, headers, record, _, representative_of = env
+    record("wire-a", source="FlippedWire", text="Same wire story", published=NOW - timedelta(hours=2))
+    record("wire-b", source="StillWorldwide", text="Same wire story", published=NOW - timedelta(hours=1))
+    record("wire-c", source="AlsoWorldwide", text="Same wire story", published=NOW - timedelta(minutes=30))
+    assert representative_of("wire-b") == "wire-a"
+    from backend.app.db.database import get_db as _get_db
+    db = next(app.dependency_overrides[_get_db]())
+    db.query(Source).filter(Source.name == "FlippedWire").update({"scope": "WATCHLIST"}); db.commit()
+    viewer, _ = headers()
+    items = client.get("/api/v1/news/map", headers=viewer).json()["items"]
+    assert [item["record_id"] for item in items] == ["wire-b"]  # one pin: the lowest visible record id stands in
+    assert items[0]["other_sources"] == ["AlsoWorldwide"]  # the hidden source is never named
+    admin, _ = headers(Role.ADMIN)
+    assert [item["record_id"] for item in client.get("/api/v1/news/map", headers=admin).json()["items"]] == ["wire-a"]
+
+
+def test_map_query_has_no_window_function(env):
+    """Review finding 1: a row_number() window over every placement made the page query unusable on PostgreSQL."""
+    from sqlalchemy import event
+    client, headers, record, _, _ = env
+    record("plain")
+    from backend.app.db.database import get_db as _get_db
+    db = next(app.dependency_overrides[_get_db]())
+    statements = []
+    event.listen(db.get_bind(), "before_cursor_execute", lambda *args: statements.append(args[2]))
+    from backend.app.services.news_map import news_map
+    from types import SimpleNamespace
+    news_map(db, SimpleNamespace(id=uuid.uuid4(), role=Role.ADMIN), since=NOW - timedelta(days=1), bbox=None,
+             source_classes=None, limit=10, cursor=None)
+    assert statements and not any("row_number" in statement.lower() for statement in statements)

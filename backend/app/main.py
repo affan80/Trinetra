@@ -214,10 +214,14 @@ def find_watchlist(wid, db, user=None):
     if user and user.role != Role.ADMIN and w.created_by != user.id: raise HTTPException(404, "Watchlist not found")
     return w
 
-def ensure_record_access(record, db, user):
+def ensure_record_access(record, db, user, *, write=False):
+    """Watchlist records follow their watchlist. A record with no watchlist is ADMIN-only, except that everyone may
+    read a worldwide public one; changing it (``write``) stays ADMIN-only, because it is shared by every user."""
     if not record: raise HTTPException(404, "Record not found")
     if record.watchlist_id: find_watchlist(record.watchlist_id, db, user)
-    elif user.role != Role.ADMIN and not is_worldwide(db, record): raise HTTPException(404, "Record not found")
+    elif user.role != Role.ADMIN:
+        if not is_worldwide(db, record): raise HTTPException(404, "Record not found")
+        if write: raise HTTPException(403, "Worldwide records are changed by an administrator")
     return record
 
 def ensure_plan_access(plan, db, user):
@@ -379,6 +383,8 @@ def evidence_detail(evidence_id: str, db: Session = Depends(get_db), user=Depend
 def evidence_integrity(evidence_id: str, db: Session = Depends(get_db), user=Depends(current_user), store: ObjectStore = Depends(get_object_store)):
     """Re-hash the stored original and its derivatives against their recorded SHA-256."""
     raw = _find_evidence(evidence_id, db, user)
+    if raw.watchlist_id is None and user.role != Role.ADMIN:  # re-hashing shared evidence is an administrator's job
+        raise HTTPException(403, "Integrity checks of worldwide evidence are run by an administrator")
     derivatives = db.scalars(select(DerivedArtefact).where(DerivedArtefact.raw_object_id == raw.id).order_by(DerivedArtefact.created_at, DerivedArtefact.id)).all()
     return {"evidence_id": raw.evidence_id, "status": integrity_status(store, raw.object_uri, raw.sha256),
             "derivatives": [{"artefact_id": d.artefact_id, "status": integrity_status(store, d.object_uri, d.sha256)} for d in derivatives]}
@@ -386,7 +392,7 @@ from backend.app.dedup.services.dedup_pipeline import process as process_dedup
 
 @app.post(settings.api_v1_prefix + "/records/{record_id}/deduplicate")
 def deduplicate_record(record_id: str, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
-    ensure_record_access(db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id == record_id)), db, user)
+    ensure_record_access(db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id == record_id)), db, user, write=True)
     try: return process_dedup(db, record_id, user.id)
     except ValueError as exc: raise HTTPException(404, str(exc))
 

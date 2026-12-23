@@ -272,3 +272,21 @@ def test_real_rss_adapter_output_ingests_end_to_end(db, store, gaz):
     assert all("<" not in r.title for r in records)
     again = ingest(db, job, source, collect_feed(spec, {}, fetch=fetch), object_store=store, gazetteer=gaz, now=NOW)
     assert (again.new_records, again.skipped) == (0, len(polled.items))
+
+
+def test_record_is_never_committed_without_its_placement(db, store, gaz, monkeypatch):
+    """Review finding 5: dedup committed the record before its placement, so a failure in between left a record that
+    was never pinned, never counted as unplaced, and never retried (later polls skip entries already seen)."""
+    import backend.app.services.feed_ingest as feed_ingest
+    source, job = worldwide(db)
+
+    def broken_place(*args, **kwargs):
+        raise RuntimeError("placer crashed")
+
+    monkeypatch.setattr(feed_ingest, "place", broken_place)
+    with pytest.raises(RuntimeError):
+        run(db, store, gaz, source, job, item("crash-1", "Curfew eased"))
+    db.rollback()
+    assert db.scalar(select(func.count()).select_from(CanonicalRecord)) == 0
+    monkeypatch.undo()
+    assert run(db, store, gaz, source, job, item("crash-1", "Curfew eased")).new_records == 1  # retried on the next poll

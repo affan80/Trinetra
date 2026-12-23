@@ -19,8 +19,9 @@ def _worldwide_source_ids():
     return select(source.id).where(source.scope == "WORLDWIDE")
 
 
-def worldwide_record_clause():
-    return and_(CanonicalRecord.watchlist_id.is_(None), CanonicalRecord.source_id.in_(_worldwide_source_ids()))
+def worldwide_record_clause(record=CanonicalRecord):
+    """``record`` may be an alias of CanonicalRecord, to test a record other than the outer query's."""
+    return and_(record.watchlist_id.is_(None), record.source_id.in_(_worldwide_source_ids()))
 
 
 def worldwide_raw_clause():

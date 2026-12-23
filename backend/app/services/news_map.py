@@ -1,7 +1,10 @@
 """Read model for the live news map (live news map spec §7.5, plan Task 12).
 
 Items are the visible records whose newest placement has a point (or, with ``placed=False``, whose newest placement
-is UNPLACED). Only one record per duplicate cluster is returned: its representative. Records are ordered newest
+is UNPLACED). Only one record per duplicate cluster is returned: its representative when the user can see it,
+otherwise the visible member with the lowest record id, so hiding one source never hides another source's copy of
+the same story. Every subquery is a correlated EXISTS on an indexed key (no window function over all placements),
+so the plan stays cheap however many placements exist. Records are ordered newest
 first by effective time, ``coalesce(published_at, retrieved_at)``, then record id, and paged with an opaque cursor
 over that pair. Every filter is SQL, so visibility applies before LIMIT, and the query count is fixed.
 """
@@ -40,28 +43,40 @@ def _utc(value: datetime) -> datetime:
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
 
 
-def _newest_placement():
-    ranked = select(
-        RecordPlacement,
-        func.row_number().over(partition_by=RecordPlacement.record_id,
-                               order_by=(RecordPlacement.created_at.desc(), RecordPlacement.id.desc())).label("rank"),
-    ).subquery()
-    return aliased(RecordPlacement, ranked), ranked.c.rank
+def _is_newest(placement):
+    """True for a record's newest placement: no other placement of it is later (ties broken by id)."""
+    newer = aliased(RecordPlacement)
+    return ~exists(select(newer.id).where(
+        newer.record_id == placement.record_id,
+        or_(newer.created_at > placement.created_at, and_(newer.created_at == placement.created_at, newer.id > placement.id)),
+    ))
 
 
-def _not_shadowed():
-    """True for a cluster's representative and for records in no cluster."""
-    member, cluster = aliased(DuplicateClusterMember), aliased(DuplicateCluster)
-    return ~exists(select(member.id).join(cluster, cluster.id == member.cluster_id)
-                   .where(member.record_id == CanonicalRecord.record_id,
-                          cluster.representative_record_id != CanonicalRecord.record_id))
+def _stands_for_its_cluster(user):
+    """True for the record that stands for its duplicate cluster to ``user``, and for records in no cluster.
+
+    A record is outranked by a visible member of one of its clusters that is the representative or, when the record
+    is not the representative itself, has a lower record id. So the representative stands when the user can see it;
+    otherwise the visible member with the lowest record id does.
+    """
+    mine, theirs, cluster = aliased(DuplicateClusterMember), aliased(DuplicateClusterMember), aliased(DuplicateCluster)
+    other = aliased(CanonicalRecord)
+    outranks = or_(theirs.record_id == cluster.representative_record_id,
+                   and_(CanonicalRecord.record_id != cluster.representative_record_id,
+                        theirs.record_id < CanonicalRecord.record_id))
+    return ~exists(select(theirs.id).select_from(mine)
+                   .join(theirs, theirs.cluster_id == mine.cluster_id)
+                   .join(cluster, cluster.id == mine.cluster_id)
+                   .join(other, other.record_id == theirs.record_id)
+                   .where(mine.record_id == CanonicalRecord.record_id, theirs.record_id != CanonicalRecord.record_id,
+                          outranks, *_record_filter(user, other)))
 
 
 def news_map(db: Session, user, *, since: datetime, bbox: tuple[float, float, float, float] | None,
              source_classes: list[str] | None, limit: int, cursor: str | None, placed: bool = True) -> dict:
-    placement, rank = _newest_placement()
+    placement = RecordPlacement
     effective = func.coalesce(CanonicalRecord.published_at, CanonicalRecord.retrieved_at)
-    base = [rank == 1, effective >= _utc(since), _not_shadowed(), *_record_filter(user)]
+    base = [_is_newest(placement), effective >= _utc(since), _stands_for_its_cluster(user), *_record_filter(user)]
     if source_classes:
         base.append(Source.source_class.in_(source_classes))
 
@@ -104,21 +119,20 @@ def news_map(db: Session, user, *, since: datetime, bbox: tuple[float, float, fl
     return {"items": items, "next_cursor": next_cursor, "unplaced_count": unplaced_count}
 
 
-def _other_sources(db: Session, user, representative_ids: list[str]) -> dict[str, set[str]]:
-    """Source names of the other visible members of each representative's cluster, in one query."""
-    if not representative_ids:
+def _other_sources(db: Session, user, record_ids: list[str]) -> dict[str, set[str]]:
+    """Source names of the other visible members of each shown record's clusters, in one query."""
+    if not record_ids:
         return {}
-    cluster = aliased(DuplicateCluster)
+    mine, theirs = aliased(DuplicateClusterMember), aliased(DuplicateClusterMember)
     rows = db.execute(
-        select(cluster.representative_record_id, Source.name)
-        .select_from(DuplicateClusterMember)
-        .join(cluster, cluster.id == DuplicateClusterMember.cluster_id)
-        .join(CanonicalRecord, CanonicalRecord.record_id == DuplicateClusterMember.record_id)
+        select(mine.record_id, Source.name)
+        .select_from(mine)
+        .join(theirs, theirs.cluster_id == mine.cluster_id)
+        .join(CanonicalRecord, CanonicalRecord.record_id == theirs.record_id)
         .join(Source, Source.id == CanonicalRecord.source_id)
-        .where(cluster.representative_record_id.in_(representative_ids),
-               DuplicateClusterMember.record_id != cluster.representative_record_id, *_record_filter(user))
+        .where(mine.record_id.in_(record_ids), theirs.record_id != mine.record_id, *_record_filter(user))
     ).all()
     others: dict[str, set[str]] = {}
-    for representative_id, name in rows:
-        others.setdefault(representative_id, set()).add(name)
+    for record_id, name in rows:
+        others.setdefault(record_id, set()).add(name)
     return others

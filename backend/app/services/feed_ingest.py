@@ -136,14 +136,16 @@ def ingest(db, job, source, result: AdapterResult, *, object_store, gazetteer: G
             processing_quality={"entry_id": item.entry_id, "artefact_id": artefact.artefact_id},
             content_blocks=[{"type": "paragraph", "text": summary}] if summary else [],
         ))
-        db.flush()
-        dedup(db, record_id)
+        # Place before dedup: dedup commits, and the record must never be committed without its placement.
         placement = place(title, summary, item.point, gazetteer)
+        db.flush()
         db.add(RecordPlacement(record_id=record_id, latitude=placement.latitude, longitude=placement.longitude,
                                place_name=placement.place_name, country_code=placement.country_code,
                                geonames_id=placement.geonames_id, method=placement.method,
                                precision=placement.precision, evidence=placement.evidence,
                                placer_version=placement.placer_version))
+        db.flush()
+        dedup(db, record_id)
         db.commit()
         new += 1
         if placement.method == "UNPLACED":

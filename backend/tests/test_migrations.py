@@ -336,3 +336,16 @@ def test_0004_accepts_unplaced_without_point(database_url):
                               evidence="")
     finally:
         engine.dispose()
+
+
+def test_news_map_read_indexes_exist_at_head(database_url):
+    """Review finding 1: the map's cluster lookups and newest-first ordering need indexes on PostgreSQL."""
+    command.upgrade(_config(), "head")
+    from sqlalchemy import create_engine, text
+    engine = create_engine(database_url)  # the catalogue, not the inspector: SQLite cannot reflect expression indexes
+    catalogue = ("SELECT indexname FROM pg_indexes" if engine.dialect.name == "postgresql"
+                 else "SELECT name FROM sqlite_master WHERE type = 'index'")
+    with engine.connect() as connection:
+        names = set(connection.scalars(text(catalogue)))
+    assert {"ix_duplicate_cluster_members_record_id", "ix_duplicate_clusters_representative_record_id",
+            "ix_canonical_records_effective_time"} <= names
