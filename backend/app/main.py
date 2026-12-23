@@ -2,6 +2,7 @@ import uuid
 import json
 import os
 import re
+from datetime import datetime, timedelta, timezone
 from contextlib import asynccontextmanager
 from pathlib import Path
 from fastapi import Depends, FastAPI, HTTPException, Query, Response
@@ -148,6 +149,37 @@ def source_audit_map(user=Depends(current_user)):
                                       "published": entry.get("published"), "url": _public_url(entry.get("url"))})
                         break
     return {"items": items, "total_entries": total, "unmapped_entries": total - len(items)}
+
+
+NEWS_MAP_MAX_WINDOW = timedelta(days=7, minutes=5)  # 7 days, plus slack for the client's clock and request time
+
+
+def _parse_bbox(value: str | None):
+    if value is None: return None
+    try: west, south, east, north = (float(part) for part in value.split(","))
+    except ValueError: raise HTTPException(422, "bbox must be four numbers: west,south,east,north")
+    if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+        raise HTTPException(422, "bbox must satisfy -180 <= west < east <= 180 and -90 <= south < north <= 90")
+    return west, south, east, north
+
+
+@app.get(settings.api_v1_prefix + "/news/map")
+def get_news_map(since: datetime | None = None, bbox: str | None = None, source_class: list[str] | None = Query(None),
+                 limit: int = Query(1000, ge=1, le=2000), cursor: str | None = None, placed: bool = True,
+                 db: Session = Depends(get_db), user=Depends(current_user)):
+    """Placed worldwide and permitted records for the live news map, newest first (spec §7.5)."""
+    from backend.app.services.news_map import MAP_SOURCE_CLASSES, decode_cursor, news_map
+    now = datetime.now(timezone.utc)
+    since = (since or now - timedelta(hours=24))
+    since = since.replace(tzinfo=timezone.utc) if since.tzinfo is None else since
+    if since < now - NEWS_MAP_MAX_WINDOW: raise HTTPException(422, "since must be within the last 7 days")
+    unknown = sorted(set(source_class or []) - MAP_SOURCE_CLASSES)
+    if unknown: raise HTTPException(422, f"unknown source_class: {', '.join(unknown)}")
+    if cursor:
+        try: decode_cursor(cursor)
+        except ValueError: raise HTTPException(422, "invalid cursor")
+    return news_map(db, user, since=since, bbox=_parse_bbox(bbox), source_classes=source_class, limit=limit,
+                    cursor=cursor, placed=placed)
 
 
 @app.get(settings.api_v1_prefix + "/overview/lineage/{record_id}")
