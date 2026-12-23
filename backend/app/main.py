@@ -352,6 +352,7 @@ from backend.app.dedup.services.dedup_pipeline import process as process_dedup
 
 @app.post(settings.api_v1_prefix + "/records/{record_id}/deduplicate")
 def deduplicate_record(record_id: str, db: Session = Depends(get_db), user=Depends(require_roles("ADMIN", "ANALYST"))):
+    ensure_record_access(db.scalar(select(CanonicalRecord).where(CanonicalRecord.record_id == record_id)), db, user)
     try: return process_dedup(db, record_id, user.id)
     except ValueError as exc: raise HTTPException(404, str(exc))
 
